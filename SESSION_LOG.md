@@ -9,7 +9,7 @@ This file records development activities, implementation decisions, verification
 - **Project:** WorkshopOS
 - **Current Development Period:** November 16–19, 2026
 - **Status:** Active Development
-- **Current Focus:** Documentation reconciliation and Milestone 7 preparation
+- **Current Focus:** Milestone 8 — Asset Management completion and Milestone 9 preparation
 - **Development Environment:** Linux Mint, VS Code, Node.js, PostgreSQL
 - **Backend:** Node.js, Express, TypeScript, Prisma
 - **Database:** PostgreSQL
@@ -442,7 +442,7 @@ Incorrect filenames, endpoint counts, permissions, and unsupported testing claim
 
 ## Current Milestone
 
-- [ ] Milestone 8 — Asset Management
+- [x] Milestone 8 — Asset Management
 
 ## Future Milestones
 
@@ -589,7 +589,7 @@ These items must remain separate from completed manual API verification.
 
 ## Immediate Action
 
-Begin Milestone 8: Asset Management.
+Begin Milestone 9: Maintenance Management.
 
 1. Inspect the existing Prisma Asset model and related workshop relationships.
 2. Review existing inventory and maintenance service patterns.
@@ -633,8 +633,54 @@ For each completed milestone:
 
 # 11. Current Development State
 
-**Completed through Milestone 6:** Project Foundation, Authentication, Workshop Management, Work-Order Management, Task Management, and Inventory Management.
+**Completed through Milestone 8:** Project Foundation, Authentication, Workshop Management, Work-Order Management, Task Management, Inventory Management, Customer and Supplier Management, and Asset Management.
 
-**Current target:** Milestone 7 — Customer & Supplier Management.
+**Current target:** Milestone 9 — Maintenance Management.
 
 **Current development approach:** Continue extending the existing WorkshopOS backend while preserving its architecture, database relationships, authentication, workshop middleware, and engineering conventions.
+
+---
+
+## 2026-11-19 — Milestone 8: Asset Management
+
+### Implementation
+Implemented Asset Management using the existing Prisma Asset model. No schema migration was required.
+
+Created:
+- `server/src/validations/asset.validation.ts`
+- `server/src/services/asset.service.ts`
+- `server/src/controllers/asset.controller.ts`
+- `server/src/routes/asset.routes.ts`
+
+Modified:
+- `server/src/app.ts` — registered asset routes.
+
+### Functionality
+- Asset creation, listing, retrieval and updating.
+- Search by name, serial number, category and location.
+- Filtering by status and category.
+- Asset status management and retirement.
+- Maintenance-record counts included in asset responses.
+
+### Authorization and Business Rules
+- OWNER and MANAGER can create, update and change asset status.
+- Workshop members can read assets.
+- Technician write operations are denied.
+- Asset queries are scoped to the workshop.
+- ACTIVE can transition to MAINTENANCE or RETIRED.
+- MAINTENANCE can transition to ACTIVE or RETIRED.
+- RETIRED is terminal; retired assets cannot be reactivated or edited.
+
+### Verification
+- Backend TypeScript build completed successfully.
+- Creation, listing, retrieval and updates manually verified.
+- Search and filters manually verified.
+- Valid and invalid status transitions verified.
+- Technician read access allowed; technician write access denied.
+- Outsider access denied with HTTP 403.
+
+Verification was performed manually through API requests. Automated unit and integration tests remain outstanding.
+
+**Outcome:** Milestone 8 implemented and manually verified for the scenarios above.
+
+**Next milestone:** Milestone 9 — Maintenance Management.

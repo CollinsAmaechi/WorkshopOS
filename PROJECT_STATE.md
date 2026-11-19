@@ -3,7 +3,7 @@
 **Last Updated:** November 19, 2026
 **Project Version:** 1.5.0
 **Project Status:** Active Development
-**Current Focus:** Customer & Supplier Management (Milestone 7)
+**Current Focus:** Maintenance Management (Milestone 9)
 
 ---
 
@@ -544,9 +544,9 @@ Supplier:
 
 The following milestones are planned and have not yet been implemented as complete features.
 
-### Next Development Milestone: Milestone 8 — ASSET MANAGEMENT
+### Next Development Milestone: Milestone 9 — MAINTENANCE MANAGEMENT
 
-### Milestone 8: ASSET MANAGEMENT
+### Milestone 8: ASSET MANAGEMENT — COMPLETED
 
 - Asset registration.
 - Asset listing and retrieval.
@@ -555,6 +555,12 @@ The following milestones are planned and have not yet been implemented as comple
 - Asset retirement.
 - Workshop-scoped asset ownership.
 - Role-based permissions.
+- Asset search by name, serial number, category and location.
+- Filtering by status and category.
+- Controlled status transitions, including terminal retirement.
+- OWNER/MANAGER write permissions; workshop-member read access.
+- Workshop tenant isolation.
+- Backend build and focused manual API verification completed.
 
 ### Milestone 9: MAINTENANCE MANAGEMENT
 
@@ -668,14 +674,14 @@ The existing engineering checklist contains 110 engineering concepts covering:
 | Inventory management | COMPLETED |
 | Customer management | COMPLETED |
 | Supplier management | COMPLETED |
-| Asset management | PENDING |
+| Asset management | COMPLETED |
 | Maintenance management | PENDING |
 | Dashboard and reporting | PENDING |
 | Frontend integration | PENDING |
 | Automated testing | PENDING |
 | Production deployment | PENDING |
 
-**Current backend progress:** Milestones 1–7 completed at the implementation and manual-verification level described in this document. Milestone 8 — Asset Management is the next development target.
+**Current backend progress:** Milestones 1–8 completed at the implementation and manual-verification level described in this document. Milestone 9 — Maintenance Management is the next development target.
 
 ---
 
@@ -718,7 +724,7 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 8: Asset Management.**
+**Begin Milestone 9: Maintenance Management.**
 
 Inspect the existing Prisma Asset model and the workshop, inventory, and maintenance-related implementation patterns before making changes.
 

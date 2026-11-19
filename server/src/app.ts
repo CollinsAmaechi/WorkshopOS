@@ -12,6 +12,7 @@ import workshopRoutes from "./routes/workshop.routes";
 import workOrderAssignmentRoutes from "./routes/work-order-assignment.routes";
 import customerRoutes from "./routes/customer.routes";
 import supplierRoutes from "./routes/supplier.routes";
+import assetRoutes from "./routes/asset.routes";
 
 const app = express();
 
@@ -43,5 +44,6 @@ app.use("/api", workOrderAssignmentRoutes);
 app.use("/api", workOrderTaskRoutes);
 app.use("/api", customerRoutes);
 app.use("/api", supplierRoutes);
+app.use("/api", assetRoutes);
 
 export default app;

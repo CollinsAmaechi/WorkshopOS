@@ -4,6 +4,53 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Version History
 
+### Version 1.7.0 - 2026-11-19
+
+**Release Date**: November 19, 2026
+**Status**: Feature
+
+#### Changes Made
+
+1. **Milestone 8 — Asset Management**
+   - Implemented asset creation, listing, retrieval and updating.
+   - Added search by name, serial number, category and location.
+   - Added status and category filters.
+   - Implemented asset status transitions and retirement.
+   - Reused the existing Prisma Asset model; no migration required.
+
+2. **Authorization and Tenant Isolation**
+   - Restricted asset writes to OWNER and MANAGER.
+   - Allowed workshop members to read assets.
+   - Enforced workshop-scoped asset queries.
+   - Verified technician write restrictions and outsider access denial.
+
+3. **Build and Verification**
+   - Backend TypeScript build completed successfully.
+   - Manually verified CRUD operations, search, filters, status transitions and permissions.
+   - Automated unit and integration tests remain outstanding.
+
+#### API Endpoints
+- `POST /api/workshops/:workshopId/assets`
+- `GET /api/workshops/:workshopId/assets`
+- `GET /api/workshops/:workshopId/assets/:assetId`
+- `PATCH /api/workshops/:workshopId/assets/:assetId`
+- `PATCH /api/workshops/:workshopId/assets/:assetId/status`
+
+#### Files Created
+- `server/src/validations/asset.validation.ts`
+- `server/src/services/asset.service.ts`
+- `server/src/controllers/asset.controller.ts`
+- `server/src/routes/asset.routes.ts`
+
+#### Files Modified
+- `server/src/app.ts`
+- `PROJECT_STATE.md`
+- `SESSION_LOG.md`
+- `CHANGELOG.md`
+
+---
+
+
 ### Version 1.6.0 - 2026-11-19
 
 **Release Date**: November 19, 2026
