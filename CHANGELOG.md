@@ -4,6 +4,40 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Version History
 
+### Version 1.9.0 — 2026-11-19 (Dashboard and Reporting — In Progress)
+
+**Status:** In Progress
+
+**Implemented**
+- Added `GET /api/workshops/:workshopId/dashboard`.
+- Added role-specific dashboard responses for OWNER/MANAGER, TECHNICIAN, and STOREKEEPER.
+- Added work-order totals, status breakdown, and overdue count.
+- Added task status breakdown.
+- Added inventory item count, total quantity, low-stock count, out-of-stock count, and estimated inventory value.
+- Added asset and maintenance status breakdowns.
+- Added overdue maintenance count.
+- Added customer, supplier, and technician counts.
+- Applied workshop-scoped queries.
+
+**Implementation**
+- `server/src/services/dashboard.service.ts`
+- `server/src/controllers/dashboard.controller.ts`
+- `server/src/routes/dashboard.routes.ts`
+- `server/src/app.ts`
+
+**Verification**
+- Backend TypeScript build passed.
+- OWNER dashboard manually verified.
+- TECHNICIAN dashboard manually verified, including assigned-record filtering.
+- STOREKEEPER and outsider access checks remain outstanding.
+
+**Limitations**
+- Revenue and profit reporting are not included because invoice and payment modules do not yet exist.
+- Dashboard automated tests remain outstanding.
+
+---
+
+
 ### Version 1.8.0 - 2026-11-19
 
 **Release Date**: November 19, 2026
@@ -644,36 +678,31 @@ The task endpoints are nested under work orders:
 ## Current Status (November 19, 2026)
 
 ### Completed
+- Milestone 1 — Project Foundation
+- Milestone 2 — Authentication
+- Milestone 3 — Workshop Management
+- Milestone 4 — Work Order Management
+- Milestone 5 — Work Order Task Management
+- Milestone 6 — Inventory Management
+- Milestone 7 — Customer and Supplier Management
+- Milestone 8 — Asset Management
+- Milestone 9 — Maintenance Management
 
-- [x] Repository inspection and initial setup.
-- [x] Engineering checklist documentation.
-- [x] PROJECT_STATE.md creation.
-- [x] Initial package management configuration.
-- [x] Anti-patterns documentation.
-- [x] SESSION_LOG.md creation.
-- [x] CHANGELOG.md creation.
-- [x] CODE_REVIEW_PROCESS.md creation.
-- [x] Authentication system implementation.
-- [x] Workshop management system implementation.
-- [x] Work order management and assignment workflows.
-- [x] Work order task management (Milestone 5).
-- [x] Inventory management and stock movement workflows (Milestone 6).
-- [x] Customer and supplier management (Milestone 7).
-- [x] Manual API verification of implemented backend workflows.
-- [x] Backend TypeScript build completed successfully.
-- [x] Project state and session documentation updates.
+### In Progress
+- Milestone 10 — Dashboard and Reporting
+  - Dashboard API implemented.
+  - Backend build successful.
+  - OWNER and TECHNICIAN dashboard responses manually verified.
+  - STOREKEEPER and outsider access checks remain pending.
 
 ### Next Milestone
+- Milestone 11 — Frontend Integration
 
-- [ ] Milestone 8: Asset Management.
-- [ ] Maintenance management.
-- [ ] Dashboard and reporting.
-- [ ] Frontend integration for completed backend modules.
-- [ ] Automated unit and integration testing.
-- [ ] Additional authorization and security hardening.
-- [ ] Production readiness and deployment.
-
----
+### Outstanding Backend Work
+- Complete remaining dashboard role and tenant-isolation checks.
+- Add automated tests.
+- Complete backend security testing with OWASP ZAP before production.
+- Review and harden authentication, authorization, input validation, and tenant isolation.
 
 ## Engineering Standards Implementation Progress
 
@@ -744,14 +773,12 @@ These categories describe the documented engineering checklist. They do not inde
 
 ### Immediate Actions (Next Session)
 
-1. Begin Milestone 8: Asset Management.
-2. Inspect the existing Prisma Asset model and related workshop relationships.
-3. Review existing inventory and maintenance implementation patterns.
-4. Define asset validation, authorization and status rules.
-5. Implement workshop-scoped asset APIs.
-6. Manually verify asset operations and permissions.
-7. Run the backend TypeScript build.
-8. Update PROJECT_STATE.md, SESSION_LOG.md and CHANGELOG.md.
+1. Complete STOREKEEPER dashboard verification.
+2. Verify that a non-member cannot access the workshop dashboard.
+3. Review the dashboard response and role-based data scope.
+4. Finish Milestone 10 documentation and verification.
+5. Proceed to Milestone 11 — Frontend Integration.
+6. Complete backend automated testing and OWASP ZAP security testing before production.
 
 ### Long-term Goals
 

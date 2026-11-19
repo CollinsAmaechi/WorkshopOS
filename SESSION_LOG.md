@@ -735,3 +735,48 @@ Verification was performed manually through API requests. Automated unit and int
 **Outcome:** Milestone 8 implemented and manually verified for the scenarios above.
 
 **Next milestone:** Milestone 9 — Maintenance Management.
+
+
+## 2026-11-19 — Milestone 10: Dashboard and Reporting
+
+**Status: IN PROGRESS**
+
+### Implemented
+
+- Added `GET /api/workshops/:workshopId/dashboard`.
+- Added dashboard service, controller, and routes.
+- Registered dashboard routes in `server/src/app.ts`.
+- Implemented role-specific dashboard responses:
+  - OWNER/MANAGER: workshop-wide operational overview.
+  - TECHNICIAN: assigned work orders, tasks, and maintenance.
+  - STOREKEEPER: inventory summary.
+- Added work-order totals, status breakdown, and overdue count.
+- Added task status breakdown.
+- Added inventory item count, total quantity, low-stock count, out-of-stock count, and estimated inventory value.
+- Added asset and maintenance status breakdowns.
+- Added overdue maintenance count.
+- Added customer, supplier, and technician counts.
+- Dashboard queries are scoped to the requested workshop.
+
+### Implementation Files
+
+- `server/src/services/dashboard.service.ts`
+- `server/src/controllers/dashboard.controller.ts`
+- `server/src/routes/dashboard.routes.ts`
+- `server/src/app.ts`
+
+### Verification
+
+- [x] Backend TypeScript build completed successfully.
+- [x] OWNER dashboard endpoint manually verified.
+- [x] TECHNICIAN dashboard endpoint manually verified.
+- [x] Technician dashboard returns assigned records only.
+- [ ] STOREKEEPER dashboard endpoint verification.
+- [ ] Outsider access and tenant-isolation verification.
+
+### Limitations and Outstanding Work
+
+- The current schema has no invoice or payment records, so revenue and profit reporting are not implemented.
+- Inventory value is estimated from recorded quantity and unit price.
+- Dashboard automated tests remain outstanding.
+- Milestone 10 remains in progress until the remaining role and access checks are completed.

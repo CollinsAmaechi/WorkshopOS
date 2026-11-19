@@ -446,7 +446,7 @@ The existing Supplier model contains:
 
 Suppliers belong to a workshop and can be associated with multiple inventory items.
 
-These models already exist in Prisma. Customer and Supplier API implementation files have not yet been created.
+These models already exist in Prisma. Customer and Supplier API modules are implemented, including validation, services, controllers, routes, search, and workshop-scoped authorization.
 
 ---
 
@@ -542,7 +542,7 @@ Supplier:
 
 ## 7. Future Development Roadmap
 
-The following milestones are planned and have not yet been implemented as complete features.
+The roadmap below records completed milestones and features still under development.
 
 ### Next Development Milestone: Milestone 10 — DASHBOARD AND REPORTING
 
@@ -613,14 +613,45 @@ The following milestones are planned and have not yet been implemented as comple
 
 **Verification note:** Workflows were checked manually through API requests. Automated unit and integration tests remain outstanding. Storekeeper-specific access was not manually tested because no STOREKEEPER membership was available in the test workshop.
 
-### Milestone 10: DASHBOARD AND REPORTING
+### Milestone 10: DASHBOARD AND REPORTING — IN PROGRESS
 
-- Workshop overview.
-- Work-order statistics.
-- Inventory summaries.
-- Low-stock alerts.
-- Technician workload.
-- Revenue and operational reporting where supported by available financial data.
+**Implemented**
+
+- Added `GET /api/workshops/:workshopId/dashboard`.
+- Added role-specific dashboard responses.
+- OWNER/MANAGER: workshop-wide operational statistics.
+- TECHNICIAN: assigned work-order, task, and maintenance status counts.
+- STOREKEEPER: inventory summary.
+- Work-order status breakdown and overdue work-order count.
+- Task status breakdown.
+- Inventory item count, total quantity, low-stock count, out-of-stock count, and estimated inventory value.
+- Asset status breakdown.
+- Maintenance status breakdown and overdue maintenance count.
+- Customer, supplier, and technician counts.
+- Workshop-scoped dashboard queries using the authenticated membership.
+
+**Implementation files**
+
+- `server/src/services/dashboard.service.ts`
+- `server/src/controllers/dashboard.controller.ts`
+- `server/src/routes/dashboard.routes.ts`
+- `server/src/app.ts` — dashboard route registration.
+
+**API route**
+
+- `GET /api/workshops/:workshopId/dashboard`
+
+**Verification completed**
+
+- [x] Backend TypeScript build.
+- [x] OWNER dashboard response.
+- [x] TECHNICIAN dashboard response and assigned-record filtering.
+- [ ] STOREKEEPER dashboard response.
+- [ ] Outsider tenant-isolation check.
+
+**Reporting limitation:** The current database does not contain invoice or payment records. Revenue and profit reporting are therefore outside the implemented dashboard scope until financial modules exist. Inventory value is an estimate based on recorded quantity and unit price.
+
+**Verification note:** API checks are manual. Automated dashboard tests remain outstanding.
 
 ### Milestone 11: FRONTEND INTEGRATION
 
@@ -717,13 +748,13 @@ The existing engineering checklist contains 110 engineering concepts covering:
 | Customer management | COMPLETED |
 | Supplier management | COMPLETED |
 | Asset management | COMPLETED |
-| Maintenance management | PENDING |
-| Dashboard and reporting | PENDING |
+| Maintenance management | COMPLETED |
+| Dashboard and reporting | IN PROGRESS |
 | Frontend integration | PENDING |
 | Automated testing | PENDING |
 | Production deployment | PENDING |
 
-**Current backend progress:** Milestones 1–8 completed at the implementation and manual-verification level described in this document. Milestone 9 — Maintenance Management is the next development target.
+**Current backend progress:** Milestones 1–9 are implemented and manually verified to the extent described in this document. Milestone 10 — Dashboard and Reporting is in progress.
 
 ---
 
@@ -766,10 +797,10 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 9: Maintenance Management.**
+**Continue Milestone 10: Dashboard and Reporting.**
 
-Inspect the existing Prisma Asset model and the workshop, inventory, and maintenance-related implementation patterns before making changes.
+Complete the remaining STOREKEEPER and outsider dashboard checks, then reconcile the project documentation.
 
-Define asset validation, authorization, workshop isolation, status transitions, and relationship rules before implementing services, controllers and routes.
+After dashboard verification, continue with frontend integration planning while preserving the existing backend architecture.
 
 Reuse the existing Prisma model where possible. Introduce a migration only if a concrete schema change is required.

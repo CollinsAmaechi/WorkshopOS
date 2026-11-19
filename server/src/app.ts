@@ -14,6 +14,8 @@ import customerRoutes from "./routes/customer.routes";
 import supplierRoutes from "./routes/supplier.routes";
 import assetRoutes from "./routes/asset.routes";
 import maintenanceRoutes from "./routes/maintenance.routes";
+import dashboardRoutes from "./routes/dashboard.routes";
+
 
 const app = express();
 
@@ -47,5 +49,6 @@ app.use("/api", customerRoutes);
 app.use("/api", supplierRoutes);
 app.use("/api", assetRoutes);
 app.use("/api", maintenanceRoutes);
+app.use("/api", dashboardRoutes);
 
 export default app;
