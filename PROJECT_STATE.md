@@ -1,0 +1,694 @@
+# WorkshopOS — Project State
+
+**Last Updated:** November 19, 2026
+**Project Version:** 1.5.0
+**Project Status:** Active Development
+**Current Focus:** Customer & Supplier Management (Milestone 7)
+
+---
+
+## 1. Project Overview
+
+WorkshopOS is a multi-tenant workshop management platform designed to help automotive and general repair workshops manage their daily operations.
+
+The platform provides workshop owners and staff with tools to manage work orders, technicians, inventory, customers, suppliers, and workshop resources.
+
+### Core Objectives
+
+- Provide a centralized workshop management system.
+- Support multiple workshops with isolated data.
+- Implement role-based access control.
+- Manage work orders and technician assignments.
+- Track inventory and stock movements.
+- Manage customers and suppliers.
+- Maintain reliable operational records and audit history.
+- Provide a foundation for future reporting, analytics, and AI-assisted operations.
+
+---
+
+## 2. Technology Stack
+
+### Frontend
+
+- React 19
+- TypeScript
+- Vite
+
+### Backend
+
+- Node.js
+- Express.js
+- TypeScript
+- Prisma ORM 6
+- PostgreSQL
+- Zod validation
+- JWT authentication
+- bcryptjs password hashing
+
+### Development Environment
+
+- Linux Mint
+- VS Code
+- Node.js 22
+- npm
+- PostgreSQL 16
+
+### Architecture
+
+WorkshopOS uses a frontend/backend architecture:
+
+- `client/` — React frontend.
+- `server/` — Express backend.
+- `server/prisma/` — Prisma schema and database configuration.
+- `docs/` — Engineering documentation.
+- `PROJECT_STATE.md` — Current implementation status.
+- `SESSION_LOG.md` — Development session history.
+- `CHANGELOG.md` — Version and implementation history.
+
+The existing project architecture must be preserved. New features should extend the existing implementation rather than recreate working components.
+
+---
+
+## 3. User Roles and Permissions
+
+WorkshopOS currently supports four workshop membership roles.
+
+| Role | Responsibilities |
+|---|---|
+| OWNER | Full workshop administration and management |
+| MANAGER | Workshop operations and staff management |
+| TECHNICIAN | Assigned work orders, tasks, and operational activities |
+| STOREKEEPER | Inventory and stock management |
+
+### Permission Principles
+
+- Every workshop-owned resource must be scoped to its `workshopId`.
+- A user must belong to a workshop before accessing its protected resources.
+- Authorization must be checked on protected operations.
+- Sensitive business rules must also be enforced in service functions.
+- Frontend restrictions must never replace backend authorization.
+- Users must not access records belonging to another workshop.
+
+---
+
+## 4. Implementation Progress
+
+### Milestone 1: COMPLETED — PROJECT FOUNDATION
+
+Implemented:
+
+- Repository and project structure.
+- React frontend scaffold.
+- Express backend scaffold.
+- TypeScript configuration.
+- PostgreSQL database setup.
+- Prisma ORM integration.
+- Root workspace configuration.
+
+### Milestone 2: COMPLETED — AUTHENTICATION
+
+Implemented authentication functionality.
+
+**Main files:**
+
+- `server/src/routes/auth.routes.ts`
+- `server/src/controllers/auth.controller.ts`
+- `server/src/services/auth.service.ts`
+- `server/src/validations/auth.validation.ts`
+- `server/src/middleware/auth.middleware.ts`
+- `server/src/utils/jwt.ts`
+- `server/src/config/database.ts`
+
+**Implemented functionality:**
+
+- User registration.
+- User login.
+- Current authenticated user retrieval.
+- Logout.
+- Password hashing with bcryptjs.
+- JWT generation and verification.
+- HTTP-only authentication cookies.
+- Protected API routes.
+- Zod input validation.
+
+**Manual verification:**
+
+- Registration successful.
+- Login successful.
+- Authenticated user retrieval successful.
+- Logout successful.
+- Access after logout correctly rejected.
+
+### Milestone 3: COMPLETED — WORKSHOP MANAGEMENT
+
+Implemented workshop creation and membership management.
+
+**Main files:**
+
+- `server/src/routes/workshop.routes.ts`
+- `server/src/controllers/workshop.controller.ts`
+- `server/src/services/workshop.service.ts`
+- `server/src/validations/workshop.validation.ts`
+- `server/src/middleware/workshop.middleware.ts`
+
+**Implemented functionality:**
+
+- Workshop creation.
+- Workshop listing.
+- Workshop detail retrieval.
+- Workshop membership creation.
+- Workshop member listing.
+- Automatic owner membership creation.
+- Role assignment.
+- Workshop-scoped access control.
+- Membership verification.
+- Role-based authorization.
+- Workshop slug generation.
+
+**Important security decision:**
+
+Creating a workshop also creates its OWNER membership record in the same database transaction. Ownership alone is not treated as a substitute for workshop membership.
+
+### Milestone 4: COMPLETED — WORK ORDER MANAGEMENT
+
+Implemented work-order management and technician assignment workflows.
+
+**Main files:**
+
+- `server/src/routes/work-order.routes.ts`
+- `server/src/controllers/work-order.controller.ts`
+- `server/src/services/work-order.service.ts`
+- `server/src/routes/work-order-assignment.routes.ts`
+- `server/src/controllers/work-order-assignment.controller.ts`
+- `server/src/services/work-order-assignment.service.ts`
+
+**Implemented functionality:**
+
+- Work-order creation.
+- Work-order listing.
+- Work-order detail retrieval.
+- Work-order updates.
+- Work-order status updates.
+- Work-order deletion.
+- Technician assignment requests.
+- Owner/manager approval and rejection.
+- Automatic assignment after approval.
+- Technician visibility restrictions.
+- Status transition enforcement.
+- Workshop-scoped access control.
+
+**Work-order status transitions:**
+
+- OPEN → IN_PROGRESS
+- OPEN → CANCELLED
+- IN_PROGRESS → COMPLETED
+- IN_PROGRESS → CANCELLED
+
+Completed and cancelled work orders cannot be reopened through the implemented status workflow.
+
+**Manual verification:**
+
+- Work-order creation and retrieval.
+- Technician visibility restrictions.
+- Assignment request submission.
+- Owner/manager approval.
+- Technician status updates.
+- Reopening completed work orders correctly rejected.
+
+### Milestone 5: COMPLETED — TASK MANAGEMENT
+
+Implemented task management under individual work orders.
+
+**Actual source files:**
+
+- `server/src/routes/work-order-task.routes.ts`
+- `server/src/controllers/work-order-task.controller.ts`
+- `server/src/services/work-order-task.service.ts`
+- `server/src/validations/work-order-task.validation.ts`
+
+Task authorization uses the existing authentication and workshop middleware. There is no separate `task.middleware.ts` file.
+
+**Implemented API endpoints:**
+
+All endpoints are nested under `/api`.
+
+| Method | Endpoint | Function |
+|---|---|---|
+| POST | `/workshops/:workshopId/work-orders/:workOrderId/tasks` | Create task |
+| GET | `/workshops/:workshopId/work-orders/:workOrderId/tasks` | List tasks |
+| GET | `/workshops/:workshopId/work-orders/:workOrderId/tasks/:taskId` | Retrieve task |
+| PATCH | `/workshops/:workshopId/work-orders/:workOrderId/tasks/:taskId` | Update task details |
+| PATCH | `/workshops/:workshopId/work-orders/:workOrderId/tasks/:taskId/status` | Update task status |
+| DELETE | `/workshops/:workshopId/work-orders/:workOrderId/tasks/:taskId` | Delete task |
+
+**Implemented functionality:**
+
+- Task creation.
+- Task listing.
+- Individual task retrieval.
+- Task detail updates.
+- Task status updates.
+- Task deletion.
+- Technician visibility restrictions.
+- Task assignment.
+- Due-date support.
+- Workshop-scoped access control.
+- Zod input validation.
+- Status transition enforcement.
+
+**Task status transitions:**
+
+- OPEN → IN_PROGRESS
+- OPEN → CANCELLED
+- IN_PROGRESS → COMPLETED
+- IN_PROGRESS → CANCELLED
+
+Completed and cancelled tasks cannot be reopened through the implemented status workflow.
+
+**Permissions:**
+
+| Operation | OWNER | MANAGER | TECHNICIAN | STOREKEEPER |
+|---|---|---|---|---|
+| View permitted tasks | Yes | Yes | Restricted | Membership-based |
+| Create tasks | Yes | Yes | No | No |
+| Edit task details | Yes | Yes | No | No |
+| Delete tasks | Yes | Yes | No | No |
+| Update task status | Yes | Yes | Own assigned tasks | No |
+
+Technicians can see tasks assigned to them and unassigned tasks, subject to the implemented workshop access rules. They can update the status of their own assigned tasks but cannot edit or delete task details.
+
+**Manual verification completed:**
+
+- Task creation.
+- Task listing.
+- Technician task visibility.
+- Technician status updates.
+- Completion workflow.
+- Reopening completed tasks rejected.
+- Technician detail editing rejected.
+- Technician deletion rejected.
+
+**Outstanding improvement:**
+
+- Additional service-level authorization hardening and consistency review.
+
+Automated unit and integration test coverage has not been established as part of this milestone. Verification performed so far has been manual API testing.
+
+### Milestone 6: COMPLETED — INVENTORY MANAGEMENT
+
+Implemented workshop inventory and stock movement management.
+
+**Actual source files:**
+
+- `server/src/routes/inventory.routes.ts`
+- `server/src/controllers/inventory.controller.ts`
+- `server/src/services/inventory.service.ts`
+- `server/src/validations/inventory.validation.ts`
+
+**Implemented functionality:**
+
+- Inventory item creation.
+- Inventory item listing.
+- Individual inventory item retrieval.
+- Inventory item updates.
+- Inventory item deletion restrictions.
+- Supplier association validation.
+- Stock IN movements.
+- Stock OUT movements.
+- Stock ADJUST movements.
+- Transactional stock updates.
+- Stock movement audit history.
+- Stock search.
+- Low-stock filtering.
+- Prevention of negative inventory quantities.
+- Workshop-scoped access control.
+- Zod validation.
+- Service-level permission checks.
+
+**Inventory API endpoints:**
+
+| Method | Endpoint | Function |
+|---|---|---|
+| POST | `/workshops/:workshopId/inventory` | Create inventory item |
+| GET | `/workshops/:workshopId/inventory` | List inventory |
+| GET | `/workshops/:workshopId/inventory/:itemId` | Retrieve inventory item |
+| PATCH | `/workshops/:workshopId/inventory/:itemId` | Update inventory item |
+| DELETE | `/workshops/:workshopId/inventory/:itemId` | Delete inventory item |
+| POST | `/workshops/:workshopId/inventory/:itemId/movements` | Record stock movement |
+| GET | `/workshops/:workshopId/inventory/:itemId/movements` | Retrieve stock movement history |
+
+**Permissions:**
+
+| Operation | OWNER | MANAGER | TECHNICIAN | STOREKEEPER |
+|---|---|---|---|---|
+| View inventory | Yes | Yes | Yes | Yes |
+| Create inventory items | Yes | Yes | No | Yes |
+| Update inventory details | Yes | Yes | No | Yes |
+| Record stock movements | Yes | Yes | No | Yes |
+| Delete inventory items | Yes | Yes | No | No |
+
+Inventory items cannot be deleted when they have a non-zero quantity or existing stock movement history.
+
+**Stock movement rules:**
+
+- IN increases inventory quantity.
+- OUT decreases inventory quantity.
+- ADJUST applies a signed stock correction.
+- IN and OUT quantities must be positive.
+- Stock adjustments require a reason.
+- Zero-quantity movements are rejected.
+- Stock cannot become negative.
+- Stock quantity updates and movement records are committed in the same database transaction.
+
+**Manual verification completed:**
+
+- Inventory item creation.
+- Inventory listing and detail retrieval.
+- Inventory updates.
+- Stock IN.
+- Stock OUT.
+- Stock ADJUST.
+- Insufficient-stock rejection.
+- Negative stock prevention.
+- Invalid movement validation.
+- Mandatory adjustment reason.
+- Stock movement audit history.
+- Low-stock filtering.
+- SKU search.
+- Technician write restrictions.
+- Technician read access.
+- Non-member access rejection.
+
+**Verified inventory example:**
+
+- Item: Brake Pad
+- SKU: BRK-PAD-001
+- Current quantity: 12
+- Minimum stock: 15
+- Unit price: 2,500
+- Recorded stock movements: 3
+
+The item correctly appears in low-stock results because its quantity is below its minimum stock threshold.
+
+**Build status:**
+
+The user reported running the backend TypeScript build without errors.
+
+---
+
+## 5. Current Database Models
+
+The existing Prisma schema includes:
+
+- User
+- Workshop
+- WorkshopMembership
+- Customer
+- Supplier
+- WorkOrder
+- WorkOrderTask
+- WorkOrderAssignmentRequest
+- InventoryItem
+- StockMovement
+- Asset
+- MaintenanceRecord
+
+### Customer Model
+
+The existing Customer model contains:
+
+- `id`
+- `workshopId`
+- `name`
+- `email`
+- `phone`
+- `address`
+- `workOrders`
+- `createdAt`
+- `updatedAt`
+
+Customers belong to a workshop and can have multiple associated work orders.
+
+### Supplier Model
+
+The existing Supplier model contains:
+
+- `id`
+- `workshopId`
+- `name`
+- `contactPerson`
+- `email`
+- `phone`
+- `address`
+- `inventoryItems`
+- `createdAt`
+- `updatedAt`
+
+Suppliers belong to a workshop and can be associated with multiple inventory items.
+
+These models already exist in Prisma. Customer and Supplier API implementation files have not yet been created.
+
+---
+
+## 6. Next Development Milestone
+
+### Milestone 7: PENDING — CUSTOMER & SUPPLIER MANAGEMENT
+
+**Objective:** Implement complete customer and supplier management functionality using the existing Prisma models.
+
+#### Customer Management
+
+- [ ] Create customer.
+- [ ] List workshop customers.
+- [ ] Retrieve individual customer.
+- [ ] Update customer details.
+- [ ] Delete customer with relationship checks.
+- [ ] Search customers by name.
+- [ ] Search customers by email and phone.
+- [ ] Include associated work-order information where appropriate.
+- [ ] Enforce workshop tenant isolation.
+- [ ] Implement role-based permissions.
+- [ ] Implement Zod validation.
+- [ ] Implement consistent error handling.
+
+#### Supplier Management
+
+- [ ] Create supplier.
+- [ ] List workshop suppliers.
+- [ ] Retrieve individual supplier.
+- [ ] Update supplier details.
+- [ ] Delete supplier with relationship checks.
+- [ ] Search suppliers by name.
+- [ ] Search suppliers by contact person, email and phone.
+- [ ] Include associated inventory information where appropriate.
+- [ ] Enforce workshop tenant isolation.
+- [ ] Implement role-based permissions.
+- [ ] Implement Zod validation.
+- [ ] Implement consistent error handling.
+
+#### Relationship and Data Integrity
+
+- [ ] Prevent deleting customers with associated work orders.
+- [ ] Prevent deleting suppliers with associated inventory items.
+- [ ] Validate all referenced records against the current workshop.
+- [ ] Preserve referential integrity.
+- [ ] Ensure all operations are workshop-scoped.
+
+#### Verification
+
+- [ ] Verify all customer endpoints.
+- [ ] Verify all supplier endpoints.
+- [ ] Verify role permissions.
+- [ ] Verify tenant isolation.
+- [ ] Verify relationship restrictions.
+- [ ] Verify validation and error handling.
+- [ ] Run backend TypeScript build.
+- [ ] Update project documentation.
+
+**Important:** Reuse the existing Prisma Customer and Supplier models. Do not create duplicate models or migrations unless an actual schema change is required.
+
+---
+
+## 7. Future Development Roadmap
+
+The following milestones are planned and have not yet been implemented as complete features.
+
+### Milestone 8: ASSET MANAGEMENT
+
+- Asset registration.
+- Asset listing and retrieval.
+- Asset updates.
+- Asset status management.
+- Asset retirement.
+- Workshop-scoped asset ownership.
+- Role-based permissions.
+
+### Milestone 9: MAINTENANCE MANAGEMENT
+
+- Maintenance record creation.
+- Maintenance scheduling.
+- Maintenance history.
+- Maintenance status tracking.
+- Technician assignment.
+- Asset-maintenance relationship management.
+
+### Milestone 10: DASHBOARD AND REPORTING
+
+- Workshop overview.
+- Work-order statistics.
+- Inventory summaries.
+- Low-stock alerts.
+- Technician workload.
+- Revenue and operational reporting where supported by available financial data.
+
+### Milestone 11: FRONTEND INTEGRATION
+
+- Authentication interface.
+- Workshop selection and management.
+- Dashboard.
+- Work-order interface.
+- Task management interface.
+- Inventory interface.
+- Customer and supplier interfaces.
+- Asset and maintenance interfaces.
+- Role-based frontend navigation.
+
+### Milestone 12: PRODUCTION READINESS
+
+- Automated testing.
+- Security review.
+- Performance review.
+- Logging and monitoring.
+- API documentation.
+- Deployment configuration.
+- Backup and recovery procedures.
+- Production environment hardening.
+
+### Future Enhancements
+
+- AI-powered workshop assistant.
+- Predictive maintenance.
+- Inventory forecasting.
+- Advanced analytics.
+- Notifications and reminders.
+- Mobile-friendly operational interface.
+
+---
+
+## 8. Engineering Standards
+
+WorkshopOS follows the engineering principles documented in:
+
+`docs/ENGINEERING_CHECKLIST.md`
+
+The existing engineering checklist contains 110 engineering concepts covering:
+
+- Architecture and design.
+- Networking and API engineering.
+- Performance and scalability.
+- Database engineering.
+- Reliability and fault tolerance.
+- Security engineering.
+- Observability and monitoring.
+- Production readiness.
+- Engineering judgment.
+- Code quality and testing.
+- Infrastructure and DevOps.
+- Advanced engineering.
+- Business and operations.
+
+### Mandatory Development Principles
+
+1. Preserve the existing architecture.
+2. Use strict TypeScript typing.
+3. Validate external input with Zod.
+4. Enforce tenant isolation on every workshop-owned resource.
+5. Enforce authorization on the backend.
+6. Use Prisma transactions for operations requiring atomicity.
+7. Prevent unauthorized cross-workshop relationships.
+8. Handle expected errors consistently.
+9. Avoid unnecessary dependencies.
+10. Update project documentation after completing each milestone.
+
+### Security Requirements
+
+- Passwords must be hashed.
+- Authentication tokens must not be exposed in API responses.
+- Authentication cookies must remain HTTP-only.
+- Workshop membership must be checked before protected access.
+- Role permissions must be enforced on protected operations.
+- Service functions must protect critical business rules.
+- Database queries must be scoped to the relevant workshop.
+- Secrets must remain in environment variables and must never be committed.
+
+---
+
+## 9. Current Project Status Summary
+
+| Component | Status |
+|---|---|
+| Project foundation | COMPLETED |
+| Authentication | COMPLETED |
+| Workshop management | COMPLETED |
+| Work-order management | COMPLETED |
+| Task management | COMPLETED |
+| Inventory management | COMPLETED |
+| Customer management | PENDING |
+| Supplier management | PENDING |
+| Asset management | PENDING |
+| Maintenance management | PENDING |
+| Dashboard and reporting | PENDING |
+| Frontend integration | PENDING |
+| Automated testing | PENDING |
+| Production deployment | PENDING |
+
+**Current backend progress:** Milestones 1–6 completed at the implementation and manual-verification level described above. Milestone 7 is the next development target.
+
+---
+
+## 10. Development Workflow
+
+For every new milestone:
+
+1. Inspect existing source files and database models.
+2. Confirm the intended implementation scope.
+3. Define validation and authorization rules.
+4. Implement the service layer.
+5. Implement controllers.
+6. Implement routes.
+7. Register routes in the existing application.
+8. Verify tenant isolation and permissions.
+9. Perform focused API checks.
+10. Run the relevant TypeScript build.
+11. Review the implementation for security and data integrity.
+12. Update `PROJECT_STATE.md`, `SESSION_LOG.md`, and `CHANGELOG.md`.
+
+Do not recreate existing modules or modify unrelated working functionality.
+
+---
+
+## 11. Documentation References
+
+| File | Purpose |
+|---|---|
+| `README.md` | Project overview and setup |
+| `PROJECT_STATE.md` | Current development status |
+| `SESSION_LOG.md` | Development history and session notes |
+| `CHANGELOG.md` | Version history and implementation changes |
+| `docs/ENGINEERING_CHECKLIST.md` | Engineering standards |
+| `.claude/CLAUDE.md` | Claude Code project instructions |
+| `.claude/settings.json` | Claude Code configuration |
+
+All future development should follow the existing project instructions and documentation conventions.
+
+---
+
+## 12. Immediate Next Action
+
+**Begin Milestone 7: Customer & Supplier Management.**
+
+Start by inspecting the existing workshop, work-order, and inventory implementations to maintain consistent architecture, authorization, validation, and error-handling patterns.
+
+Do not modify the existing Prisma Customer and Supplier models unless implementation reveals a concrete schema requirement.
+
+**Current development target:** Complete customer and supplier backend APIs with workshop isolation, role-based authorization, relationship integrity, and manual API verification.

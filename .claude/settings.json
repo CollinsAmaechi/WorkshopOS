@@ -1,0 +1,29 @@
+{
+  "model": "cohere/north-mini-code:free",
+  "enabledPlugins": {
+    "ponytail@ponytail": true,
+    "shopify-ai-toolkit@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true,
+    "claude-security@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "DietrichGebert/ponytail"
+      }
+    },
+    "addy-agent-skills": {
+      "source": {
+        "source": "directory",
+        "path": "/home/collins/agent-skills"
+      }
+    }
+  },
+  "modelSettings": {
+    "openrouter/free": {
+      "effortLevel": "high"
+    }
+  }
+}

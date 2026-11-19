@@ -1,0 +1,43 @@
+
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import inventoryRoutes from "./routes/inventory.routes";
+import workOrderRoutes from "./routes/work-order.routes";
+import workOrderTaskRoutes from "./routes/work-order-task.routes";
+import healthRoutes from "./routes/health.routes";
+import authRoutes from "./routes/auth.routes";
+import workshopRoutes from "./routes/workshop.routes";
+import workOrderAssignmentRoutes from "./routes/work-order-assignment.routes";
+
+const app = express();
+
+app.use(helmet());
+
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  })
+);
+
+app.use(express.json());
+app.use(cookieParser());
+
+app.get("/", (_req, res) => {
+  res.json({
+    name: "WorkshopOS API",
+    version: "1.0.0",
+  });
+});
+
+app.use("/api/health", healthRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api", workshopRoutes);
+app.use("/api", workOrderRoutes);
+app.use("/api", inventoryRoutes);
+app.use("/api", workOrderAssignmentRoutes);
+app.use("/api", workOrderTaskRoutes);
+
+export default app;

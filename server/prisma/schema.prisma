@@ -1,0 +1,304 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  TECHNICIAN
+  STOREKEEPER
+}
+
+enum WorkOrderStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkOrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  ADJUST
+}
+
+enum AssetStatus {
+  ACTIVE
+  MAINTENANCE
+  RETIRED
+}
+
+enum MaintenanceStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum TechWorkOrderAssignmentRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String @id @default(uuid()) @db.Uuid
+  email        String @unique
+  passwordHash String
+  name         String
+
+  memberships        WorkshopMembership[]
+  ownedWorkshops     Workshop[]                   @relation("WorkshopOwner")
+  assignedWorkOrders WorkOrder[]                  @relation("WorkOrderAssignee")
+  assignedTasks      WorkOrderTask[]              @relation("TaskAssignee")
+  stockMovements     StockMovement[]              @relation("StockMovementCreator")
+  maintenanceRecords MaintenanceRecord[]          @relation("MaintenancePerformer")
+  assignmentRequests WorkOrderAssignmentRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Workshop {
+  id      String @id @default(uuid()) @db.Uuid
+  name    String
+  slug    String @unique
+  ownerId String @db.Uuid
+
+  owner          User                 @relation("WorkshopOwner", fields: [ownerId], references: [id])
+  members        WorkshopMembership[]
+  customers      Customer[]
+  suppliers      Supplier[]
+  workOrders     WorkOrder[]
+  inventory      InventoryItem[]
+  assets         Asset[]
+  stockMovements StockMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+model WorkshopMembership {
+  id         String @id @default(uuid()) @db.Uuid
+  userId     String @db.Uuid
+  workshopId String @db.Uuid
+  role       Role   @default(TECHNICIAN)
+
+  user     User     @relation(fields: [userId], references: [id])
+  workshop Workshop @relation(fields: [workshopId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, workshopId])
+  @@index([userId])
+  @@index([workshopId])
+}
+
+model Customer {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  name    String
+  email   String?
+  phone   String?
+  address String?
+
+  workOrders WorkOrder[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workshopId])
+}
+
+model Supplier {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  name          String
+  contactPerson String?
+  email         String?
+  phone         String?
+  address       String?
+
+  inventoryItems InventoryItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workshopId])
+}
+
+model WorkOrder {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  customerId String?   @db.Uuid
+  customer   Customer? @relation(fields: [customerId], references: [id])
+
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("WorkOrderAssignee", fields: [assignedToId], references: [id])
+
+  title       String
+  description String?
+  status      WorkOrderStatus   @default(OPEN)
+  priority    WorkOrderPriority @default(MEDIUM)
+  dueDate     DateTime?
+
+  tasks              WorkOrderTask[]
+  assignmentRequests WorkOrderAssignmentRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workshopId])
+  @@index([status])
+  @@index([assignedToId])
+  @@index([customerId])
+}
+
+model WorkOrderTask {
+  id          String    @id @default(uuid()) @db.Uuid
+  workOrderId String    @db.Uuid
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id])
+
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("TaskAssignee", fields: [assignedToId], references: [id])
+
+  title       String
+  description String?
+  status      WorkOrderStatus @default(OPEN)
+  dueDate     DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workOrderId])
+  @@index([status])
+  @@index([assignedToId])
+}
+
+model InventoryItem {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  supplierId String?   @db.Uuid
+  supplier   Supplier? @relation(fields: [supplierId], references: [id])
+
+  name      String
+  sku       String
+  quantity  Int     @default(0)
+  minStock  Int     @default(0)
+  unitPrice Decimal @default(0) @db.Decimal(12, 2)
+
+  stockMovements StockMovement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workshopId, sku])
+  @@index([workshopId])
+  @@index([supplierId])
+}
+
+model StockMovement {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  inventoryItemId String        @db.Uuid
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id])
+
+  type     StockMovementType
+  quantity Int
+  reason   String?
+
+  createdById String? @db.Uuid
+  createdBy   User?   @relation("StockMovementCreator", fields: [createdById], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([workshopId])
+  @@index([inventoryItemId])
+  @@index([createdById])
+}
+
+model Asset {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  name         String
+  serialNumber String?
+  category     String?
+  status       AssetStatus @default(ACTIVE)
+  purchaseDate DateTime?
+  location     String?
+
+  maintenanceRecords MaintenanceRecord[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workshopId])
+  @@index([status])
+}
+
+model MaintenanceRecord {
+  id      String @id @default(uuid()) @db.Uuid
+  assetId String @db.Uuid
+  asset   Asset  @relation(fields: [assetId], references: [id])
+
+  title         String
+  description   String?
+  status        MaintenanceStatus @default(SCHEDULED)
+  scheduledDate DateTime?
+  completedDate DateTime?
+  cost          Decimal?          @db.Decimal(12, 2)
+
+  performedById String? @db.Uuid
+  performedBy   User?   @relation("MaintenancePerformer", fields: [performedById], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([assetId])
+  @@index([status])
+  @@index([performedById])
+}
+
+model WorkOrderAssignmentRequest {
+  id          String                               @id @default(uuid()) @db.Uuid
+  workOrderId String                               @db.Uuid
+  userId      String                               @db.Uuid
+  status      TechWorkOrderAssignmentRequestStatus @default(PENDING)
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workOrderId, userId])
+  @@index([workOrderId])
+  @@index([userId])
+  @@index([status])
+}
