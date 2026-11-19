@@ -4,6 +4,75 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Version History
 
+### Version 1.6.0 - 2026-11-19
+
+**Release Date**: November 19, 2026
+**Status**: Feature
+
+#### Changes Made
+
+1. **Milestone 7 - Customer Management**
+   - Implemented customer creation, listing, retrieval, updating and deletion.
+   - Implemented customer search by name, email and phone.
+   - Included associated work-order counts.
+   - Enforced workshop-scoped access and OWNER/MANAGER write permissions.
+   - Added Zod validation and consistent controller error handling.
+
+2. **Milestone 7 - Supplier Management**
+   - Implemented supplier creation, listing, retrieval, updating and deletion.
+   - Implemented supplier search by name, contact person, email and phone.
+   - Included associated inventory information and item counts.
+   - Enforced workshop-scoped access and OWNER/MANAGER write permissions.
+   - Added Zod validation and consistent controller error handling.
+
+3. **Relationship Integrity**
+   - Customer deletion clears optional customer references on associated work orders.
+   - Supplier deletion clears optional supplier references on associated inventory items.
+   - Manually verified that supplier deletion preserves the linked inventory item and its stock movement history.
+
+4. **Authorization and Verification**
+   - Verified technician write restrictions for customer and supplier creation.
+   - Verified technician read access.
+   - Verified outsider access is denied with HTTP 403.
+   - Backend TypeScript build completed successfully with exit code 0.
+   - Verification was manual; automated unit and integration tests remain outstanding.
+
+#### Customer Management API
+
+- `POST /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers/:customerId`
+- `PATCH /api/workshops/:workshopId/customers/:customerId`
+- `DELETE /api/workshops/:workshopId/customers/:customerId`
+
+#### Supplier Management API
+
+- `POST /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers/:supplierId`
+- `PATCH /api/workshops/:workshopId/suppliers/:supplierId`
+- `DELETE /api/workshops/:workshopId/suppliers/:supplierId`
+
+#### Files Created
+
+- `/server/src/validations/customer.validation.ts`
+- `/server/src/validations/supplier.validation.ts`
+- `/server/src/services/customer.service.ts`
+- `/server/src/services/supplier.service.ts`
+- `/server/src/controllers/customer.controller.ts`
+- `/server/src/controllers/supplier.controller.ts`
+- `/server/src/routes/customer.routes.ts`
+- `/server/src/routes/supplier.routes.ts`
+
+#### Files Modified
+
+- `/server/src/app.ts` - Registered customer and supplier routes.
+- `/PROJECT_STATE.md` - Updated milestone status and next development target.
+- `/SESSION_LOG.md` - Recorded implementation and manual verification.
+- `/CHANGELOG.md` - Recorded Version 1.6.0.
+
+---
+
 ### Version 1.5.0 - 2026-11-19
 
 **Release Date**: November 19, 2026
@@ -507,15 +576,20 @@ The task endpoints are nested under work orders:
 - [x] Work order management and assignment workflows.
 - [x] Work order task management (Milestone 5).
 - [x] Inventory management and stock movement workflows (Milestone 6).
+- [x] Customer and supplier management (Milestone 7).
 - [x] Manual API verification of implemented backend workflows.
+- [x] Backend TypeScript build completed successfully.
 - [x] Project state and session documentation updates.
 
 ### Next Milestone
 
-- [ ] Milestone 7: Customer and Supplier Management.
+- [ ] Milestone 8: Asset Management.
+- [ ] Maintenance management.
+- [ ] Dashboard and reporting.
 - [ ] Frontend integration for completed backend modules.
 - [ ] Automated unit and integration testing.
 - [ ] Additional authorization and security hardening.
+- [ ] Production readiness and deployment.
 
 ---
 
@@ -588,24 +662,24 @@ These categories describe the documented engineering checklist. They do not inde
 
 ### Immediate Actions (Next Session)
 
-1. Begin Milestone 7: Customer and Supplier Management.
-2. Review the existing Customer and Supplier Prisma models before implementation.
-3. Implement workshop-scoped customer and supplier APIs.
-4. Add validation, authorization, and tenant-isolation checks.
-5. Manually verify the new API workflows.
-6. Update PROJECT_STATE.md, SESSION_LOG.md, and CHANGELOG.md after implementation.
+1. Begin Milestone 8: Asset Management.
+2. Inspect the existing Prisma Asset model and related workshop relationships.
+3. Review existing inventory and maintenance implementation patterns.
+4. Define asset validation, authorization and status rules.
+5. Implement workshop-scoped asset APIs.
+6. Manually verify asset operations and permissions.
+7. Run the backend TypeScript build.
+8. Update PROJECT_STATE.md, SESSION_LOG.md and CHANGELOG.md.
 
 ### Long-term Goals
 
 1. Complete the remaining backend management modules.
 2. Integrate completed backend modules into the React frontend.
 3. Establish automated unit and integration testing.
-4. Strengthen security, authorization, and data integrity.
+4. Strengthen security, authorization and data integrity.
 5. Prepare the application for deployment and production monitoring.
 6. Automate quality checks and compliance verification.
 7. Continuously improve performance and maintainability.
-
----
 
 ## Contact Information
 

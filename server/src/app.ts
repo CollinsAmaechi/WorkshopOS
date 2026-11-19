@@ -10,6 +10,8 @@ import healthRoutes from "./routes/health.routes";
 import authRoutes from "./routes/auth.routes";
 import workshopRoutes from "./routes/workshop.routes";
 import workOrderAssignmentRoutes from "./routes/work-order-assignment.routes";
+import customerRoutes from "./routes/customer.routes";
+import supplierRoutes from "./routes/supplier.routes";
 
 const app = express();
 
@@ -39,5 +41,7 @@ app.use("/api", workOrderRoutes);
 app.use("/api", inventoryRoutes);
 app.use("/api", workOrderAssignmentRoutes);
 app.use("/api", workOrderTaskRoutes);
+app.use("/api", customerRoutes);
+app.use("/api", supplierRoutes);
 
 export default app;

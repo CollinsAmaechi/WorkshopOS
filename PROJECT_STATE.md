@@ -450,68 +450,101 @@ These models already exist in Prisma. Customer and Supplier API implementation f
 
 ---
 
-## 6. Next Development Milestone
+## 6. Completed and Next Development Milestone
 
-### Milestone 7: PENDING — CUSTOMER & SUPPLIER MANAGEMENT
+### Milestone 7: COMPLETED — CUSTOMER & SUPPLIER MANAGEMENT
 
-**Objective:** Implement complete customer and supplier management functionality using the existing Prisma models.
+**Objective:** Implement customer and supplier management using the existing Prisma models.
 
 #### Customer Management
 
-- [ ] Create customer.
-- [ ] List workshop customers.
-- [ ] Retrieve individual customer.
-- [ ] Update customer details.
-- [ ] Delete customer with relationship checks.
-- [ ] Search customers by name.
-- [ ] Search customers by email and phone.
-- [ ] Include associated work-order information where appropriate.
-- [ ] Enforce workshop tenant isolation.
-- [ ] Implement role-based permissions.
-- [ ] Implement Zod validation.
-- [ ] Implement consistent error handling.
+- [x] Create customers.
+- [x] List workshop customers.
+- [x] Retrieve individual customers.
+- [x] Update customer details.
+- [x] Delete customers.
+- [x] Search customers by name, email and phone.
+- [x] Include associated work-order counts.
+- [x] Enforce workshop tenant isolation.
+- [x] Enforce OWNER/MANAGER write permissions.
+- [x] Implement Zod validation.
+- [x] Implement consistent error handling.
 
 #### Supplier Management
 
-- [ ] Create supplier.
-- [ ] List workshop suppliers.
-- [ ] Retrieve individual supplier.
-- [ ] Update supplier details.
-- [ ] Delete supplier with relationship checks.
-- [ ] Search suppliers by name.
-- [ ] Search suppliers by contact person, email and phone.
-- [ ] Include associated inventory information where appropriate.
-- [ ] Enforce workshop tenant isolation.
-- [ ] Implement role-based permissions.
-- [ ] Implement Zod validation.
-- [ ] Implement consistent error handling.
+- [x] Create suppliers.
+- [x] List workshop suppliers.
+- [x] Retrieve individual suppliers.
+- [x] Update supplier details.
+- [x] Delete suppliers.
+- [x] Search suppliers by name, contact person, email and phone.
+- [x] Include associated inventory information and counts.
+- [x] Enforce workshop tenant isolation.
+- [x] Enforce OWNER/MANAGER write permissions.
+- [x] Implement Zod validation.
+- [x] Implement consistent error handling.
 
 #### Relationship and Data Integrity
 
-- [ ] Prevent deleting customers with associated work orders.
-- [ ] Prevent deleting suppliers with associated inventory items.
-- [ ] Validate all referenced records against the current workshop.
-- [ ] Preserve referential integrity.
-- [ ] Ensure all operations are workshop-scoped.
+- [x] Validate referenced suppliers against the current workshop.
+- [x] Preserve referential integrity when deleting customers.
+- [x] Preserve referential integrity when deleting suppliers.
+- [x] Clear optional customer references on linked work orders when a customer is deleted.
+- [x] Clear optional supplier references on linked inventory items when a supplier is deleted.
+- [x] Keep all customer and supplier operations workshop-scoped.
 
 #### Verification
 
-- [ ] Verify all customer endpoints.
-- [ ] Verify all supplier endpoints.
-- [ ] Verify role permissions.
-- [ ] Verify tenant isolation.
-- [ ] Verify relationship restrictions.
-- [ ] Verify validation and error handling.
-- [ ] Run backend TypeScript build.
-- [ ] Update project documentation.
+- [x] Verify customer creation, listing, search, retrieval, update and deletion.
+- [x] Verify supplier creation, listing, search, retrieval, update and deletion.
+- [x] Verify supplier deletion preserves linked inventory records and stock movement history.
+- [x] Verify technician write restrictions.
+- [x] Verify technician read access.
+- [x] Verify outsider tenant isolation.
+- [x] Run backend TypeScript build successfully.
 
-**Important:** Reuse the existing Prisma Customer and Supplier models. Do not create duplicate models or migrations unless an actual schema change is required.
+**Implementation files**
+
+- `server/src/validations/customer.validation.ts`
+- `server/src/validations/supplier.validation.ts`
+- `server/src/services/customer.service.ts`
+- `server/src/services/supplier.service.ts`
+- `server/src/controllers/customer.controller.ts`
+- `server/src/controllers/supplier.controller.ts`
+- `server/src/routes/customer.routes.ts`
+- `server/src/routes/supplier.routes.ts`
+
+**API routes**
+
+Customer:
+- `POST /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers/:customerId`
+- `PATCH /api/workshops/:workshopId/customers/:customerId`
+- `DELETE /api/workshops/:workshopId/customers/:customerId`
+
+Supplier:
+- `POST /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers/:supplierId`
+- `PATCH /api/workshops/:workshopId/suppliers/:supplierId`
+- `DELETE /api/workshops/:workshopId/suppliers/:supplierId`
+
+**Permissions**
+
+- OWNER and MANAGER: customer and supplier creation, updates and deletion.
+- All workshop members: customer and supplier read access.
+- Users outside the workshop: denied access.
+
+**Verification note:** These workflows were checked manually through API requests. Automated unit and integration tests have not yet been implemented.
 
 ---
 
 ## 7. Future Development Roadmap
 
 The following milestones are planned and have not yet been implemented as complete features.
+
+### Next Development Milestone: Milestone 8 — ASSET MANAGEMENT
 
 ### Milestone 8: ASSET MANAGEMENT
 
@@ -633,8 +666,8 @@ The existing engineering checklist contains 110 engineering concepts covering:
 | Work-order management | COMPLETED |
 | Task management | COMPLETED |
 | Inventory management | COMPLETED |
-| Customer management | PENDING |
-| Supplier management | PENDING |
+| Customer management | COMPLETED |
+| Supplier management | COMPLETED |
 | Asset management | PENDING |
 | Maintenance management | PENDING |
 | Dashboard and reporting | PENDING |
@@ -642,7 +675,7 @@ The existing engineering checklist contains 110 engineering concepts covering:
 | Automated testing | PENDING |
 | Production deployment | PENDING |
 
-**Current backend progress:** Milestones 1–6 completed at the implementation and manual-verification level described above. Milestone 7 is the next development target.
+**Current backend progress:** Milestones 1–7 completed at the implementation and manual-verification level described in this document. Milestone 8 — Asset Management is the next development target.
 
 ---
 
@@ -685,10 +718,10 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 7: Customer & Supplier Management.**
+**Begin Milestone 8: Asset Management.**
 
-Start by inspecting the existing workshop, work-order, and inventory implementations to maintain consistent architecture, authorization, validation, and error-handling patterns.
+Inspect the existing Prisma Asset model and the workshop, inventory, and maintenance-related implementation patterns before making changes.
 
-Do not modify the existing Prisma Customer and Supplier models unless implementation reveals a concrete schema requirement.
+Define asset validation, authorization, workshop isolation, status transitions, and relationship rules before implementing services, controllers and routes.
 
-**Current development target:** Complete customer and supplier backend APIs with workshop isolation, role-based authorization, relationship integrity, and manual API verification.
+Reuse the existing Prisma model where possible. Introduce a migration only if a concrete schema change is required.

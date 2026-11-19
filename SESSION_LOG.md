@@ -438,14 +438,14 @@ Incorrect filenames, endpoint counts, permissions, and unsupported testing claim
 - [x] Milestone 4 — Work-Order Management
 - [x] Milestone 5 — Task Management
 - [x] Milestone 6 — Inventory Management
+- [x] Milestone 7 — Customer & Supplier Management
 
 ## Current Milestone
 
-- [ ] Milestone 7 — Customer & Supplier Management
+- [ ] Milestone 8 — Asset Management
 
 ## Future Milestones
 
-- [ ] Milestone 8 — Asset Management
 - [ ] Milestone 9 — Maintenance Management
 - [ ] Milestone 10 — Dashboard and Reporting
 - [ ] Milestone 11 — Frontend Integration
@@ -453,96 +453,91 @@ Incorrect filenames, endpoint counts, permissions, and unsupported testing claim
 
 ---
 
-# 6. Milestone 7 Preparation — Customer & Supplier Management
+# 6. Milestone 7 Implementation — Customer & Supplier Management
 
-### Existing Database Models
+**Status: COMPLETED — Implementation and manual API verification.**
 
-The Prisma schema already contains `Customer` and `Supplier` models.
+### Implementation Files
 
-No customer or supplier implementation files were found in `server/src` during the initial source inspection.
+Customer:
+- `server/src/validations/customer.validation.ts`
+- `server/src/services/customer.service.ts`
+- `server/src/controllers/customer.controller.ts`
+- `server/src/routes/customer.routes.ts`
 
-### Customer Model
+Supplier:
+- `server/src/validations/supplier.validation.ts`
+- `server/src/services/supplier.service.ts`
+- `server/src/controllers/supplier.controller.ts`
+- `server/src/routes/supplier.routes.ts`
 
-Existing fields:
+The existing Prisma Customer and Supplier models were reused. No new Prisma models or migrations were required.
 
-- `id`
-- `workshopId`
-- `name`
-- `email`
-- `phone`
-- `address`
-- `workOrders`
-- `createdAt`
-- `updatedAt`
+### Implemented Functionality
 
-Customers belong to a workshop and can have multiple associated work orders.
+Customer:
+- Creation, listing, individual retrieval, updating and deletion.
+- Search across name, email and phone.
+- Associated work-order count.
+- Workshop-scoped database operations.
 
-### Supplier Model
+Supplier:
+- Creation, listing, individual retrieval, updating and deletion.
+- Search across name, contact person, email and phone.
+- Associated inventory information and item count.
+- Workshop-scoped database operations.
 
-Existing fields:
+### API Endpoints
 
-- `id`
-- `workshopId`
-- `name`
-- `contactPerson`
-- `email`
-- `phone`
-- `address`
-- `inventoryItems`
-- `createdAt`
-- `updatedAt`
+Customer:
+- `POST /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers`
+- `GET /api/workshops/:workshopId/customers/:customerId`
+- `PATCH /api/workshops/:workshopId/customers/:customerId`
+- `DELETE /api/workshops/:workshopId/customers/:customerId`
 
-Suppliers belong to a workshop and can be associated with multiple inventory items.
+Supplier:
+- `POST /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers`
+- `GET /api/workshops/:workshopId/suppliers/:supplierId`
+- `PATCH /api/workshops/:workshopId/suppliers/:supplierId`
+- `DELETE /api/workshops/:workshopId/suppliers/:supplierId`
 
-### Planned Customer Functionality
+### Authorization
 
-- [ ] Customer creation.
-- [ ] Customer listing.
-- [ ] Individual customer retrieval.
-- [ ] Customer updates.
-- [ ] Customer deletion.
-- [ ] Search by name.
-- [ ] Search by email and phone.
-- [ ] Associated work-order information.
-- [ ] Workshop tenant isolation.
-- [ ] Role-based permissions.
-- [ ] Zod validation.
-- [ ] Relationship integrity checks.
+- OWNER and MANAGER can create, update and delete customers and suppliers.
+- All workshop members can read customer and supplier records.
+- Service-level write permission checks are implemented.
+- Workshop membership and tenant-scoped queries protect access to records.
 
-### Planned Supplier Functionality
+### Relationship Integrity
 
-- [ ] Supplier creation.
-- [ ] Supplier listing.
-- [ ] Individual supplier retrieval.
-- [ ] Supplier updates.
-- [ ] Supplier deletion.
-- [ ] Search by name.
-- [ ] Search by contact person, email and phone.
-- [ ] Associated inventory information.
-- [ ] Workshop tenant isolation.
-- [ ] Role-based permissions.
-- [ ] Zod validation.
-- [ ] Relationship integrity checks.
+- Customer deletion clears the optional customer reference on associated work orders before deleting the customer.
+- Supplier deletion clears the optional supplier reference on associated inventory items before deleting the supplier.
+- Supplier deletion was manually verified against an inventory item with existing stock movement history. The inventory item and its three stock movements remained intact, while `supplierId` became `null`.
 
-### Data Integrity Requirements
+### Manual API Verification
 
-- Prevent deleting customers with associated work orders.
-- Prevent deleting suppliers with associated inventory items.
-- Validate related records against the current workshop.
-- Preserve existing Prisma relationships.
-- Avoid duplicate database models.
-- Introduce migrations only when an actual schema change is necessary.
+- [x] Customer creation.
+- [x] Customer listing.
+- [x] Customer search.
+- [x] Individual customer retrieval.
+- [x] Customer update.
+- [x] Customer deletion.
+- [x] Supplier creation.
+- [x] Supplier listing.
+- [x] Supplier search.
+- [x] Individual supplier retrieval.
+- [x] Supplier update.
+- [x] Supplier deletion.
+- [x] Supplier deletion preserves linked inventory.
+- [x] Technician customer creation denied.
+- [x] Technician supplier creation denied.
+- [x] Technician customer and supplier reads allowed.
+- [x] Outsider customer and supplier reads denied with HTTP 403.
+- [x] Backend TypeScript build completed with `BUILD_EXIT_CODE=0`.
 
-### Planned Verification
-
-- [ ] Customer API verification.
-- [ ] Supplier API verification.
-- [ ] Role permission verification.
-- [ ] Tenant isolation verification.
-- [ ] Relationship restriction verification.
-- [ ] Validation verification.
-- [ ] Backend TypeScript build.
-- [ ] Documentation updates.
+**Testing limitation:** Verification was performed manually through API requests. No automated unit or integration test suite was executed.
 
 ---
 
@@ -594,21 +589,17 @@ These items must remain separate from completed manual API verification.
 
 ## Immediate Action
 
-Begin Milestone 7: Customer & Supplier Management.
+Begin Milestone 8: Asset Management.
 
-1. Inspect existing customer and supplier Prisma relationships.
-2. Inspect existing work-order and inventory service patterns.
-3. Define customer and supplier validation schemas.
-4. Implement customer services.
-5. Implement supplier services.
-6. Implement controllers.
-7. Implement routes.
-8. Register routes in the existing application.
-9. Enforce workshop membership and role permissions.
-10. Verify relationship integrity and tenant isolation.
-11. Perform manual API checks.
-12. Run the backend TypeScript build.
-13. Update `PROJECT_STATE.md`, `SESSION_LOG.md`, and `CHANGELOG.md`.
+1. Inspect the existing Prisma Asset model and related workshop relationships.
+2. Review existing inventory and maintenance service patterns.
+3. Define asset validation and status rules.
+4. Define role permissions and tenant-isolation requirements.
+5. Implement the asset service, controller and routes.
+6. Register routes in the existing application.
+7. Verify asset CRUD, permissions and workshop isolation.
+8. Run the backend TypeScript build.
+9. Update `PROJECT_STATE.md`, `SESSION_LOG.md`, and `CHANGELOG.md`.
 
 ## Development Constraints
 
