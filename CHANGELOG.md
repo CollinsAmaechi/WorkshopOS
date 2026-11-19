@@ -4,6 +4,41 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Version History
 
+### Version 1.8.0 - 2026-11-19
+
+**Release Date**: November 19, 2026
+**Status**: Feature
+
+#### Changes Made
+
+1. **Milestone 9 — Maintenance Management**
+   - Implemented maintenance creation, listing, retrieval, updating and scheduling.
+   - Added technician assignment with same-workshop membership validation.
+   - Added controlled maintenance status transitions and cancellation.
+   - Automatically records completion date and performing user.
+   - Prevents maintenance scheduling for retired assets.
+   - Preserves completed and cancelled maintenance history.
+
+2. **Database and Authorization**
+   - Added the maintenance assignee relation and index to Prisma.
+   - Applied migration `20261119115526_add_maintenance_assignee`.
+   - Restricted management operations to OWNER/MANAGER.
+   - Allowed assigned technicians to progress their own maintenance.
+   - Enforced workshop-scoped access and assignment validation.
+
+3. **Build and Verification**
+   - Backend TypeScript build completed successfully.
+   - Manually verified maintenance lifecycle, assignment, completion metadata, cancellation and permission restrictions.
+   - Storekeeper-specific access was not manually tested.
+   - Automated unit and integration tests remain outstanding.
+
+#### API Endpoints
+- `POST /api/workshops/:workshopId/maintenance`
+- `GET /api/workshops/:workshopId/maintenance`
+- `GET /api/workshops/:workshopId/maintenance/:maintenanceId`
+- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId`
+- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId/status`
+
 ### Version 1.7.0 - 2026-11-19
 
 **Release Date**: November 19, 2026

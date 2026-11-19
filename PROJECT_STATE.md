@@ -1,9 +1,9 @@
 # WorkshopOS — Project State
 
 **Last Updated:** November 19, 2026
-**Project Version:** 1.5.0
+**Project Version:** 1.8.0
 **Project Status:** Active Development
-**Current Focus:** Maintenance Management (Milestone 9)
+**Current Focus:** Dashboard and Reporting (Milestone 10)
 
 ---
 
@@ -544,7 +544,7 @@ Supplier:
 
 The following milestones are planned and have not yet been implemented as complete features.
 
-### Next Development Milestone: Milestone 9 — MAINTENANCE MANAGEMENT
+### Next Development Milestone: Milestone 10 — DASHBOARD AND REPORTING
 
 ### Milestone 8: ASSET MANAGEMENT — COMPLETED
 
@@ -562,14 +562,56 @@ The following milestones are planned and have not yet been implemented as comple
 - Workshop tenant isolation.
 - Backend build and focused manual API verification completed.
 
-### Milestone 9: MAINTENANCE MANAGEMENT
+### Milestone 9: MAINTENANCE MANAGEMENT — COMPLETED
 
-- Maintenance record creation.
-- Maintenance scheduling.
-- Maintenance history.
-- Maintenance status tracking.
-- Technician assignment.
-- Asset-maintenance relationship management.
+- Maintenance record creation, listing and retrieval.
+- Maintenance scheduling and history.
+- Maintenance status tracking and controlled transitions.
+- Technician assignment restricted to technicians in the same workshop.
+- Asset-maintenance relationship validation.
+- Retired assets cannot receive new maintenance records.
+- Completed and cancelled records cannot be edited or reopened.
+- Completion automatically records the completion date and performing user.
+- OWNER/MANAGER can create, edit, assign and cancel maintenance.
+- Assigned TECHNICIAN can update maintenance status; technicians cannot cancel or edit maintenance details.
+- STOREKEEPER and other workshop members have read-only access.
+- Maintenance queries and status updates enforce workshop tenant isolation.
+- No delete operation; maintenance history is preserved.
+- Added `assignedToId` and the `MaintenanceAssignee` relation to the Prisma schema.
+- Applied migration `20261119115526_add_maintenance_assignee`.
+- Backend TypeScript build and focused manual API verification completed.
+
+**Implementation files**
+
+- `server/src/validations/maintenance.validation.ts`
+- `server/src/services/maintenance.service.ts`
+- `server/src/controllers/maintenance.controller.ts`
+- `server/src/routes/maintenance.routes.ts`
+
+**API routes**
+
+- `POST /api/workshops/:workshopId/maintenance`
+- `GET /api/workshops/:workshopId/maintenance`
+- `GET /api/workshops/:workshopId/maintenance/:maintenanceId`
+- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId`
+- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId/status`
+
+**Verification**
+
+- [x] Create and retrieve maintenance records.
+- [x] Assign maintenance to a workshop technician.
+- [x] Verify technician listing is restricted to assigned records.
+- [x] Verify technician status progression from SCHEDULED to IN_PROGRESS to COMPLETED.
+- [x] Verify automatic completion date and performer recording.
+- [x] Verify completed maintenance cannot be reopened or edited.
+- [x] Verify technician cancellation and detail-edit restrictions.
+- [x] Verify manager cancellation and terminal cancellation behavior.
+- [x] Verify retired assets cannot receive maintenance.
+- [x] Verify invalid technician assignment is rejected.
+- [x] Verify outsider tenant isolation.
+- [x] Run backend TypeScript build successfully.
+
+**Verification note:** Workflows were checked manually through API requests. Automated unit and integration tests remain outstanding. Storekeeper-specific access was not manually tested because no STOREKEEPER membership was available in the test workshop.
 
 ### Milestone 10: DASHBOARD AND REPORTING
 

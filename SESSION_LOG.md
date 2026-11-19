@@ -633,11 +633,62 @@ For each completed milestone:
 
 # 11. Current Development State
 
-**Completed through Milestone 8:** Project Foundation, Authentication, Workshop Management, Work-Order Management, Task Management, Inventory Management, Customer and Supplier Management, and Asset Management.
+**Completed through Milestone 9:** Project Foundation, Authentication, Workshop Management, Work-Order Management, Task Management, Inventory Management, Customer and Supplier Management, Asset Management, and Maintenance Management.
 
-**Current target:** Milestone 9 — Maintenance Management.
+**Current target:** Milestone 10 — Dashboard and Reporting.
 
 **Current development approach:** Continue extending the existing WorkshopOS backend while preserving its architecture, database relationships, authentication, workshop middleware, and engineering conventions.
+
+---
+
+## 2026-11-19 — Milestone 9: Maintenance Management
+
+### Implementation
+Implemented maintenance management using the existing Asset and MaintenanceRecord models, with a Prisma schema extension for technician assignment.
+
+Created:
+- `server/src/validations/maintenance.validation.ts`
+- `server/src/services/maintenance.service.ts`
+- `server/src/controllers/maintenance.controller.ts`
+- `server/src/routes/maintenance.routes.ts`
+
+Modified:
+- `server/prisma/schema.prisma` — added the maintenance assignee relation and index.
+- `server/src/app.ts` — registered maintenance routes.
+
+Migration:
+- `20261119115526_add_maintenance_assignee`
+
+### Functionality
+- Maintenance creation, listing, retrieval and updates.
+- Maintenance scheduling and asset association.
+- Technician assignment and maintenance history.
+- Controlled status transitions: SCHEDULED → IN_PROGRESS → COMPLETED, or cancellation by OWNER/MANAGER.
+- Automatic completion date and performer recording.
+- Completed and cancelled records are immutable; no delete endpoint.
+
+### Authorization and Business Rules
+- OWNER/MANAGER can create, edit, assign and cancel maintenance.
+- Assigned TECHNICIAN can progress their own maintenance records.
+- Technicians cannot edit maintenance details or cancel records.
+- Technician assignment requires a TECHNICIAN membership in the same workshop.
+- Retired assets cannot receive new maintenance.
+- All maintenance operations are scoped through the asset's workshop.
+- Outsiders are denied access.
+
+### Verification
+- Backend TypeScript build completed successfully.
+- Creation, listing, assignment, status progression and cancellation manually verified.
+- Automatic completion metadata verified.
+- Invalid assignment and retired-asset scheduling rejected.
+- Technician edit/cancel restrictions and outsider access denial verified.
+- Storekeeper-specific access was not manually tested because the test workshop has no STOREKEEPER membership.
+
+Verification was performed manually through API requests. Automated unit and integration tests remain outstanding.
+
+**Outcome:** Milestone 9 implemented and manually verified for the scenarios above.
+
+**Next milestone:** Milestone 10 — Dashboard and Reporting.
 
 ---
 

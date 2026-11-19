@@ -59,13 +59,14 @@ model User {
   passwordHash String
   name         String
 
-  memberships        WorkshopMembership[]
-  ownedWorkshops     Workshop[]                   @relation("WorkshopOwner")
-  assignedWorkOrders WorkOrder[]                  @relation("WorkOrderAssignee")
-  assignedTasks      WorkOrderTask[]              @relation("TaskAssignee")
-  stockMovements     StockMovement[]              @relation("StockMovementCreator")
-  maintenanceRecords MaintenanceRecord[]          @relation("MaintenancePerformer")
-  assignmentRequests WorkOrderAssignmentRequest[]
+  memberships                WorkshopMembership[]
+  ownedWorkshops             Workshop[]                   @relation("WorkshopOwner")
+  assignedWorkOrders         WorkOrder[]                  @relation("WorkOrderAssignee")
+  assignedTasks              WorkOrderTask[]              @relation("TaskAssignee")
+  stockMovements             StockMovement[]              @relation("StockMovementCreator")
+  maintenanceRecords         MaintenanceRecord[]          @relation("MaintenancePerformer")
+  assignedMaintenanceRecords MaintenanceRecord[]          @relation("MaintenanceAssignee")
+  assignmentRequests         WorkOrderAssignmentRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -277,12 +278,16 @@ model MaintenanceRecord {
   performedById String? @db.Uuid
   performedBy   User?   @relation("MaintenancePerformer", fields: [performedById], references: [id])
 
+  assignedToId String? @db.Uuid
+  assignedTo   User?   @relation("MaintenanceAssignee", fields: [assignedToId], references: [id])
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([assetId])
   @@index([status])
   @@index([performedById])
+  @@index([assignedToId])
 }
 
 model WorkOrderAssignmentRequest {
