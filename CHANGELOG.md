@@ -688,18 +688,18 @@ The task endpoints are nested under work orders:
 - Milestone 8 — Asset Management
 - Milestone 9 — Maintenance Management
 
-### In Progress
+### Completed
 - Milestone 10 — Dashboard and Reporting
   - Dashboard API implemented.
   - Backend build successful.
   - OWNER and TECHNICIAN dashboard responses manually verified.
-  - STOREKEEPER and outsider access checks remain pending.
+  - STOREKEEPER dashboard response manually verified.
+  - Outsider access correctly denied.
 
 ### Next Milestone
 - Milestone 11 — Frontend Integration
 
 ### Outstanding Backend Work
-- Complete remaining dashboard role and tenant-isolation checks.
 - Add automated tests.
 - Complete backend security testing with OWASP ZAP before production.
 - Review and harden authentication, authorization, input validation, and tenant isolation.
@@ -773,11 +773,9 @@ These categories describe the documented engineering checklist. They do not inde
 
 ### Immediate Actions (Next Session)
 
-1. Complete STOREKEEPER dashboard verification.
-2. Verify that a non-member cannot access the workshop dashboard.
-3. Review the dashboard response and role-based data scope.
-4. Finish Milestone 10 documentation and verification.
-5. Proceed to Milestone 11 — Frontend Integration.
+1. Begin Milestone 11 — Frontend Integration.
+2. Add automated backend tests.
+3. Complete OWASP ZAP security testing before production.
 6. Complete backend automated testing and OWASP ZAP security testing before production.
 
 ### Long-term Goals

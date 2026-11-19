@@ -739,7 +739,7 @@ Verification was performed manually through API requests. Automated unit and int
 
 ## 2026-11-19 — Milestone 10: Dashboard and Reporting
 
-**Status: IN PROGRESS**
+**Status: COMPLETED**
 
 ### Implemented
 
@@ -771,12 +771,22 @@ Verification was performed manually through API requests. Automated unit and int
 - [x] OWNER dashboard endpoint manually verified.
 - [x] TECHNICIAN dashboard endpoint manually verified.
 - [x] Technician dashboard returns assigned records only.
-- [ ] STOREKEEPER dashboard endpoint verification.
-- [ ] Outsider access and tenant-isolation verification.
+- [x] STOREKEEPER dashboard endpoint verification.
+- [x] Outsider access and tenant-isolation verification.
 
 ### Limitations and Outstanding Work
 
 - The current schema has no invoice or payment records, so revenue and profit reporting are not implemented.
 - Inventory value is estimated from recorded quantity and unit price.
 - Dashboard automated tests remain outstanding.
-- Milestone 10 remains in progress until the remaining role and access checks are completed.
+
+
+### Final Verification Results
+
+- [x] OWNER dashboard response verified.
+- [x] TECHNICIAN dashboard response and assigned-record filtering verified.
+- [x] STOREKEEPER inventory-only dashboard response verified.
+- [x] Outsider access denied with the expected workshop-membership authorization error.
+- [x] Backend TypeScript build successful.
+
+**Outcome:** Milestone 10 backend dashboard scope completed and manually verified. Automated tests remain outstanding. Revenue and profit reporting remain deferred until invoice and payment functionality is implemented.

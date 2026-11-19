@@ -613,7 +613,7 @@ The roadmap below records completed milestones and features still under developm
 
 **Verification note:** Workflows were checked manually through API requests. Automated unit and integration tests remain outstanding. Storekeeper-specific access was not manually tested because no STOREKEEPER membership was available in the test workshop.
 
-### Milestone 10: DASHBOARD AND REPORTING — IN PROGRESS
+### Milestone 10: COMPLETED — DASHBOARD AND REPORTING
 
 **Implemented**
 
@@ -646,8 +646,8 @@ The roadmap below records completed milestones and features still under developm
 - [x] Backend TypeScript build.
 - [x] OWNER dashboard response.
 - [x] TECHNICIAN dashboard response and assigned-record filtering.
-- [ ] STOREKEEPER dashboard response.
-- [ ] Outsider tenant-isolation check.
+- [x] STOREKEEPER dashboard response.
+- [x] Outsider tenant-isolation check.
 
 **Reporting limitation:** The current database does not contain invoice or payment records. Revenue and profit reporting are therefore outside the implemented dashboard scope until financial modules exist. Inventory value is an estimate based on recorded quantity and unit price.
 
@@ -749,12 +749,12 @@ The existing engineering checklist contains 110 engineering concepts covering:
 | Supplier management | COMPLETED |
 | Asset management | COMPLETED |
 | Maintenance management | COMPLETED |
-| Dashboard and reporting | IN PROGRESS |
+| Dashboard and reporting | COMPLETED |
 | Frontend integration | PENDING |
 | Automated testing | PENDING |
 | Production deployment | PENDING |
 
-**Current backend progress:** Milestones 1–9 are implemented and manually verified to the extent described in this document. Milestone 10 — Dashboard and Reporting is in progress.
+**Current backend progress:** Milestones 1–9 are implemented and manually verified to the extent described in this document. Milestone 10 — Dashboard and Reporting is completed.
 
 ---
 
@@ -797,7 +797,7 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Continue Milestone 10: Dashboard and Reporting.**
+**Begin Milestone 11: Frontend Integration.**
 
 Complete the remaining STOREKEEPER and outsider dashboard checks, then reconcile the project documentation.
 
