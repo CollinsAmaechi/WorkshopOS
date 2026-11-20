@@ -45,30 +45,40 @@ test("staff and customer tokens carry distinct audiences", () => {
   assert.equal(customerToken.iss, "workshopos-api");
 });
 
+type MockResponse = {
+  statusCode: number;
+  body: unknown;
+  status(code: number): MockResponse;
+  json(body: unknown): MockResponse;
+};
+
 function runMiddleware(
   middleware: (req: Request, res: Response, next: NextFunction) => unknown,
   cookies: Record<string, string>
 ) {
   const req = { cookies } as unknown as Request;
-  const res = {
+
+  const mockResponse: MockResponse = {
     statusCode: 200,
-    body: undefined as unknown,
+    body: undefined,
     status(code: number) {
-      this.statusCode = code;
-      return this;
+      mockResponse.statusCode = code;
+      return mockResponse;
     },
     json(body: unknown) {
-      this.body = body;
-      return this;
+      mockResponse.body = body;
+      return mockResponse;
     },
-  } as unknown as Response;
+  };
+
+  const res = mockResponse as unknown as Response;
   let nextCalled = false;
 
   middleware(req, res, () => {
     nextCalled = true;
   });
 
-  return { req, res: res as Response & { statusCode: number }, nextCalled };
+  return { req, res: mockResponse, nextCalled };
 }
 
 test("staff middleware rejects a customer token", () => {
