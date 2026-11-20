@@ -7,9 +7,9 @@ This file records development activities, implementation decisions, verification
 ## Current Session Information
 
 - **Project:** WorkshopOS
-- **Current Development Period:** November 16–19, 2026
+- **Current Development Period:** November 16–20, 2026
 - **Status:** Active Development
-- **Current Focus:** Milestone 8 — Asset Management completion and Milestone 9 preparation
+- **Current Focus:** Milestone 8 — Backend Security Architecture
 - **Development Environment:** Linux Mint, VS Code, Node.js, PostgreSQL
 - **Backend:** Node.js, Express, TypeScript, Prisma
 - **Database:** PostgreSQL
@@ -790,3 +790,78 @@ Verification was performed manually through API requests. Automated unit and int
 - [x] Backend TypeScript build successful.
 
 **Outcome:** Milestone 10 backend dashboard scope completed and manually verified. Automated tests remain outstanding. Revenue and profit reporting remain deferred until invoice and payment functionality is implemented.
+
+
+---
+
+# 12. 2026-11-20 — Milestone 8: Backend Security Architecture
+
+## Repository Inspection
+
+Inspected the current application entry point, staff authentication controller and middleware, JWT utility, customer authentication flow, customer portal routes and controller, workshop authorization middleware, Prisma schema, and staff route modules.
+
+Confirmed the existing system used one JWT signing secret for both contexts, differentiated customer tokens using a token claim, and mounted staff and customer route modules under overlapping API prefixes.
+
+## Implemented Changes
+
+### Authentication Context Separation
+
+- Added distinct staff and customer JWT signing keys.
+- Added explicit JWT audiences:
+  - `workshopos-staff`
+  - `workshopos-customer`
+- Added the common issuer `workshopos-api`.
+- Added dedicated staff/customer token generation and verification functions.
+- Production requires explicit independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values of at least 32 characters.
+- Development/test supports domain-separated key derivation from the existing `JWT_SECRET` so the current local development environment can continue to boot without immediately changing its local secrets.
+
+### Middleware and Request Identity
+
+- Added `authenticateStaff`; the existing `authenticate` export remains as a staff-only compatibility alias for existing route modules.
+- Updated customer authentication to use `verifyCustomerToken`.
+- Staff middleware populates `req.staff` and retains `req.user` only for existing staff controller compatibility.
+- Customer middleware populates only `req.customer`.
+- Updated customer account and customer portal controllers to read the customer identity context rather than the staff identity field.
+
+### API Route Boundaries
+
+- Added canonical staff routes under `/api/staff/*`.
+- Added canonical customer authentication and portal routes under `/api/customer/*`.
+- Added public discovery routes under `/api/public/*`.
+- Split staff service-request review routes from public/customer portal route modules.
+- Retained legacy staff API aliases under `/api/*` to avoid breaking existing clients. The aliases continue to enforce staff JWT verification and workshop membership/role checks.
+- Retained `/api/auth/*` and `/api/customer-auth/*` authentication aliases during migration.
+
+### Automated Test Coverage Added
+
+Created `server/src/security/auth-context.test.ts` to verify:
+
+- Staff tokens verify in the staff context and fail in the customer context.
+- Customer tokens verify in the customer context and fail in the staff context.
+- JWT audience and issuer values are distinct and correct.
+- Staff middleware rejects customer tokens.
+- Customer middleware rejects staff tokens.
+- Successful middleware authentication populates only the matching identity context.
+
+Added the server test script in `server/package.json`.
+
+## Environment Configuration
+
+Updated `server/.env.example` with the dedicated staff/customer JWT secret variables and production requirements.
+
+## Verification Status
+
+**Implementation committed; verification pending.**
+
+The GitHub connector was used to commit source changes directly to `feature/customer-portal`. This session did not execute a Codespaces terminal command, so neither the backend TypeScript build nor the automated test suite is reported as passing.
+
+Required next checks:
+
+1. Run `pnpm --filter server build`.
+2. Run `pnpm --filter server test`.
+3. Verify new staff/customer/public API paths.
+4. Verify cross-context token rejection.
+5. Verify existing staff API compatibility aliases.
+6. Resolve any build or test failures before declaring Milestone 8 complete.
+
+**Session status:** Milestone 8 remains IN PROGRESS until verification is executed successfully.
