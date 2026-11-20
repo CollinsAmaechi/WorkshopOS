@@ -917,3 +917,24 @@ Completed the M11 backend workflow on `feature/customer-portal`:
 - Live owner login succeeded and the report endpoint returned HTTP/API success. The demo technician report showed 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records.
 - Scope verified: successful owner-authenticated report retrieval. Manager-specific and unauthorized-role boundary checks, broader aggregation edge cases and M14 security testing remain outstanding.
 - Next: continue M12 by inspecting existing asset/maintenance/reporting functionality and implement only the missing operational pieces.
+
+
+## 2026-11-20 — M12 maintenance assignment
+
+### Changes
+- Added optional nullable `assignedToId` to maintenance creation validation.
+- Updated `createMaintenance` to validate same-workshop TECHNICIAN membership and persist the assignment.
+- Preserved existing update-time assignee validation and maintenance relation response.
+
+### Verification
+- Pulled latest `feature/customer-portal` changes and ran `npm --workspace server run build`; TypeScript build passed.
+- Rebuilt the Docker API container using `docker compose up -d --build server`.
+- Updated an existing maintenance record with the demo technician; response included the expected `assignedToId` and nested `assignedTo`.
+- Created a new maintenance record with the same technician; response included the expected `assignedToId` and nested `assignedTo`.
+- Initial creation against the stale container returned a null assignment. Rebuilding the container resolved the issue; both live checks passed afterward.
+
+### Current position
+- M12 technician-performance report: implemented and focused live-verified.
+- M12 maintenance assignment on creation and update: implemented and focused live-verified.
+- M12 remains in progress; remaining reporting and activity/notification scope is not yet complete.
+- Broader authorization, negative-path, IDOR and cross-workshop testing remains scheduled for M14.
