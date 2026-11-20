@@ -561,16 +561,18 @@ Implemented on branch `feature/customer-portal`:
   - `/api/customer/*`
   - `/api/public/*`
 - Added separate staff and customer JWT audiences, issuers and signing keys.
+- Added persisted `User.accountType` (`STAFF` or `CUSTOMER`) and a migration that defaults existing users to STAFF while safely classifying linked customer-only profiles.
 - Production startup requires explicit `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET`, each at least 32 characters.
 - Development/test can derive distinct keys from `JWT_SECRET` for compatibility with the existing local environment.
 - Added dedicated `authenticateStaff` and `authenticateCustomer` middleware.
+- Staff registration/login accepts STAFF accounts only; customer registration/login accepts CUSTOMER accounts only.
 - Added separate `req.staff` and `req.customer` request identities. Existing staff controllers retain the legacy staff-only `req.user` contract.
 - Customer controllers now use only `req.customer`.
 - Existing staff route URLs remain temporarily available as compatibility aliases; those aliases still require staff authentication and workshop authorization.
 - Existing customer auth path remains available as a compatibility alias.
 - Added automated JWT and middleware context-isolation tests in `server/src/security/auth-context.test.ts`.
 
-**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff sessions will need to sign in again because legacy JWTs do not carry the new audience and use the new context-specific signing key. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
+**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff sessions will need to sign in again because legacy JWTs do not carry the new audience and use the new context-specific signing key. The new Prisma migration must be applied and the Prisma client regenerated before building. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
 
 ---
 
