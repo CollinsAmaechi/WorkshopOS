@@ -131,6 +131,8 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 9 — Customer backend
 
+**Status: In progress — profile-management endpoints implemented; build and API verification pending**
+
 **Objective:** Build the complete customer-facing API.
 
 - Customer registration and login.
@@ -252,7 +254,7 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 **Next milestone:** Milestone 9 — Customer Backend.
 
-**Immediate task:** Inspect the existing customer models, services, controllers, validations and routes. Complete customer profile management, service-request history and tracking while preserving the verified staff/customer authentication separation.
+**Immediate task:** Complete and verify customer profile management, service-request history and repair tracking while preserving the verified staff/customer authentication separation.
 
 ---
 
