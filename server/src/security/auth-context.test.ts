@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import jwt from "jsonwebtoken";
-import type { Request, Response } from "express";
+import type { NextFunction, Request, Response } from "express";
 import { authenticateStaff } from "../middleware/auth.middleware";
 import { authenticateCustomer } from "../middleware/customer-auth.middleware";
 import {
@@ -46,7 +46,7 @@ test("staff and customer tokens carry distinct audiences", () => {
 });
 
 function runMiddleware(
-  middleware: (req: Request, res: Response, next: () => void) => unknown,
+  middleware: (req: Request, res: Response, next: NextFunction) => unknown,
   cookies: Record<string, string>
 ) {
   const req = { cookies } as unknown as Request;
