@@ -1,0 +1,17 @@
+
+node_modules
+**/node_modules
+**/dist
+.git
+.github
+.claude
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+*.bak
+cookies.txt
+*-cookies.txt
+coverage
+.DS_Store
