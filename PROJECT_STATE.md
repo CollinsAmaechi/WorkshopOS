@@ -730,4 +730,11 @@ Verified in the live Codespace:
 
 **Known verification boundary:** The current automated suite covers authentication-context isolation. Broader customer IDOR/cross-account and cross-workshop integration coverage remains part of Milestone 14 security QA.
 
-**Next milestone:** Milestone 10 — Service-Request Approval Workflow. The core approval/rejection and work-order creation path was implemented and exercised during Milestone 9 verification; Milestone 10 should focus on any remaining workflow gaps, assignment handling, and staff operational integration rather than duplicating completed work.
+**Milestone 10 — Service-Request Approval Workflow: COMPLETED (2026-11-20).** Staff request listing and detail retrieval, customer/request review data, approval/rejection, preferred-technician handling, technician assignment during approval, transactional work-order creation, and customer-facing work-order tracking are implemented. Backend build passed. The new staff detail endpoint was verified live and returned customer details plus the linked OPEN work order. The approval/rejection and transactional creation paths were also exercised during Milestone 9 verification. Broader automated workflow and security coverage remains scheduled for Milestone 14.
+
+**Next milestone:** Milestone 11 — Supply and Inventory Workflow.
+
+
+## Current Status Update — 2026-11-20
+
+Milestones 9 and 10 are completed. M10's staff service-request detail endpoint was verified live after rebuilding the Docker server container. The backend TypeScript build completed without errors. Existing local Docker configuration changes were committed and preserved during branch rebase. Continue with Milestone 11 — Supply and Inventory Workflow. Production readiness is not implied.
