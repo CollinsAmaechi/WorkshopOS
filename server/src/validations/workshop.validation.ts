@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 export const createWorkshopSchema = z.object({
@@ -8,15 +9,21 @@ export type CreateWorkshopInput = z.infer<
   typeof createWorkshopSchema
 >;
 
-export const createWorkshopMembershipSchema = z.object({
-  userId: z.string().uuid(),
-  role: z.enum([
-    "MANAGER",
-    "TECHNICIAN",
-    "STOREKEEPER",
-  ]).default("TECHNICIAN"),
+export const createWorkshopInvitationSchema = z.object({
+  role: z.enum(["MANAGER", "TECHNICIAN", "STOREKEEPER"]),
+  expiresInHours: z.number().int().min(1).max(720).default(168),
 });
 
-export type CreateWorkshopMembershipInput = z.infer<
-  typeof createWorkshopMembershipSchema
+export type CreateWorkshopInvitationInput = z.infer<
+  typeof createWorkshopInvitationSchema
+>;
+
+export const acceptWorkshopInvitationSchema = z.object({
+  code: z.string().trim().min(8).max(32).transform((value) =>
+    value.toUpperCase()
+  ),
+});
+
+export type AcceptWorkshopInvitationInput = z.infer<
+  typeof acceptWorkshopInvitationSchema
 >;

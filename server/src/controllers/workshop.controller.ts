@@ -5,14 +5,16 @@ import { ZodError } from "zod";
 
 import {
   createWorkshopSchema,
-  createWorkshopMembershipSchema,
+  createWorkshopInvitationSchema,
+  acceptWorkshopInvitationSchema,
 } from "../validations/workshop.validation";
 
 import {
   createWorkshop as createWorkshopService,
   getWorkshopById as getWorkshopByIdService,
   getWorkshops as getWorkshopsService,
-  createWorkshopMembership as createWorkshopMembershipService,
+  createWorkshopInvitation as createWorkshopInvitationService,
+  acceptWorkshopInvitation as acceptWorkshopInvitationService,
   getWorkshopMemberships as getWorkshopMembershipsService,
 } from "../services/workshop.service";
 
@@ -23,6 +25,40 @@ const handleControllerError = (res: Response, error: unknown) => {
       message: "Validation failed",
       errors: error.issues,
     });
+  }
+
+  if (error instanceof Error) {
+    const invitationErrors: Record<string, { status: number; message: string }> = {
+      INVALID_INVITATION: {
+        status: 404,
+        message: "Invitation code is invalid",
+      },
+      INVITATION_ALREADY_USED: {
+        status: 409,
+        message: "Invitation code has already been used",
+      },
+      INVITATION_EXPIRED: {
+        status: 410,
+        message: "Invitation code has expired",
+      },
+      ALREADY_WORKSHOP_MEMBER: {
+        status: 409,
+        message: "You are already a member of this workshop",
+      },
+      INVITATION_UNAVAILABLE: {
+        status: 409,
+        message: "Invitation is no longer available",
+      },
+    };
+
+    const invitationError = invitationErrors[error.message];
+
+    if (invitationError) {
+      return res.status(invitationError.status).json({
+        success: false,
+        message: invitationError.message,
+      });
+    }
   }
 
   if (
@@ -137,7 +173,7 @@ export const getWorkshopById = async (req: Request, res: Response) => {
   }
 };
 
-export const createWorkshopMembership = async (
+export const createWorkshopInvitation = async (
   req: Request,
   res: Response
 ) => {
@@ -151,25 +187,46 @@ export const createWorkshopMembership = async (
 
     const { workshopId } = req.params;
 
-    if (!workshopId) {
-      return res.status(400).json({
-        success: false,
-        message: "Workshop ID required",
-      });
-    }
+    const input = createWorkshopInvitationSchema.parse(req.body);
 
-    const { userId, role } = createWorkshopMembershipSchema.parse(
-      req.body
-    );
-
-    const membership = await createWorkshopMembershipService(
-      { userId, role },
-      workshopId
+    const invitation = await createWorkshopInvitationService(
+      input,
+      workshopId,
+      req.user.id
     );
 
     return res.status(201).json({
       success: true,
-      message: "Workshop member added successfully",
+      message: "Workshop invitation created successfully",
+      data: invitation,
+    });
+  } catch (error) {
+    return handleControllerError(res, error);
+  }
+};
+
+export const acceptWorkshopInvitation = async (
+  req: Request,
+  res: Response
+) => {
+  try {
+    if (!req.user?.id) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const { code } = acceptWorkshopInvitationSchema.parse(req.body);
+
+    const membership = await acceptWorkshopInvitationService(
+      code,
+      req.user.id
+    );
+
+    return res.status(201).json({
+      success: true,
+      message: "You have successfully joined the workshop",
       data: membership,
     });
   } catch (error) {

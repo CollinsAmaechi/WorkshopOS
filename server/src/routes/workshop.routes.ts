@@ -1,9 +1,12 @@
+
 import { Router } from "express";
+
 import {
   createWorkshop,
   getWorkshops,
   getWorkshopById,
-  createWorkshopMembership,
+  createWorkshopInvitation,
+  acceptWorkshopInvitation,
   getWorkshopMemberships,
 } from "../controllers/workshop.controller";
 
@@ -31,16 +34,24 @@ router.get(
   getWorkshopById
 );
 
-// Workshop membership management
+// Workshop invitations
 router.post(
-  "/workshops/:workshopId/members",
+  "/workshops/:workshopId/invitations",
   authenticate,
   workshopExists,
   userBelongsToWorkshop,
   hasWorkshopPermission("OWNER"),
-  createWorkshopMembership
+  createWorkshopInvitation
 );
 
+// Accept an invitation after registering or signing in
+router.post(
+  "/invitations/accept",
+  authenticate,
+  acceptWorkshopInvitation
+);
+
+// Workshop membership listing
 router.get(
   "/workshops/:workshopId/members",
   authenticate,

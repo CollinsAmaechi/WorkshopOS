@@ -53,6 +53,20 @@ enum TechWorkOrderAssignmentRequestStatus {
   REJECTED
 }
 
+enum ServiceRequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+}
+
+enum SupplyRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ISSUED
+}
+
 model User {
   id           String @id @default(uuid()) @db.Uuid
   email        String @unique
@@ -67,6 +81,18 @@ model User {
   maintenanceRecords         MaintenanceRecord[]          @relation("MaintenancePerformer")
   assignedMaintenanceRecords MaintenanceRecord[]          @relation("MaintenanceAssignee")
   assignmentRequests         WorkOrderAssignmentRequest[]
+
+  customerProfiles Customer[] @relation("CustomerAccount")
+
+  serviceRequests          ServiceRequest[] @relation("ServiceRequestCustomer")
+  preferredServiceRequests ServiceRequest[] @relation("ServiceRequestPreferredTechnician")
+
+  createdInvitations  WorkshopInvitation[] @relation("InvitationCreator")
+  acceptedInvitations WorkshopInvitation[] @relation("InvitationAcceptor")
+
+  supplyRequests         SupplyRequest[] @relation("SupplyRequestRequester")
+  reviewedSupplyRequests SupplyRequest[] @relation("SupplyRequestReviewer")
+  issuedSupplyRequests   SupplyRequest[] @relation("SupplyRequestIssuer")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -86,6 +112,10 @@ model Workshop {
   inventory      InventoryItem[]
   assets         Asset[]
   stockMovements StockMovement[]
+
+  invitations     WorkshopInvitation[]
+  serviceRequests ServiceRequest[]
+  supplyRequests  SupplyRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -109,22 +139,83 @@ model WorkshopMembership {
   @@index([workshopId])
 }
 
+model WorkshopInvitation {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  codeHash String @unique
+  role     Role
+
+  createdById String @db.Uuid
+  createdBy   User   @relation("InvitationCreator", fields: [createdById], references: [id])
+
+  acceptedById String? @db.Uuid
+  acceptedBy   User?   @relation("InvitationAcceptor", fields: [acceptedById], references: [id])
+
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([workshopId])
+  @@index([createdById])
+  @@index([expiresAt])
+}
+
 model Customer {
   id         String   @id @default(uuid()) @db.Uuid
   workshopId String   @db.Uuid
   workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  userId String? @db.Uuid
+  user   User?   @relation("CustomerAccount", fields: [userId], references: [id])
 
   name    String
   email   String?
   phone   String?
   address String?
 
-  workOrders WorkOrder[]
+  workOrders      WorkOrder[]
+  serviceRequests ServiceRequest[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workshopId, userId])
+  @@index([workshopId])
+  @@index([userId])
+}
+
+model ServiceRequest {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  requestedById String @db.Uuid
+  requestedBy   User   @relation("ServiceRequestCustomer", fields: [requestedById], references: [id])
+
+  preferredTechnicianId String? @db.Uuid
+  preferredTechnician   User?   @relation("ServiceRequestPreferredTechnician", fields: [preferredTechnicianId], references: [id])
+
+  title       String
+  description String?
+
+  status ServiceRequestStatus @default(PENDING)
+
+  workOrder WorkOrder?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([workshopId])
+  @@index([customerId])
+  @@index([requestedById])
+  @@index([preferredTechnicianId])
+  @@index([status])
 }
 
 model Supplier {
@@ -154,6 +245,9 @@ model WorkOrder {
   customerId String?   @db.Uuid
   customer   Customer? @relation(fields: [customerId], references: [id])
 
+  serviceRequestId String?         @unique @db.Uuid
+  serviceRequest   ServiceRequest? @relation(fields: [serviceRequestId], references: [id])
+
   assignedToId String? @db.Uuid
   assignedTo   User?   @relation("WorkOrderAssignee", fields: [assignedToId], references: [id])
 
@@ -165,6 +259,7 @@ model WorkOrder {
 
   tasks              WorkOrderTask[]
   assignmentRequests WorkOrderAssignmentRequest[]
+  supplyRequests     SupplyRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -211,6 +306,7 @@ model InventoryItem {
   unitPrice Decimal @default(0) @db.Decimal(12, 2)
 
   stockMovements StockMovement[]
+  supplyRequests SupplyRequest[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -235,11 +331,73 @@ model StockMovement {
   createdById String? @db.Uuid
   createdBy   User?   @relation("StockMovementCreator", fields: [createdById], references: [id])
 
+  supplyRequestId String?        @unique @db.Uuid
+  supplyRequest   SupplyRequest? @relation(fields: [supplyRequestId], references: [id])
+
   createdAt DateTime @default(now())
 
   @@index([workshopId])
   @@index([inventoryItemId])
   @@index([createdById])
+}
+
+model SupplyRequest {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id])
+
+  workOrderId String    @db.Uuid
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id])
+
+  inventoryItemId String?        @db.Uuid
+  inventoryItem   InventoryItem? @relation(fields: [inventoryItemId], references: [id])
+
+  itemName          String
+  quantityRequested Int
+  quantityApproved  Int?
+  quantityIssued    Int    @default(0)
+
+  reason String?
+
+  status SupplyRequestStatus @default(PENDING)
+
+  requestedById String @db.Uuid
+  requestedBy   User   @relation("SupplyRequestRequester", fields: [requestedById], references: [id])
+
+  reviewedById String? @db.Uuid
+  reviewedBy   User?   @relation("SupplyRequestReviewer", fields: [reviewedById], references: [id])
+
+  issuedById String? @db.Uuid
+  issuedBy   User?   @relation("SupplyRequestIssuer", fields: [issuedById], references: [id])
+
+  stockMovement StockMovement?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workshopId])
+  @@index([workOrderId])
+  @@index([inventoryItemId])
+  @@index([requestedById])
+  @@index([status])
+}
+
+model WorkOrderAssignmentRequest {
+  id          String                               @id @default(uuid()) @db.Uuid
+  workOrderId String                               @db.Uuid
+  userId      String                               @db.Uuid
+  status      TechWorkOrderAssignmentRequestStatus @default(PENDING)
+
+  workOrder WorkOrder @relation(fields: [workOrderId], references: [id])
+  user      User      @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([workOrderId, userId])
+  @@index([workOrderId])
+  @@index([userId])
+  @@index([status])
 }
 
 model Asset {
@@ -288,22 +446,4 @@ model MaintenanceRecord {
   @@index([status])
   @@index([performedById])
   @@index([assignedToId])
-}
-
-model WorkOrderAssignmentRequest {
-  id          String                               @id @default(uuid()) @db.Uuid
-  workOrderId String                               @db.Uuid
-  userId      String                               @db.Uuid
-  status      TechWorkOrderAssignmentRequestStatus @default(PENDING)
-
-  workOrder WorkOrder @relation(fields: [workOrderId], references: [id])
-  user      User      @relation(fields: [userId], references: [id])
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@unique([workOrderId, userId])
-  @@index([workOrderId])
-  @@index([userId])
-  @@index([status])
 }

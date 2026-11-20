@@ -4,3 +4,27 @@ server/dist/
 # Local backups and session cookies
 *.bak
 server/*cookies.txt
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups and logs
+*.backup
+*.log
+
+# Private keys
+*.pem
+*.key

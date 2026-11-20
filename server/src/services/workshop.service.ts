@@ -1,8 +1,9 @@
 
 import { Prisma } from "@prisma/client";
+import { createHash, randomBytes } from "crypto";
 import type {
   CreateWorkshopInput,
-  CreateWorkshopMembershipInput,
+  CreateWorkshopInvitationInput,
 } from "../validations/workshop.validation";
 import { prisma } from "../config/database";
 
@@ -25,13 +26,16 @@ function isUniqueConstraintError(error: unknown): boolean {
   );
 }
 
+function hashInvitationCode(code: string): string {
+  return createHash("sha256").update(code).digest("hex");
+}
+
 export async function createWorkshop(
   input: CreateWorkshopInput,
   userId: string
 ) {
   const baseSlug = generateSlug(input.name);
 
-  // Retry with a numeric suffix if the slug already exists.
   for (let attempt = 0; attempt < 100; attempt++) {
     const suffix = attempt === 0 ? "" : `-${attempt + 1}`;
     const slug = `${baseSlug.substring(0, 100 - suffix.length)}${suffix}`;
@@ -135,30 +139,129 @@ export async function getWorkshops(userId: string) {
   });
 }
 
-export async function createWorkshopMembership(
-  input: CreateWorkshopMembershipInput,
-  workshopId: string
+export async function createWorkshopInvitation(
+  input: CreateWorkshopInvitationInput,
+  workshopId: string,
+  createdById: string
 ) {
-  return prisma.workshopMembership.create({
+  const code = randomBytes(8).toString("hex").toUpperCase();
+  const codeHash = hashInvitationCode(code);
+  const expiresAt = new Date(
+    Date.now() + input.expiresInHours * 60 * 60 * 1000
+  );
+
+  const invitation = await prisma.workshopInvitation.create({
     data: {
-      userId: input.userId,
       workshopId,
+      codeHash,
       role: input.role,
+      createdById,
+      expiresAt,
     },
     select: {
       id: true,
-      userId: true,
-      workshopId: true,
       role: true,
+      expiresAt: true,
       createdAt: true,
-      user: {
+      workshop: {
         select: {
           id: true,
           name: true,
-          email: true,
         },
       },
     },
+  });
+
+  // The plaintext code is returned only at creation time.
+  return {
+    ...invitation,
+    code,
+  };
+}
+
+export async function acceptWorkshopInvitation(
+  code: string,
+  userId: string
+) {
+  const codeHash = hashInvitationCode(code);
+
+  const invitation = await prisma.workshopInvitation.findUnique({
+    where: { codeHash },
+    select: {
+      id: true,
+      workshopId: true,
+      role: true,
+      expiresAt: true,
+      usedAt: true,
+    },
+  });
+
+  if (!invitation) {
+    throw new Error("INVALID_INVITATION");
+  }
+
+  if (invitation.usedAt) {
+    throw new Error("INVITATION_ALREADY_USED");
+  }
+
+  if (invitation.expiresAt <= new Date()) {
+    throw new Error("INVITATION_EXPIRED");
+  }
+
+  const existingMembership = await prisma.workshopMembership.findUnique({
+    where: {
+      userId_workshopId: {
+        userId,
+        workshopId: invitation.workshopId,
+      },
+    },
+  });
+
+  if (existingMembership) {
+    throw new Error("ALREADY_WORKSHOP_MEMBER");
+  }
+
+  return prisma.$transaction(async (tx) => {
+    // Claim the invitation atomically so it cannot be accepted twice.
+    const claimed = await tx.workshopInvitation.updateMany({
+      where: {
+        id: invitation.id,
+        usedAt: null,
+        expiresAt: {
+          gt: new Date(),
+        },
+      },
+      data: {
+        usedAt: new Date(),
+        acceptedById: userId,
+      },
+    });
+
+    if (claimed.count !== 1) {
+      throw new Error("INVITATION_UNAVAILABLE");
+    }
+
+    return tx.workshopMembership.create({
+      data: {
+        userId,
+        workshopId: invitation.workshopId,
+        role: invitation.role,
+      },
+      select: {
+        id: true,
+        userId: true,
+        workshopId: true,
+        role: true,
+        createdAt: true,
+        workshop: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+    });
   });
 }
 
