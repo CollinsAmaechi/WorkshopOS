@@ -980,3 +980,19 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 - Milestone 11 — Supply and Inventory Workflow: **Implemented and focused live workflow verified**.
 - Broader negative-path, role-boundary, concurrency, IDOR and cross-workshop testing remains scheduled for Milestone 14.
 - Next: Milestone 12 — Complete Workshop Operations.
+
+## [1.12.0-dev] - 2026-11-20 — Milestone 12 progress
+
+### Added
+- Manager-protected technician-performance report endpoint under `/api/staff/workshops/:workshopId/reports/technician-performance`.
+- Per-technician work-order totals, overdue/completed counts, completion rate and status breakdowns.
+- Per-technician task and maintenance totals with status breakdowns.
+
+### Verification
+- Backend TypeScript build passed.
+- Docker server image rebuilt and container restarted successfully.
+- Live Codespace owner authentication and technician-performance API request succeeded.
+- Demo report returned 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records for the demo technician.
+
+### Status
+- Milestone 12 remains in progress. This focused report endpoint is implemented and live-verified; remaining M12 scope and M14 security/negative-path checks are outstanding.
