@@ -10,6 +10,7 @@ import {
   upsertCustomerWorkshopProfile as saveWorkshopProfile,
   getPublicWorkshopTechnicians as getTechnicians,
   getWorkshopServiceRequests as getWorkshopRequests,
+  getWorkshopServiceRequestById as getWorkshopRequestById,
   reviewWorkshopServiceRequest as reviewRequest,
   CustomerPortalError,
 } from "../services/customer-portal.service";
@@ -121,6 +122,22 @@ export async function getWorkshopServiceRequests(req: Request, res: Response) {
       success: true,
       message: "Workshop service requests retrieved successfully",
       data: requests,
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+}
+
+export async function getWorkshopServiceRequestById(req: Request, res: Response) {
+  try {
+    const request = await getWorkshopRequestById(
+      req.workshop!.id,
+      req.params.requestId
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Service request retrieved successfully",
+      data: request,
     });
   } catch (error) {
     return handleError(error, res);
