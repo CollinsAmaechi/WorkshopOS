@@ -11,6 +11,9 @@ import {
   createCustomerServiceRequest,
   discoverWorkshops,
   getCustomerServiceRequests,
+  getCustomerProfile,
+  getCustomerWorkshopProfile,
+  saveCustomerWorkshopProfile,
   getPublicWorkshopTechnicians,
   getWorkshopServiceRequests,
   reviewWorkshopServiceRequest,
@@ -25,6 +28,17 @@ publicRouter.get("/workshops", discoverWorkshops);
 publicRouter.get("/workshops/:workshopId/technicians", getPublicWorkshopTechnicians);
 
 // Customer API: mounted under /api/customer.
+customerRouter.get("/profile", authenticateCustomer, getCustomerProfile);
+customerRouter.get(
+  "/workshops/:workshopId/profile",
+  authenticateCustomer,
+  getCustomerWorkshopProfile
+);
+customerRouter.put(
+  "/workshops/:workshopId/profile",
+  authenticateCustomer,
+  saveCustomerWorkshopProfile
+);
 customerRouter.post(
   "/workshops/:workshopId/service-requests",
   authenticateCustomer,
