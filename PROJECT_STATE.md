@@ -767,3 +767,15 @@ Implemented backend components:
 **Verification boundary:** The end-to-end happy path and backend build are verified. Comprehensive negative-path, role-boundary, concurrency, IDOR and cross-workshop testing remains part of Milestone 14. This is not production sign-off.
 
 **Next milestone:** Milestone 12 — Complete Workshop Operations.
+
+### Milestone 12 progress update — Technician performance report (2026-11-20)
+
+**Implemented and live-verified:** `GET /api/staff/workshops/:workshopId/reports/technician-performance`.
+
+- Returns workshop technician identity and aggregated work-order, overdue, completion-rate, task and maintenance statistics.
+- Protected by authentication, workshop existence, workshop membership and MANAGER permission middleware.
+- Backend TypeScript build passed; Docker server image rebuilt and restarted successfully.
+- Live Codespace request authenticated as the demo owner and returned the technician report successfully. The demo technician had 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records.
+- This verifies the focused report endpoint only. Remaining M12 operational reporting, activity/notifications and broader M14 security testing are outstanding.
+
+**Current focus:** Continue Milestone 12 without duplicating existing task, asset or maintenance functionality.
