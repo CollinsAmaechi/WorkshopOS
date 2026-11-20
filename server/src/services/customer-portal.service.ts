@@ -237,8 +237,55 @@ export async function getWorkshopServiceRequests(workshopId: string) {
         select: { id: true, status: true, assignedToId: true },
       },
     },
-    orderBy: { createdAt: "asc" },
+    orderBy: { createdAt: "desc" },
   });
+}
+
+export async function getWorkshopServiceRequestById(
+  workshopId: string,
+  requestId: string
+) {
+  const request = await prisma.serviceRequest.findFirst({
+    where: { id: requestId, workshopId },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      status: true,
+      createdAt: true,
+      updatedAt: true,
+      customer: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          address: true,
+        },
+      },
+      preferredTechnician: {
+        select: { id: true, name: true },
+      },
+      workOrder: {
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          priority: true,
+          assignedToId: true,
+          assignedTo: { select: { id: true, name: true } },
+          createdAt: true,
+          updatedAt: true,
+        },
+      },
+    },
+  });
+
+  if (!request) {
+    throw new CustomerPortalError("Service request not found", 404);
+  }
+
+  return request;
 }
 
 export async function reviewWorkshopServiceRequest(
