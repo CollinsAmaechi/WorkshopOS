@@ -1,12 +1,14 @@
 import bcrypt from "bcryptjs";
+import { AccountType } from "@prisma/client";
 import { prisma } from "../config/database";
 import { LoginInput, RegisterInput } from "../validations/auth.validation";
 
-export async function registerUser(input: RegisterInput) {
+async function registerAccount(input: RegisterInput, accountType: AccountType) {
   const email = input.email.toLowerCase();
 
   const existingUser = await prisma.user.findUnique({
     where: { email },
+    select: { id: true },
   });
 
   if (existingUser) {
@@ -20,6 +22,7 @@ export async function registerUser(input: RegisterInput) {
       name: input.name,
       email,
       passwordHash,
+      accountType,
     },
     select: {
       id: true,
@@ -30,14 +33,23 @@ export async function registerUser(input: RegisterInput) {
   });
 }
 
-export async function loginUser(input: LoginInput) {
+export function registerUser(input: RegisterInput) {
+  return registerAccount(input, AccountType.STAFF);
+}
+
+export function registerCustomerUser(input: RegisterInput) {
+  return registerAccount(input, AccountType.CUSTOMER);
+}
+
+async function authenticateAccount(input: LoginInput, accountType: AccountType) {
   const email = input.email.toLowerCase();
 
   const user = await prisma.user.findUnique({
     where: { email },
   });
 
-  if (!user) {
+  // Keep the response identical for unknown accounts and wrong account contexts.
+  if (!user || user.accountType !== accountType) {
     throw new Error("INVALID_CREDENTIALS");
   }
 
@@ -56,6 +68,14 @@ export async function loginUser(input: LoginInput) {
     email: user.email,
     createdAt: user.createdAt,
   };
+}
+
+export function loginUser(input: LoginInput) {
+  return authenticateAccount(input, AccountType.STAFF);
+}
+
+export function loginCustomerUser(input: LoginInput) {
+  return authenticateAccount(input, AccountType.CUSTOMER);
 }
 
 export async function getCurrentUser(userId: string) {
