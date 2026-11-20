@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import { registerUser, loginUser, getCurrentUser as getCurrentUserService } from "../services/auth.service";
 import { registerSchema, loginSchema } from "../validations/auth.validation";
 import { authenticate } from "../middleware/auth.middleware";
-import { generateToken } from "../utils/jwt";
+import { generateStaffToken } from "../utils/jwt";
 
 // POST /api/auth/register
 // Register a new user
@@ -15,7 +15,7 @@ export const register = async (req: Request, res: Response) => {
     const user = await registerUser({ name, email: normalizedEmail, password });
 
     // Generate JWT token
-    const token = generateToken(user.id);
+    const token = generateStaffToken(user.id);
 
     // Set HTTP-only cookie
     res.cookie("accessToken", token, {
@@ -56,7 +56,7 @@ export const login = async (req: Request, res: Response) => {
     const { id, ...userData } = await loginUser({ email: normalizedEmail, password });
 
     // Generate JWT token
-    const token = generateToken(id);
+    const token = generateStaffToken(id);
 
     // Set HTTP-only cookie
     res.cookie("accessToken", token, {
