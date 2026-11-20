@@ -901,3 +901,16 @@ The development process emphasizes:
 7. **Maintainability**: Incremental development and documentation updates.
 
 The next development milestone is **Milestone 7: Customer and Supplier Management**. The existing Prisma models will be reviewed and reused before implementing the corresponding backend functionality.
+
+## [1.9.0-dev] - 2026-11-20
+
+### Added
+- Customer account profile retrieval.
+- Workshop-specific customer profile retrieval and create/update API.
+- Zod validation for customer workshop profile data.
+
+### Security
+- Customer profile and service-request creation paths verify the customer account type in the service layer.
+
+### Status
+- Milestone 9 is in progress. TypeScript build and live API verification are pending.
