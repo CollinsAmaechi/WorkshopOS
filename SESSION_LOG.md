@@ -876,3 +876,33 @@ A TypeScript test-helper typing issue was corrected by replacing implicit `this`
 **Outcome:** Milestone 10 — Service-Request Approval Workflow is **COMPLETED** for the implemented backend scope. The staff detail endpoint and build are verified; the core approval/rejection and transactional work-order creation paths were exercised during Milestone 9. Broader automated workflow, IDOR and cross-workshop security coverage remains for Milestone 14.
 
 **Next milestone:** Milestone 11 — Supply and Inventory Workflow.
+
+
+# 13. 2026-11-20 — Milestone 11: Supply and Inventory Workflow
+
+## Implementation
+
+Completed the M11 backend workflow on `feature/customer-portal`:
+- Added supply-request Zod validation, service, controller and route modules.
+- Added technician request creation for work orders assigned to the requesting technician.
+- Added workshop-scoped request listing and detail retrieval.
+- Added OWNER/MANAGER approval and rejection, with approved quantity and inventory association checks.
+- Added STOREKEEPER/OWNER/MANAGER issuance of approved requests.
+- Issuance transactionally decrements inventory, changes the request to ISSUED, and creates a linked OUT stock movement.
+- Registered canonical staff routes under `/api/staff`, retaining the existing compatibility mount.
+
+## Build and Live Verification
+
+- Backend TypeScript build completed successfully.
+- Restarted the Docker Compose services; server, client and PostgreSQL containers were running, with PostgreSQL healthy.
+- Re-authenticated the M9 demo owner and M11 demo technician after temporary cookie files were lost.
+- Created work order `0757466d-e4b7-474e-b941-b18cbdec4a97`, assigned to M11 Demo Technician.
+- Technician submitted supply request `d61c9269-380c-49ef-a084-610ae801d07a` for 2 units of Demo Engine Oil.
+- Owner approved 2 units.
+- Owner issued the approved quantity successfully.
+- Final API response confirmed request status ISSUED, quantityIssued 2, inventory quantity 8, and linked OUT stock movement `8f4d7a7c-d571-4460-bfc4-dd8392415481` for quantity 2.
+- Inventory quantity before issuance was 10; after issuance it was 8.
+
+**Outcome:** Milestone 11 — Supply and Inventory Workflow is **IMPLEMENTED AND FOCUSED LIVE WORKFLOW VERIFIED**. The backend build and end-to-end happy path passed. Comprehensive negative-path, role-boundary, concurrency and cross-workshop security tests remain scheduled for Milestone 14; production readiness is not implied.
+
+**Next milestone:** Milestone 12 — Complete Workshop Operations.
