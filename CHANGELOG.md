@@ -958,3 +958,25 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 - Milestone 10 — Service-Request Approval Workflow: **Completed** for the implemented backend scope.
 - Broader automated workflow and security testing remains scheduled for Milestone 14.
 - Next: Milestone 11 — Supply and Inventory Workflow.
+
+
+## [1.11.0-dev] - 2026-11-20 — Milestone 11 Supply and Inventory Workflow
+
+### Added
+- Technician supply-request creation scoped to work orders assigned to the requester.
+- Workshop-scoped supply-request listing and detail retrieval.
+- OWNER/MANAGER approval and rejection with approved-quantity and inventory validation.
+- STOREKEEPER/OWNER/MANAGER issuance of approved supply requests.
+- Transactional stock decrement, ISSUED status transition and linked OUT stock movement.
+- Canonical staff API route registration for supply requests.
+
+### Verification
+- Backend TypeScript build passed.
+- Live Codespace happy-path workflow passed: technician request → owner approval → owner issuance.
+- Issued 2 units of Demo Engine Oil; inventory quantity changed from 10 to 8.
+- API confirmed an OUT stock movement linked to the issued supply request.
+
+### Status
+- Milestone 11 — Supply and Inventory Workflow: **Implemented and focused live workflow verified**.
+- Broader negative-path, role-boundary, concurrency, IDOR and cross-workshop testing remains scheduled for Milestone 14.
+- Next: Milestone 12 — Complete Workshop Operations.
