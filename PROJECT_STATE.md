@@ -3,7 +3,7 @@
 **Last Updated:** November 20, 2026
 **Project Version:** 1.9.0-dev
 **Project Status:** Active Development
-**Current Focus:** Milestone 10 — Service-Request Approval Workflow
+**Current Focus:** Milestone 12 — Complete Workshop Operations
 
 **Milestone 9 progress:** COMPLETED — customer account and workshop profile APIs, service-request submission/history/cancellation, customer-visible work-order tracking, and staff review endpoints are implemented. Live API checks passed for profile operations, request creation/listing, staff-only review authorization, approval with transactional work-order creation, customer visibility, pending cancellation, rejection, and cancellation rejection after acceptance. Backend authentication-context tests passed (7/7) and `tsc -b` completed successfully. This is focused verification, not production sign-off.
 
@@ -738,3 +738,32 @@ Verified in the live Codespace:
 ## Current Status Update — 2026-11-20
 
 Milestones 9 and 10 are completed. M10's staff service-request detail endpoint was verified live after rebuilding the Docker server container. The backend TypeScript build completed without errors. Existing local Docker configuration changes were committed and preserved during branch rebase. Continue with Milestone 11 — Supply and Inventory Workflow. Production readiness is not implied.
+
+## Current Status Update — 2026-11-20
+
+**Milestone 11 — Supply and Inventory Workflow: IMPLEMENTED AND FOCUSED LIVE WORKFLOW VERIFIED**
+
+Implemented backend components:
+- Zod validation for supply-request creation and review.
+- Supply-request service, controller and staff routes.
+- Technician supply-request creation for work orders assigned to that technician.
+- Workshop-scoped request listing and detail retrieval.
+- OWNER/MANAGER approval or rejection, including approved-quantity and inventory-item validation.
+- STOREKEEPER/OWNER/MANAGER stock issuance for approved requests.
+- Transactional inventory decrement, request status update and linked OUT stock movement.
+- Route registration under the canonical staff API boundary.
+
+**Live Codespace verification (2026-11-20):**
+- Backend TypeScript build completed successfully before live workflow verification.
+- Owner and technician login succeeded.
+- Created work order `0757466d-e4b7-474e-b941-b18cbdec4a97`, assigned to the M11 demo technician.
+- Technician created supply request `d61c9269-380c-49ef-a084-610ae801d07a` for 2 units of Demo Engine Oil.
+- Owner approved the request for 2 units.
+- Owner issued the approved quantity successfully.
+- Request transitioned PENDING → APPROVED → ISSUED.
+- Inventory quantity decreased from 10 to 8.
+- API response confirmed a linked OUT stock movement for quantity 2.
+
+**Verification boundary:** The end-to-end happy path and backend build are verified. Comprehensive negative-path, role-boundary, concurrency, IDOR and cross-workshop testing remains part of Milestone 14. This is not production sign-off.
+
+**Next milestone:** Milestone 12 — Complete Workshop Operations.
