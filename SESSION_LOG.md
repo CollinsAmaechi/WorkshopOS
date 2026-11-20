@@ -854,7 +854,7 @@ Updated `server/.env.example` with the dedicated staff/customer JWT secret varia
 
 **Implementation committed; verification pending.**
 
-The GitHub connector was used to commit source changes directly to `feature/customer-portal`. This session did not execute a Codespaces terminal command, so neither the backend TypeScript build nor the automated test suite is reported as passing.
+The GitHub connector was used to commit source changes directly to `feature/customer-portal`. The new migration classifies existing customer-only users when a linked customer profile exists and no staff membership/ownership exists. Legacy customer accounts without a linked customer profile cannot be reliably inferred and require manual review. Existing staff and customer sessions must be renewed because tokens issued under the old shared signing setup are no longer accepted. This session did not execute a Codespaces terminal command, so neither the backend TypeScript build nor the automated test suite is reported as passing.
 
 Required next checks:
 
