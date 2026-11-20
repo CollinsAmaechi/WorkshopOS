@@ -3,11 +3,11 @@
 **Last Updated:** November 20, 2026
 **Project Version:** 1.9.0-dev
 **Project Status:** Active Development
-**Current Focus:** Milestone 8 — Backend Security Architecture
+**Current Focus:** Milestone 9 — Customer Backend
 
 ---
 
-> **Authoritative roadmap:** See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the current 15-milestone plan, architecture decision and development rules. That roadmap supersedes the older milestone sequence and next-step references retained in this project-state snapshot. The current position is Milestones 1–7 implemented or established to varying degrees; production readiness is not implied.
+> **Authoritative roadmap:** See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the current 15-milestone plan, architecture decision and development rules. That roadmap supersedes the older milestone sequence and next-step references retained in this project-state snapshot. Milestone 8 — Backend Security Architecture is completed and focused verification passed; production readiness is not implied.
 
 ## 1. Project Overview
 
@@ -547,12 +547,12 @@ Supplier:
 The authoritative development sequence is maintained in DEVELOPMENT_ROADMAP.md.
 
 - **Milestones 1–7:** Implemented or established to varying degrees, as qualified in the roadmap.
-- **Milestone 8:** IN PROGRESS — Backend Security Architecture; implementation is committed, pending build and automated security-boundary test execution.
+- **Milestone 8:** COMPLETED — Backend Security Architecture; build, seven automated auth-context tests, API boundary checks and three cross-token rejection checks passed.
 - **Milestones 9–15:** Remaining planned work.
 
 The earlier milestone descriptions in this document are retained as implementation history. Where their sequencing or status labels conflict with DEVELOPMENT_ROADMAP.md, the authoritative roadmap takes precedence.
 
-### Milestone 8 — Backend Security Architecture (Implementation in progress)
+### Milestone 8 — Backend Security Architecture (Completed)
 
 Implemented on branch `feature/customer-portal`:
 
@@ -572,7 +572,18 @@ Implemented on branch `feature/customer-portal`:
 - Existing customer auth path remains available as a compatibility alias.
 - Added automated JWT and middleware context-isolation tests in `server/src/security/auth-context.test.ts`.
 
-**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff and customer sessions will need to sign in again because legacy JWTs do not carry the new audiences and were signed with the previous shared key. Existing customer-only accounts with linked customer profiles and no staff membership/ownership are classified by the migration; any legacy customer account without a linked customer profile requires manual account-type review. The new Prisma migration must be applied and the Prisma client regenerated before building. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
+**Verification completed (November 20, 2026):**
+- Prisma client generation and database migration deployment completed successfully.
+- Backend TypeScript build passed.
+- Automated authentication-context test suite passed: 7 tests, 0 failures.
+- API health endpoint returned success with database connected.
+- Public workshop discovery returned HTTP 200.
+- Unauthenticated customer and staff endpoints returned HTTP 401.
+- Staff JWT presented to customer API returned HTTP 401.
+- Customer JWT presented to canonical staff API returned HTTP 401.
+- Customer JWT presented to legacy staff API returned HTTP 401.
+
+**Remaining operational notes:** Existing staff and customer sessions must be renewed because legacy JWTs are not accepted under the separated signing/audience configuration. Existing customer-only accounts with linked customer profiles and no staff membership/ownership are classified by the migration; legacy customer accounts without a linked customer profile require manual account-type review. Production must use independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values, each at least 32 characters. These focused checks do not replace the broader OWASP ZAP, IDOR, CSRF/CORS, rate-limit and cross-workshop security assessment scheduled for Milestone 14.
 
 ---
 
@@ -686,15 +697,13 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Finish Milestone 8 verification.**
+**Begin Milestone 9 — Customer Backend.**
 
-1. Run the backend TypeScript build.
-2. Run the new automated authentication-context tests.
-3. Verify staff login and protected staff routes under `/api/staff/*`.
-4. Verify customer login and customer routes under `/api/customer/*`.
-5. Verify public discovery routes under `/api/public/*`.
-6. Verify customer tokens are rejected by staff endpoints and staff tokens are rejected by customer endpoints.
-7. Verify the legacy staff route aliases still work with a newly issued staff token.
-8. Fix any failures before marking Milestone 8 complete.
+1. Inspect existing customer Prisma models and account/profile relationships.
+2. Audit customer profile creation and management services.
+3. Complete customer profile retrieval and updates with ownership enforcement.
+4. Complete service-request history, detail and repair-progress tracking.
+5. Verify preferred technician selection and cancellation rules.
+6. Add focused automated and API tests without weakening the Milestone 8 authentication boundaries.
 
 Production must be configured with independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values.
