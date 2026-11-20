@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import jwt from "jsonwebtoken";
+import type { Request, Response } from "express";
+import { authenticateStaff } from "../middleware/auth.middleware";
+import { authenticateCustomer } from "../middleware/customer-auth.middleware";
 import {
   generateCustomerToken,
   generateStaffToken,
@@ -40,4 +43,66 @@ test("staff and customer tokens carry distinct audiences", () => {
   assert.equal(customerToken.aud, "workshopos-customer");
   assert.equal(staffToken.iss, "workshopos-api");
   assert.equal(customerToken.iss, "workshopos-api");
+});
+
+function runMiddleware(
+  middleware: (req: Request, res: Response, next: () => void) => unknown,
+  cookies: Record<string, string>
+) {
+  const req = { cookies } as unknown as Request;
+  const res = {
+    statusCode: 200,
+    body: undefined as unknown,
+    status(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body: unknown) {
+      this.body = body;
+      return this;
+    },
+  } as unknown as Response;
+  let nextCalled = false;
+
+  middleware(req, res, () => {
+    nextCalled = true;
+  });
+
+  return { req, res: res as Response & { statusCode: number }, nextCalled };
+}
+
+test("staff middleware rejects a customer token", () => {
+  const token = generateCustomerToken("customer-user-id");
+  const result = runMiddleware(authenticateStaff, { accessToken: token });
+
+  assert.equal(result.nextCalled, false);
+  assert.equal(result.res.statusCode, 401);
+});
+
+test("customer middleware rejects a staff token", () => {
+  const token = generateStaffToken("staff-user-id");
+  const result = runMiddleware(authenticateCustomer, { customerAccessToken: token });
+
+  assert.equal(result.nextCalled, false);
+  assert.equal(result.res.statusCode, 401);
+});
+
+test("staff middleware accepts only the staff cookie context", () => {
+  const token = generateStaffToken("staff-user-id");
+  const result = runMiddleware(authenticateStaff, { accessToken: token });
+
+  assert.equal(result.nextCalled, true);
+  assert.deepEqual(result.req.staff, { id: "staff-user-id" });
+  assert.deepEqual(result.req.user, { id: "staff-user-id" });
+  assert.equal(result.req.customer, undefined);
+});
+
+test("customer middleware accepts only the customer cookie context", () => {
+  const token = generateCustomerToken("customer-user-id");
+  const result = runMiddleware(authenticateCustomer, { customerAccessToken: token });
+
+  assert.equal(result.nextCalled, true);
+  assert.deepEqual(result.req.customer, { id: "customer-user-id" });
+  assert.equal(result.req.staff, undefined);
+  assert.equal(result.req.user, undefined);
 });
