@@ -825,3 +825,14 @@ A TypeScript test-helper typing issue was corrected by replacing implicit `this`
 **Outcome:** Milestone 8 — Backend Security Architecture is **COMPLETED** based on successful implementation, build, automated authentication-context tests and focused live API boundary verification.
 
 **Next milestone:** Milestone 9 — Customer Backend.
+
+
+## 2026-11-20 — Milestone 9 customer backend started
+
+- Confirmed the Codespace was synchronized with `origin/feature/customer-portal`; local Docker/Vite configuration changes remained intact.
+- Added customer account profile retrieval and workshop-specific customer profile retrieval/upsert.
+- Added `GET /api/customer/profile`, `GET /api/customer/workshops/:workshopId/profile`, and `PUT /api/customer/workshops/:workshopId/profile`.
+- Added Zod validation for workshop customer profile input.
+- Added service-level `AccountType.CUSTOMER` checks for profile operations and service-request submission.
+- Existing service-request history, progress data, cancellation, public discovery and staff review routes were preserved.
+- TypeScript build and live API verification are pending in the Codespace. Milestone 9 is not complete.
