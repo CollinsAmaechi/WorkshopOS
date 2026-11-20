@@ -1,7 +1,7 @@
 # WorkshopOS — Project Milestones & Development Roadmap
 
 **Status:** Authoritative development roadmap  
-**Current position:** Milestones 8–11 implemented with focused verification; production readiness is not implied  
+**Current position:** Milestones 8–11 implemented with focused verification; M12 technician reporting and maintenance assignment are implemented with focused live verification; production readiness is not implied  
 **Current milestone:** Milestone 12 — Complete Workshop Operations  
 **Architecture:** Modular monolith
 
@@ -264,11 +264,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Milestones 9, 10 and 11 are implemented with focused verification. M11's backend TypeScript build and live technician-request → owner-approval → stock-issuance workflow passed. Production readiness is not implied.
+**Current position:** Milestones 9, 10 and 11 are implemented with focused verification. M12 technician-performance reporting and maintenance assignment creation/update are also implemented with focused live verification. Production readiness is not implied.
 
 **Next milestone:** Milestone 12 — Complete Workshop Operations.
 
-**Immediate task:** Inspect the remaining operational modules and complete the staff-side workflows for technician workload/history, assets, maintenance, reports and activity/notifications without duplicating existing functionality.
+**Immediate task:** Continue M12 by inspecting remaining operational reporting and activity/notification requirements without duplicating existing functionality. Technician-performance reporting and maintenance assignment creation/update have already been implemented and focused live-verified.
 
 ---
 
@@ -288,3 +288,17 @@ Keep PROJECT_STATE.md aligned with the current implementation state, record deve
 - Demo data returned 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records for the demo technician.
 
 **Milestone 12 remains in progress.** Continue by inspecting existing asset and maintenance workflows, then implement only missing reporting and activity/notification capabilities. Manager-specific authorization tests, negative-path/aggregation edge cases and broader M14 security testing remain outstanding.
+
+
+### Milestone 12 progress update — 2026-11-20
+
+**Maintenance assignment on creation and update — implemented and focused live-verified.**
+
+- Maintenance creation validation accepts optional nullable `assignedToId`.
+- The service validates that the assignee is a TECHNICIAN member of the same workshop before creating the record.
+- The assigned technician ID is persisted and the response includes the related technician details.
+- Existing update-time assignment validation remains supported.
+
+**Verification:** Backend TypeScript build passed. After rebuilding the Docker server container, a live PATCH of an existing maintenance record and a live POST creating a new maintenance record both returned the expected technician ID and nested technician details. The first create attempt used the stale container and returned a null assignment; the rebuilt container passed both checks.
+
+**M12 remains in progress.** Remaining operational reporting and activity/notification scope, plus M14 authorization, negative-path, IDOR and cross-workshop testing, remain outstanding.
