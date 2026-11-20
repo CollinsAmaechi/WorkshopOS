@@ -5,6 +5,8 @@
 **Project Status:** Active Development
 **Current Focus:** Milestone 9 — Customer Backend
 
+**Milestone 9 progress:** Customer profile API implementation is in progress. Account profile retrieval and workshop-specific profile retrieval/upsert are implemented under the customer-authenticated API. Build and live endpoint verification remain pending.
+
 ---
 
 > **Authoritative roadmap:** See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the current 15-milestone plan, architecture decision and development rules. That roadmap supersedes the older milestone sequence and next-step references retained in this project-state snapshot. Milestone 8 — Backend Security Architecture is completed and focused verification passed; production readiness is not implied.
