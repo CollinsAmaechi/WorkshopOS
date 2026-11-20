@@ -836,3 +836,25 @@ A TypeScript test-helper typing issue was corrected by replacing implicit `this`
 - Added service-level `AccountType.CUSTOMER` checks for profile operations and service-request submission.
 - Existing service-request history, progress data, cancellation, public discovery and staff review routes were preserved.
 - TypeScript build and live API verification are pending in the Codespace. Milestone 9 is not complete.
+
+
+## 2026-11-20 — Milestone 9 customer backend verification completed
+
+- Created a demo staff owner, workshop, customer account, workshop-specific customer profile and service requests in the live Codespace database.
+- Verified customer account profile retrieval and workshop profile creation, retrieval and update.
+- Verified customer service-request submission and customer request history.
+- Verified staff request listing using the owner session.
+- Verified customer credentials are rejected by the staff review endpoint.
+- Accepted a pending request as the staff owner; the API created a linked OPEN work order in the same workflow.
+- Verified the customer request history exposed ACCEPTED status and the linked work-order ID/status.
+- Verified a customer can cancel a PENDING request and receives CANCELLED.
+- Verified an ACCEPTED request cannot be cancelled; API returned the expected "Only pending service requests can be cancelled" response.
+- Created a separate request and verified staff rejection changes its status to REJECTED.
+- Ran `npm --workspace server test`: 7 authentication-context tests passed, 0 failed.
+- Ran `npm --workspace server run build`: TypeScript `tsc -b` completed successfully.
+- The root `npm test` script is a placeholder and is not the backend test command; use the server workspace script.
+- Demo records were left in the development database; do not treat them as production data.
+
+**Outcome:** Milestone 9 — Customer Backend is **COMPLETED** based on the implemented API, focused live workflow verification, seven passing authentication-context tests and a successful backend TypeScript build. Broader IDOR and cross-workshop security testing remains scheduled for Milestone 14.
+
+**Next milestone:** Milestone 10 — Service-Request Approval Workflow. Core request review, acceptance/rejection and transactional work-order creation were already exercised; continue with any remaining staff workflow and assignment requirements without re-testing completed paths.
