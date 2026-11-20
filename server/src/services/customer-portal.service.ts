@@ -71,8 +71,8 @@ export async function createCustomerServiceRequest(
       where: { id: workshopId },
       select: { id: true, name: true },
     }),
-    prisma.user.findUnique({
-      where: { id: userId },
+    prisma.user.findFirst({
+      where: { id: userId, accountType: AccountType.CUSTOMER },
       select: { id: true, name: true, email: true },
     }),
   ]);
