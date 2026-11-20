@@ -1,8 +1,8 @@
 # WorkshopOS — Project Milestones & Development Roadmap
 
 **Status:** Authoritative development roadmap  
-**Current position:** Milestone 8 — Backend Security Architecture verified; Milestones 1–7 implemented or established to varying degrees  
-**Current milestone:** Milestone 9 — Customer Backend  
+**Current position:** Milestones 8–9 implemented and focused verification passed; production readiness is not implied  
+**Current milestone:** Milestone 10 — Service-Request Approval Workflow  
 **Architecture:** Modular monolith
 
 This document is the source of truth for WorkshopOS milestone sequencing and target architecture. Completion labels describe the implementation state established during development; they do not imply production readiness.
@@ -131,7 +131,7 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 9 — Customer backend
 
-**Status: In progress — profile-management endpoints implemented; build and API verification pending**
+**Status: Completed — implementation, focused live API verification, automated auth-context tests and backend build passed**
 
 **Objective:** Build the complete customer-facing API.
 
@@ -144,6 +144,8 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 - Customer service-request history.
 - Repair progress tracking.
 - Customer request cancellation where permitted.
+
+**Completed verification (2026-11-20):** Customer account/workshop profile operations, request submission/history, staff-only review boundary, acceptance with transactional work-order creation, customer visibility of the work order, pending cancellation, rejection, and rejection of cancellation after acceptance were exercised successfully. The backend auth-context suite passed 7/7 and `tsc -b` passed. Broader IDOR and cross-workshop testing remains in Milestone 14.
 
 ### Milestone 10 — Service-request approval workflow
 
@@ -250,11 +252,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Milestone 8 security architecture is implemented and has passed the focused build, automated authentication-context tests and live API boundary checks. Production readiness is not implied.
+**Current position:** Milestone 9 — Customer Backend is completed. Focused live API workflow checks passed, the seven authentication-context tests passed, and the backend TypeScript build passed. Production readiness is not implied.
 
-**Next milestone:** Milestone 9 — Customer Backend.
+**Next milestone:** Milestone 10 — Service-Request Approval Workflow.
 
-**Immediate task:** Complete and verify customer profile management, service-request history and repair tracking while preserving the verified staff/customer authentication separation.
+**Immediate task:** Review the existing approval/rejection implementation, close remaining assignment and staff operational workflow gaps, and avoid duplicating the already verified transactional work-order creation path.
 
 ---
 
