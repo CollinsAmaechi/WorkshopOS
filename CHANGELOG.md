@@ -9,6 +9,8 @@ This file tracks the development progress, changes, and engineering standards im
 **Status:** Implementation committed; build and automated verification pending.
 
 **Added**
+- Persisted `User.accountType` (`STAFF`/`CUSTOMER`) with migration `20261120170000_add_user_account_type`.
+- Staff and customer registration/login now enforce the matching account type.
 - Explicit staff API namespace under `/api/staff/*`.
 - Explicit customer API namespace under `/api/customer/*`.
 - Explicit public API namespace under `/api/public/*`.
