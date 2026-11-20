@@ -572,7 +572,7 @@ Implemented on branch `feature/customer-portal`:
 - Existing customer auth path remains available as a compatibility alias.
 - Added automated JWT and middleware context-isolation tests in `server/src/security/auth-context.test.ts`.
 
-**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff sessions will need to sign in again because legacy JWTs do not carry the new audience and use the new context-specific signing key. The new Prisma migration must be applied and the Prisma client regenerated before building. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
+**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff and customer sessions will need to sign in again because legacy JWTs do not carry the new audiences and were signed with the previous shared key. Existing customer-only accounts with linked customer profiles and no staff membership/ownership are classified by the migration; any legacy customer account without a linked customer profile requires manual account-type review. The new Prisma migration must be applied and the Prisma client regenerated before building. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
 
 ---
 
