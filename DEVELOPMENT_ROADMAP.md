@@ -1,0 +1,271 @@
+# WorkshopOS — Project Milestones & Development Roadmap
+
+**Status:** Authoritative development roadmap  
+**Current position:** Milestones 1–7 implemented or established to varying degrees  
+**Next milestone:** Milestone 8 — Backend Security Architecture  
+**Architecture:** Modular monolith
+
+This document is the source of truth for WorkshopOS milestone sequencing and target architecture. Completion labels describe the implementation state established during development; they do not imply production readiness.
+
+---
+
+## 1. Project objective
+
+Build WorkshopOS into a secure, multi-tenant workshop management platform with separate customer and staff access boundaries.
+
+### Architecture decision
+
+WorkshopOS will remain a **modular monolith**:
+
+- One Express backend.
+- One PostgreSQL database.
+- Separate API modules.
+- Separate authentication contexts.
+- Separate authorization rules for staff, customers and public access.
+
+The backend will not be split into two independently deployed services at this stage.
+
+---
+
+## 2. Completed or established milestones
+
+### Milestone 1 — Project foundation
+
+**Status: Completed**
+
+- React 19, TypeScript and Vite frontend.
+- Express and TypeScript backend.
+- PostgreSQL database.
+- Prisma ORM.
+- Backend and frontend development environments configured.
+
+### Milestone 2 — Authentication
+
+**Status: Implemented; debugging and security review remain**
+
+- User registration and login.
+- Password hashing with bcrypt.
+- JWT authentication.
+- HTTP-only authentication cookies.
+- Current-user endpoint and logout.
+
+**Outstanding:** Existing login error handling requires debugging and security review.
+
+### Milestone 3 — Workshop management
+
+**Status: Implemented**
+
+- Workshop creation and retrieval.
+- Workshop membership.
+- Owner, manager, technician and storekeeper roles.
+- Workshop-specific permission middleware.
+
+### Milestone 4 — Work orders
+
+**Status: Implemented**
+
+- Work-order creation, retrieval, updates and deletion.
+- Technician assignment requests.
+- Owner/manager assignment approval and rejection.
+- Technician work-order status updates.
+- Work-order status transition enforcement.
+
+### Milestone 5 — Workshop operations
+
+**Status: Core implementation in place; further implementation and security review required**
+
+- Customer management CRUD.
+- Work-order tasks.
+- Inventory and stock-management structures.
+- Asset and maintenance structures.
+- Supply-request database structures.
+
+Some operational modules still require full implementation and security auditing before they can be considered production-ready.
+
+### Milestone 6 — Staff invitations
+
+**Status: Implemented and tested**
+
+- Owner-generated invitation codes.
+- Role-specific invitations.
+- Expiration dates.
+- Hashed invitation-code storage.
+- Single-use invitation enforcement.
+- Unauthorized staff invitation creation rejected.
+
+### Milestone 7 — Customer portal database foundation
+
+**Status: Migration completed**
+
+- Customer accounts linked to workshop-specific customer profiles.
+- Customer service requests.
+- Preferred technicians.
+- Service-request statuses.
+- Work orders linked to customer service requests.
+- Supply-request relationships.
+- Prisma migration successfully applied.
+
+The existing staff API has also passed TypeScript compilation, and the API health endpoint has returned a successful database connection.
+
+**Important:** Milestones 1–7 are implemented or established to varying degrees. This status does not imply production readiness or that every feature has passed comprehensive authorization and functional testing.
+
+---
+
+## 3. Remaining development roadmap
+
+### Milestone 8 — Backend security architecture
+
+**Status: Next**
+
+**Objective:** Separate customer and staff authorization boundaries.
+
+- Introduce /api/staff/*, /api/customer/* and /api/public/*.
+- Separate customer and staff authentication contexts.
+- Introduce separate JWT audiences and signing secrets.
+- Create dedicated customer and staff authentication middleware.
+- Preserve existing working staff operations during migration.
+- Enforce workshop membership and role permissions.
+- Prevent customers from accessing staff endpoints.
+- Add account ownership checks and secure response filtering.
+
+### Milestone 9 — Customer backend
+
+**Objective:** Build the complete customer-facing API.
+
+- Customer registration and login.
+- Customer profile creation and management.
+- Public workshop discovery.
+- Public technician listings.
+- Customer service-request submission.
+- Preferred technician selection.
+- Customer service-request history.
+- Repair progress tracking.
+- Customer request cancellation where permitted.
+
+### Milestone 10 — Service-request approval workflow
+
+**Objective:** Connect customers with workshop operations.
+
+- Owners/managers view incoming requests.
+- Review customer information and requested services.
+- Approve or reject requests.
+- Review preferred technician selections.
+- Assign an appropriate technician.
+- Automatically create a work order when accepted.
+- Update customer tracking information.
+- Ensure acceptance and work-order creation happen transactionally.
+
+### Milestone 11 — Supply and inventory workflow
+
+**Objective:** Complete workshop resource management.
+
+- Technicians request supplies.
+- Storekeepers review supply requests.
+- Owners/managers have appropriate oversight.
+- Approve, reject and issue supplies.
+- Automatically record stock movements.
+- Prevent issuing more stock than is available.
+- Track supply usage against work orders.
+
+### Milestone 12 — Complete workshop operations
+
+**Objective:** Finish the staff-side operational workflows.
+
+- Technician task management.
+- Workload monitoring.
+- Technician performance and work history.
+- Asset management.
+- Maintenance scheduling and records.
+- Workshop operational reports.
+- Notifications and activity history.
+
+### Milestone 13 — Frontend completion
+
+**Objective:** Complete and integrate both applications.
+
+- Owner dashboard.
+- Manager dashboard.
+- Technician dashboard.
+- Storekeeper dashboard.
+- Customer portal.
+- Customer service-request tracking.
+- Responsive layouts.
+- Loading, empty, success and error states.
+- Connect all interfaces to their appropriate API boundaries.
+
+### Milestone 14 — Security testing and quality assurance
+
+**Objective:** Validate the application before production.
+
+- OWASP ZAP security testing.
+- Authentication and authorization testing.
+- IDOR testing.
+- SQL injection and input validation checks.
+- CSRF and CORS testing.
+- Rate-limit testing.
+- Cross-workshop data-isolation testing.
+- API integration testing.
+- Fix and retest identified vulnerabilities.
+
+### Milestone 15 — Production preparation
+
+**Objective:** Prepare WorkshopOS for real workshop customers.
+
+- Production environment configuration.
+- HTTPS and secure cookies.
+- Database backup and recovery.
+- Logging and monitoring.
+- Deployment.
+- Error tracking.
+- Performance optimization.
+- Final production security review.
+
+---
+
+## 4. Target backend architecture
+
+The target structure is an architectural direction, not a claim that all folders or files already exist.
+
+The implementation will retain one Express application and one PostgreSQL database, with clearly separated staff, customer and public API modules, authentication contexts and authorization rules.
+
+Route boundaries must be reinforced by middleware, service-level authorization, ownership checks, workshop membership checks and secure response filtering. Route prefixes alone are not a security boundary.
+
+---
+
+## 5. Development rules
+
+1. Complete one milestone before moving to the next.
+2. Never break an already-working feature to introduce a new one.
+3. Use complete file replacements where necessary.
+4. Run TypeScript compilation and production builds after significant changes.
+5. Test API endpoints before connecting their frontend screens.
+6. Do not introduce unnecessary database migrations.
+7. Update PROJECT_STATE.md, SESSION_LOG.md and CHANGELOG.md as milestones progress.
+8. Do not declare a feature complete until its relevant authorization and functional tests pass.
+
+---
+
+## 6. Current project position and immediate next action
+
+**Current position:** Seven milestones implemented or established to varying degrees. Production readiness is not implied.
+
+**Next milestone:** Milestone 8 — Backend Security Architecture.
+
+**Immediate task:** Inspect the current:
+
+- server/src/app.ts
+- Authentication controller.
+- JWT utilities.
+- Route registrations.
+
+Then design the authentication and route-authorization migration before changing code.
+
+The migration must preserve existing working staff functionality. No code changes should be made until the current implementation and its dependencies have been inspected and the migration design agreed.
+
+---
+
+## 7. Roadmap maintenance
+
+This document is the authoritative milestone roadmap. Update milestone status only when the relevant implementation, functional checks and authorization tests support the status change.
+
+Keep PROJECT_STATE.md aligned with the current implementation state, record development work in SESSION_LOG.md, and record notable changes in CHANGELOG.md.
