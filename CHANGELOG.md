@@ -4,6 +4,33 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Version History
 
+## Unreleased — 2026-11-20 (Milestone 8: Backend Security Architecture)
+
+**Status:** Implementation committed; build and automated verification pending.
+
+**Added**
+- Explicit staff API namespace under `/api/staff/*`.
+- Explicit customer API namespace under `/api/customer/*`.
+- Explicit public API namespace under `/api/public/*`.
+- Separate staff/customer JWT signing keys, audiences and token verification.
+- Dedicated staff and customer authentication middleware.
+- Separate staff/customer Express request identity contexts.
+- Automated token and middleware isolation tests.
+
+**Changed**
+- Customer portal handlers now consume only the customer identity context.
+- Staff service-request review routes are separated from customer and public route modules.
+- Existing staff route paths remain temporarily available as staff-authenticated compatibility aliases.
+- Existing authentication routes remain available under their previous aliases during migration.
+- Production requires independent staff and customer signing secrets; development can derive domain-separated keys from the existing master secret.
+
+**Verification**
+- Source files and route registrations inspected.
+- Build and test execution not yet performed in the Codespace.
+- Milestone 8 remains in progress; no production-readiness claim is made.
+
+---
+
 ### Version 1.9.0 — 2026-11-19 (Dashboard and Reporting — In Progress)
 
 **Status:** In Progress
