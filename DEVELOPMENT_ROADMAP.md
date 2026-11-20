@@ -1,8 +1,8 @@
 # WorkshopOS — Project Milestones & Development Roadmap
 
 **Status:** Authoritative development roadmap  
-**Current position:** Milestones 1–7 implemented or established to varying degrees; Milestone 8 implementation committed and awaiting verification  
-**Current milestone:** Milestone 8 — Backend Security Architecture (verification pending)  
+**Current position:** Milestone 8 — Backend Security Architecture verified; Milestones 1–7 implemented or established to varying degrees  
+**Current milestone:** Milestone 9 — Customer Backend  
 **Architecture:** Modular monolith
 
 This document is the source of truth for WorkshopOS milestone sequencing and target architecture. Completion labels describe the implementation state established during development; they do not imply production readiness.
@@ -115,7 +115,7 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 8 — Backend security architecture
 
-**Status: In progress — implementation committed; verification pending**
+**Status: Completed — implementation and focused verification passed**
 
 **Objective:** Separate customer and staff authorization boundaries.
 
@@ -248,20 +248,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Seven milestones implemented or established to varying degrees. Production readiness is not implied.
+**Current position:** Milestone 8 security architecture is implemented and has passed the focused build, automated authentication-context tests and live API boundary checks. Production readiness is not implied.
 
-**Next milestone:** Milestone 8 — Backend Security Architecture.
+**Next milestone:** Milestone 9 — Customer Backend.
 
-**Immediate task:** Inspect the current:
-
-- server/src/app.ts
-- Authentication controller.
-- JWT utilities.
-- Route registrations.
-
-Then design the authentication and route-authorization migration before changing code.
-
-The migration must preserve existing working staff functionality. No code changes should be made until the current implementation and its dependencies have been inspected and the migration design agreed.
+**Immediate task:** Inspect the existing customer models, services, controllers, validations and routes. Complete customer profile management, service-request history and tracking while preserving the verified staff/customer authentication separation.
 
 ---
 
