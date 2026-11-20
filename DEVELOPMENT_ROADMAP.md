@@ -277,3 +277,14 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 This document is the authoritative milestone roadmap. Update milestone status only when the relevant implementation, functional checks and authorization tests support the status change.
 
 Keep PROJECT_STATE.md aligned with the current implementation state, record development work in SESSION_LOG.md, and record notable changes in CHANGELOG.md.
+
+### Milestone 12 progress — 2026-11-20
+
+**Implemented and focused live-verified:** manager-protected technician-performance report at `GET /api/staff/workshops/:workshopId/reports/technician-performance`.
+
+- Aggregates per-technician work-order totals, overdue/completed counts, completion rate and status breakdowns.
+- Includes task and maintenance totals with status breakdowns.
+- Backend TypeScript build passed; Docker server rebuild/restart succeeded; live owner-authenticated endpoint request returned success.
+- Demo data returned 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records for the demo technician.
+
+**Milestone 12 remains in progress.** Continue by inspecting existing asset and maintenance workflows, then implement only missing reporting and activity/notification capabilities. Manager-specific authorization tests, negative-path/aggregation edge cases and broader M14 security testing remain outstanding.
