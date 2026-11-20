@@ -796,75 +796,32 @@ Verification was performed manually through API requests. Automated unit and int
 
 # 12. 2026-11-20 — Milestone 8: Backend Security Architecture
 
-## Repository Inspection
+## Implementation
 
-Inspected the current application entry point, staff authentication controller and middleware, JWT utility, customer authentication flow, customer portal routes and controller, workshop authorization middleware, Prisma schema, and staff route modules.
+Implemented the staff/customer authentication separation and API route boundaries. The implementation includes distinct JWT signing contexts and audiences, persisted account types, dedicated middleware, separate request identity contexts, canonical API namespaces, and staff-only compatibility aliases.
 
-Confirmed the existing system used one JWT signing secret for both contexts, differentiated customer tokens using a token claim, and mounted staff and customer route modules under overlapping API prefixes.
+## Verification Results
 
-## Implemented Changes
+- Prisma client generation completed.
+- Database migration deployment completed successfully.
+- Backend TypeScript build passed.
+- Automated authentication-context suite: **7 passed, 0 failed**.
+- API health endpoint confirmed database connectivity.
+- Public workshop discovery returned HTTP 200.
+- Unauthenticated customer and staff protected endpoints returned HTTP 401.
+- Staff JWT presented to customer API returned HTTP 401.
+- Customer JWT presented to canonical staff API returned HTTP 401.
+- Customer JWT presented to legacy staff API returned HTTP 401.
 
-### Authentication Context Separation
+A TypeScript test-helper typing issue was corrected by replacing implicit `this` mutation with an explicitly typed mock response object. The corrected helper compiled and the seven-test suite passed.
 
-- Added distinct staff and customer JWT signing keys.
-- Added explicit JWT audiences:
-  - `workshopos-staff`
-  - `workshopos-customer`
-- Added the common issuer `workshopos-api`.
-- Added dedicated staff/customer token generation and verification functions.
-- Production requires explicit independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values of at least 32 characters.
-- Staff registration/login now accepts STAFF accounts only; customer registration/login accepts CUSTOMER accounts only.
-- Development/test supports domain-separated key derivation from the existing `JWT_SECRET` so the current local development environment can continue to boot without immediately changing its local secrets.
+## Outstanding Operational Notes
 
-### Middleware and Request Identity
+- Existing staff and customer sessions must be renewed because old tokens are incompatible with the separated signing keys/audiences.
+- Legacy customer-only accounts without a linked customer profile require manual account-type review.
+- Production requires independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values, each at least 32 characters.
+- Broader OWASP ZAP, IDOR, CSRF/CORS, rate-limit and cross-workshop testing remains scheduled for Milestone 14; these focused checks do not claim production readiness.
 
-- Added `authenticateStaff`; the existing `authenticate` export remains as a staff-only compatibility alias for existing route modules.
-- Updated customer authentication to use `verifyCustomerToken`.
-- Staff middleware populates `req.staff` and retains `req.user` only for existing staff controller compatibility.
-- Customer middleware populates only `req.customer`.
-- Updated customer account and customer portal controllers to read the customer identity context rather than the staff identity field.
+**Outcome:** Milestone 8 — Backend Security Architecture is **COMPLETED** based on successful implementation, build, automated authentication-context tests and focused live API boundary verification.
 
-### API Route Boundaries
-
-- Added canonical staff routes under `/api/staff/*`.
-- Added canonical customer authentication and portal routes under `/api/customer/*`.
-- Added public discovery routes under `/api/public/*`.
-- Split staff service-request review routes from public/customer portal route modules.
-- Retained legacy staff API aliases under `/api/*` to avoid breaking existing clients. The aliases continue to enforce staff JWT verification and workshop membership/role checks.
-- Retained `/api/auth/*` and `/api/customer-auth/*` authentication aliases during migration.
-
-### Automated Test Coverage Added
-
-Created `server/src/security/auth-context.test.ts` to verify:
-
-- Staff tokens verify in the staff context and fail in the customer context.
-- Customer tokens verify in the customer context and fail in the staff context.
-- JWT audience and issuer values are distinct and correct.
-- Staff middleware rejects customer tokens.
-- Customer middleware rejects staff tokens.
-- Successful middleware authentication populates only the matching identity context.
-
-Added the server test script in `server/package.json`.
-
-## Environment Configuration
-
-Updated `server/.env.example` with the dedicated staff/customer JWT secret variables and production requirements.
-
-## Verification Status
-
-**Implementation committed; verification pending.**
-
-The GitHub connector was used to commit source changes directly to `feature/customer-portal`. The new migration classifies existing customer-only users when a linked customer profile exists and no staff membership/ownership exists. Legacy customer accounts without a linked customer profile cannot be reliably inferred and require manual review. Existing staff and customer sessions must be renewed because tokens issued under the old shared signing setup are no longer accepted. This session did not execute a Codespaces terminal command, so neither the backend TypeScript build nor the automated test suite is reported as passing.
-
-Required next checks:
-
-1. Run `pnpm --filter server exec prisma generate`.
-2. Apply migrations with `pnpm --filter server exec prisma migrate deploy`.
-3. Run `pnpm --filter server build`.
-4. Run `pnpm --filter server test`.
-3. Verify new staff/customer/public API paths.
-4. Verify cross-context token rejection.
-5. Verify existing staff API compatibility aliases.
-6. Resolve any build or test failures before declaring Milestone 8 complete.
-
-**Session status:** Milestone 8 remains IN PROGRESS until verification is executed successfully.
+**Next milestone:** Milestone 9 — Customer Backend.
