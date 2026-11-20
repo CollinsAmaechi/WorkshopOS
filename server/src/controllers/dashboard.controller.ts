@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { getDashboard } from "../services/dashboard.service";
+import { getDashboard, getTechnicianPerformance } from "../services/dashboard.service";
 
 export async function getDashboardController(
   req: Request,
@@ -31,10 +31,7 @@ export async function getTechnicianPerformanceController(
   res: Response
 ) {
   try {
-    const report = await import("../services/dashboard.service").then(
-      ({ getTechnicianPerformance }) =>
-        getTechnicianPerformance(req.workshop!.id)
-    );
+    const report = await getTechnicianPerformance(req.workshop!.id);
 
     return res.status(200).json({
       success: true,
