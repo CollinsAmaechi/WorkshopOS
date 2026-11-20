@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { authenticateCustomer } from "../middleware/customer-auth.middleware";
-import { authenticate } from "../middleware/auth.middleware";
+import { authenticateStaff } from "../middleware/auth.middleware";
 import {
   workshopExists,
   userBelongsToWorkshop,
@@ -16,45 +16,48 @@ import {
   reviewWorkshopServiceRequest,
 } from "../controllers/customer-portal.controller";
 
-const router = Router();
+const publicRouter = Router();
+const customerRouter = Router();
+const staffServiceRequestRouter = Router();
 
-// Public workshop discovery and technician directory.
-router.get("/public/workshops", discoverWorkshops);
-router.get("/public/workshops/:workshopId/technicians", getPublicWorkshopTechnicians);
+// Public API: mounted under /api/public.
+publicRouter.get("/workshops", discoverWorkshops);
+publicRouter.get("/workshops/:workshopId/technicians", getPublicWorkshopTechnicians);
 
-// Customer-owned service requests.
-router.post(
-  "/customer/workshops/:workshopId/service-requests",
+// Customer API: mounted under /api/customer.
+customerRouter.post(
+  "/workshops/:workshopId/service-requests",
   authenticateCustomer,
   createCustomerServiceRequest
 );
-router.get(
-  "/customer/service-requests",
+customerRouter.get(
+  "/service-requests",
   authenticateCustomer,
   getCustomerServiceRequests
 );
-router.post(
-  "/customer/service-requests/:requestId/cancel",
+customerRouter.post(
+  "/service-requests/:requestId/cancel",
   authenticateCustomer,
   cancelCustomerServiceRequest
 );
 
-// Staff review queue. Customer tokens cannot pass staff authentication.
-router.get(
+// Staff-only review API: mounted under /api/staff.
+staffServiceRequestRouter.use(authenticateStaff);
+staffServiceRequestRouter.get(
   "/workshops/:workshopId/service-requests",
-  authenticate,
   workshopExists,
   userBelongsToWorkshop,
   hasWorkshopPermission("MANAGER"),
   getWorkshopServiceRequests
 );
-router.patch(
+staffServiceRequestRouter.patch(
   "/workshops/:workshopId/service-requests/:requestId/review",
-  authenticate,
   workshopExists,
   userBelongsToWorkshop,
   hasWorkshopPermission("MANAGER"),
   reviewWorkshopServiceRequest
 );
 
-export default router;
+export const publicPortalRoutes = publicRouter;
+export const customerPortalRoutes = customerRouter;
+export const staffServiceRequestRoutes = staffServiceRequestRouter;
