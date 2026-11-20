@@ -166,15 +166,23 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 11 — Supply and inventory workflow
 
+**Status: Implemented; backend build and focused live happy-path verification passed (2026-11-20)**
+
 **Objective:** Complete workshop resource management.
 
-- Technicians request supplies.
-- Storekeepers review supply requests.
-- Owners/managers have appropriate oversight.
-- Approve, reject and issue supplies.
-- Automatically record stock movements.
+- Technicians request supplies for work orders assigned to them.
+- Storekeepers, owners and managers have appropriate review/issuance permissions.
+- Approve or reject supply requests.
+- Issue approved supplies.
+- Automatically record linked stock movements.
 - Prevent issuing more stock than is available.
 - Track supply usage against work orders.
+
+**Implemented workflow:** Supply-request validation, service, controller and staff routes; workshop-scoped listing/detail; technician request creation; OWNER/MANAGER review; STOREKEEPER/OWNER/MANAGER issuance; transactional inventory decrement, ISSUED status update and linked OUT stock movement.
+
+**Focused live verification (2026-11-20):** Backend TypeScript build passed. In the live Codespace, a technician submitted a request for 2 units of Demo Engine Oil against an assigned work order; the owner approved and issued it. The API confirmed PENDING → APPROVED → ISSUED, inventory quantity 10 → 8, and a linked OUT movement for quantity 2.
+
+**Verification boundary:** Negative paths, complete role-boundary coverage, concurrency, IDOR and cross-workshop testing remain scheduled for Milestone 14. Production readiness is not implied.
 
 ### Milestone 12 — Complete workshop operations
 
@@ -256,11 +264,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Milestones 9 — Customer Backend and 10 — Service-Request Approval Workflow are completed for the implemented backend scope. M10's staff request-detail endpoint was verified live, and the backend TypeScript build passed. Production readiness is not implied.
+**Current position:** Milestones 9, 10 and 11 are implemented with focused verification. M11's backend TypeScript build and live technician-request → owner-approval → stock-issuance workflow passed. Production readiness is not implied.
 
-**Next milestone:** Milestone 11 — Supply and Inventory Workflow.
+**Next milestone:** Milestone 12 — Complete Workshop Operations.
 
-**Immediate task:** Inspect existing supply-request and inventory structures, then implement the staff review, approval/rejection, stock-issue and work-order usage workflows without duplicating existing inventory functionality.
+**Immediate task:** Inspect the remaining operational modules and complete the staff-side workflows for technician workload/history, assets, maintenance, reports and activity/notifications without duplicating existing functionality.
 
 ---
 
