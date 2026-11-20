@@ -1,4 +1,3 @@
-
 import jwt, { Secret, SignOptions } from "jsonwebtoken";
 
 const JWT_SECRET: Secret = process.env.JWT_SECRET || "";
@@ -8,15 +7,13 @@ if (!JWT_SECRET) {
 }
 
 export function generateToken(userId: string): string {
-  const options: SignOptions = {
-    expiresIn: "7d",
-  };
+  const options: SignOptions = { expiresIn: "7d" };
+  return jwt.sign({ sub: userId }, JWT_SECRET, options);
+}
 
-  return jwt.sign(
-    { sub: userId },
-    JWT_SECRET,
-    options
-  );
+export function generateCustomerToken(userId: string): string {
+  const options: SignOptions = { expiresIn: "7d" };
+  return jwt.sign({ sub: userId, tokenType: "customer" }, JWT_SECRET, options);
 }
 
 export function verifyToken(token: string): jwt.JwtPayload {
