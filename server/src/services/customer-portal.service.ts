@@ -1,9 +1,10 @@
-import { Role, ServiceRequestStatus } from "@prisma/client";
+import { AccountType, Role, ServiceRequestStatus } from "@prisma/client";
 import { prisma } from "../config/database";
 import type {
   CreateServiceRequestInput,
   ReviewServiceRequestInput,
 } from "../validations/service-request.validation";
+import type { CustomerWorkshopProfileInput } from "../validations/customer-profile.validation";
 
 export class CustomerPortalError extends Error {
   constructor(
@@ -354,5 +355,100 @@ export async function reviewWorkshopServiceRequest(
       status: ServiceRequestStatus.ACCEPTED,
       workOrder,
     };
+  });
+}
+
+
+const customerProfileSelect = {
+  id: true,
+  name: true,
+  email: true,
+  phone: true,
+  address: true,
+  createdAt: true,
+  updatedAt: true,
+  workshop: {
+    select: { id: true, name: true, slug: true },
+  },
+} as const;
+
+export async function getCustomerAccountProfile(userId: string) {
+  const user = await prisma.user.findFirst({
+    where: { id: userId, accountType: AccountType.CUSTOMER },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+      customerProfiles: {
+        select: customerProfileSelect,
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
+
+  if (!user) {
+    throw new CustomerPortalError("Customer account not found", 404);
+  }
+
+  return user;
+}
+
+export async function getCustomerWorkshopProfile(
+  workshopId: string,
+  userId: string
+) {
+  const profile = await prisma.customer.findUnique({
+    where: { workshopId_userId: { workshopId, userId } },
+    select: customerProfileSelect,
+  });
+
+  if (!profile) {
+    throw new CustomerPortalError("Customer profile not found for this workshop", 404);
+  }
+
+  return profile;
+}
+
+export async function upsertCustomerWorkshopProfile(
+  workshopId: string,
+  userId: string,
+  input: CustomerWorkshopProfileInput
+) {
+  const [workshop, user] = await Promise.all([
+    prisma.workshop.findUnique({
+      where: { id: workshopId },
+      select: { id: true },
+    }),
+    prisma.user.findFirst({
+      where: { id: userId, accountType: AccountType.CUSTOMER },
+      select: { id: true, email: true },
+    }),
+  ]);
+
+  if (!workshop) {
+    throw new CustomerPortalError("Workshop not found", 404);
+  }
+
+  if (!user) {
+    throw new CustomerPortalError("Customer account not found", 404);
+  }
+
+  return prisma.customer.upsert({
+    where: { workshopId_userId: { workshopId, userId } },
+    create: {
+      workshopId,
+      userId,
+      name: input.name,
+      email: user.email,
+      phone: input.phone ?? null,
+      address: input.address ?? null,
+    },
+    update: {
+      name: input.name,
+      ...(input.phone !== undefined ? { phone: input.phone } : {}),
+      ...(input.address !== undefined ? { address: input.address } : {}),
+    },
+    select: customerProfileSelect,
   });
 }
