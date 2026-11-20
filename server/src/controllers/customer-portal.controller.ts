@@ -70,7 +70,7 @@ export async function createCustomerServiceRequest(req: Request, res: Response) 
     const input = createServiceRequestSchema.parse(req.body);
     const serviceRequest = await createRequest(
       req.params.workshopId,
-      req.user!.id,
+      req.customer!.id,
       input
     );
 
