@@ -1,8 +1,8 @@
 # WorkshopOS — Project Milestones & Development Roadmap
 
 **Status:** Authoritative development roadmap  
-**Current position:** Milestones 8–9 implemented and focused verification passed; production readiness is not implied  
-**Current milestone:** Milestone 10 — Service-Request Approval Workflow  
+**Current position:** Milestones 8–11 implemented with focused verification; production readiness is not implied  
+**Current milestone:** Milestone 12 — Complete Workshop Operations  
 **Architecture:** Modular monolith
 
 This document is the source of truth for WorkshopOS milestone sequencing and target architecture. Completion labels describe the implementation state established during development; they do not imply production readiness.
