@@ -86,7 +86,7 @@ export async function createCustomerServiceRequest(req: Request, res: Response) 
 
 export async function getCustomerServiceRequests(req: Request, res: Response) {
   try {
-    const requests = await getCustomerRequests(req.user!.id);
+    const requests = await getCustomerRequests(req.customer!.id);
     return res.status(200).json({
       success: true,
       message: "Your service requests were retrieved successfully",
@@ -99,7 +99,7 @@ export async function getCustomerServiceRequests(req: Request, res: Response) {
 
 export async function cancelCustomerServiceRequest(req: Request, res: Response) {
   try {
-    const request = await cancelRequest(req.params.requestId, req.user!.id);
+    const request = await cancelRequest(req.params.requestId, req.customer!.id);
     return res.status(200).json({
       success: true,
       message: "Service request cancelled successfully",
