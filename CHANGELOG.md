@@ -6,7 +6,7 @@ This file tracks the development progress, changes, and engineering standards im
 
 ## Unreleased — 2026-11-20 (Milestone 8: Backend Security Architecture)
 
-**Status:** Implementation committed; build and automated verification pending.
+**Status:** Completed — focused build, automated and live API verification passed.
 
 **Added**
 - Persisted `User.accountType` (`STAFF`/`CUSTOMER`) with migration `20261120170000_add_user_account_type`.
@@ -27,9 +27,19 @@ This file tracks the development progress, changes, and engineering standards im
 - Production requires independent staff and customer signing secrets; development can derive domain-separated keys from the existing master secret.
 
 **Verification**
-- Source files and route registrations inspected.
-- Build and test execution not yet performed in the Codespace.
-- Milestone 8 remains in progress; no production-readiness claim is made.
+- Prisma client generation and database migration deployment succeeded.
+- Backend TypeScript build passed.
+- Authentication-context automated tests: 7 passed, 0 failed.
+- Public discovery endpoint returned HTTP 200.
+- Unauthenticated customer and staff endpoints returned HTTP 401.
+- Cross-context JWT checks rejected staff tokens at customer endpoints and customer tokens at canonical and legacy staff endpoints with HTTP 401.
+- API health endpoint confirmed database connectivity.
+
+**Limitations**
+- Existing sessions must be renewed under the new JWT signing/audience configuration.
+- Legacy customer accounts without linked customer profiles require manual account-type review.
+- Broader OWASP ZAP and production security testing remain scheduled for Milestone 14.
+- No production-readiness claim is made.
 
 ---
 
