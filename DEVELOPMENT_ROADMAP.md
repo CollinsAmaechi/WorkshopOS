@@ -149,6 +149,8 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 10 — Service-request approval workflow
 
+**Status: Completed — implementation, backend build and focused live endpoint verification passed (2026-11-20)**
+
 **Objective:** Connect customers with workshop operations.
 
 - Owners/managers view incoming requests.
@@ -159,6 +161,8 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 - Automatically create a work order when accepted.
 - Update customer tracking information.
 - Ensure acceptance and work-order creation happen transactionally.
+
+**Completed verification:** Staff request detail endpoint returned the expected request, customer details and linked OPEN work order in the live Codespace after rebuilding the Docker server container. Backend TypeScript build completed without errors. Core approval/rejection and transactional work-order creation paths were exercised during Milestone 9 verification. The demo accepted request has no assigned technician; assignment remains supported as an optional input during approval. Broader automated workflow and security coverage remains scheduled for Milestone 14.
 
 ### Milestone 11 — Supply and inventory workflow
 
@@ -252,11 +256,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Milestone 9 — Customer Backend is completed. Focused live API workflow checks passed, the seven authentication-context tests passed, and the backend TypeScript build passed. Production readiness is not implied.
+**Current position:** Milestones 9 — Customer Backend and 10 — Service-Request Approval Workflow are completed for the implemented backend scope. M10's staff request-detail endpoint was verified live, and the backend TypeScript build passed. Production readiness is not implied.
 
-**Next milestone:** Milestone 10 — Service-Request Approval Workflow.
+**Next milestone:** Milestone 11 — Supply and Inventory Workflow.
 
-**Immediate task:** Review the existing approval/rejection implementation, close remaining assignment and staff operational workflow gaps, and avoid duplicating the already verified transactional work-order creation path.
+**Immediate task:** Inspect existing supply-request and inventory structures, then implement the staff review, approval/rejection, stock-issue and work-order usage workflows without duplicating existing inventory functionality.
 
 ---
 
