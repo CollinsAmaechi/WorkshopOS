@@ -1,7 +1,7 @@
 # WorkshopOS — Project State
 
 **Last Updated:** November 20, 2026
-**Project Version:** 1.8.0
+**Project Version:** 1.9.0-dev
 **Project Status:** Active Development
 **Current Focus:** Milestone 8 — Backend Security Architecture
 
@@ -547,10 +547,30 @@ Supplier:
 The authoritative development sequence is maintained in DEVELOPMENT_ROADMAP.md.
 
 - **Milestones 1–7:** Implemented or established to varying degrees, as qualified in the roadmap.
-- **Milestone 8:** Next — Backend Security Architecture.
+- **Milestone 8:** IN PROGRESS — Backend Security Architecture; implementation is committed, pending build and automated security-boundary test execution.
 - **Milestones 9–15:** Remaining planned work.
 
 The earlier milestone descriptions in this document are retained as implementation history. Where their sequencing or status labels conflict with DEVELOPMENT_ROADMAP.md, the authoritative roadmap takes precedence.
+
+### Milestone 8 — Backend Security Architecture (Implementation in progress)
+
+Implemented on branch `feature/customer-portal`:
+
+- Added explicit staff, customer and public route boundaries:
+  - `/api/staff/*`
+  - `/api/customer/*`
+  - `/api/public/*`
+- Added separate staff and customer JWT audiences, issuers and signing keys.
+- Production startup requires explicit `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET`, each at least 32 characters.
+- Development/test can derive distinct keys from `JWT_SECRET` for compatibility with the existing local environment.
+- Added dedicated `authenticateStaff` and `authenticateCustomer` middleware.
+- Added separate `req.staff` and `req.customer` request identities. Existing staff controllers retain the legacy staff-only `req.user` contract.
+- Customer controllers now use only `req.customer`.
+- Existing staff route URLs remain temporarily available as compatibility aliases; those aliases still require staff authentication and workshop authorization.
+- Existing customer auth path remains available as a compatibility alias.
+- Added automated JWT and middleware context-isolation tests in `server/src/security/auth-context.test.ts`.
+
+**Not yet verified:** The TypeScript build and automated test command have not yet been executed in the Codespace. Existing staff sessions will need to sign in again because legacy JWTs do not carry the new audience and use the new context-specific signing key. Do not mark Milestone 8 complete until the build, automated tests and focused API compatibility checks pass.
 
 ---
 
@@ -664,8 +684,15 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 8: Backend Security Architecture.**
+**Finish Milestone 8 verification.**
 
-Inspect the current server/src/app.ts, authentication controller, JWT utilities and route registrations. Design the migration before changing code.
+1. Run the backend TypeScript build.
+2. Run the new automated authentication-context tests.
+3. Verify staff login and protected staff routes under `/api/staff/*`.
+4. Verify customer login and customer routes under `/api/customer/*`.
+5. Verify public discovery routes under `/api/public/*`.
+6. Verify customer tokens are rejected by staff endpoints and staff tokens are rejected by customer endpoints.
+7. Verify the legacy staff route aliases still work with a newly issued staff token.
+8. Fix any failures before marking Milestone 8 complete.
 
-The migration must preserve existing working staff functionality while introducing distinct staff, customer and public API boundaries and authentication contexts. Do not make code changes until the current implementation and its dependencies have been inspected and the migration design agreed.
+Production must be configured with independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values.
