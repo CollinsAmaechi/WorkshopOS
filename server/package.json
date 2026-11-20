@@ -8,7 +8,8 @@
     "start": "node dist/src/server.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "test": "JWT_SECRET=workshopos-test-master-secret-at-least-32-characters NODE_ENV=test tsx --test src/security/auth-context.test.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.5.0",
