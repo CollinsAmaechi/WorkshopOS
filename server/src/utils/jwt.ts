@@ -33,6 +33,10 @@ function resolveSigningSecret(environmentName: string, context: string): Secret 
 const STAFF_SECRET = resolveSigningSecret("STAFF_JWT_SECRET", "staff");
 const CUSTOMER_SECRET = resolveSigningSecret("CUSTOMER_JWT_SECRET", "customer");
 
+if (String(STAFF_SECRET) === String(CUSTOMER_SECRET)) {
+  throw new Error("STAFF_JWT_SECRET and CUSTOMER_JWT_SECRET must be different");
+}
+
 function signToken(userId: string, secret: Secret, audience: string): string {
   const options: SignOptions = {
     expiresIn: "7d",
