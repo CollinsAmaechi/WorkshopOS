@@ -142,6 +142,7 @@ export async function createMaintenance(
   requireManager(role);
 
   await validateAsset(workshopId, input.assetId);
+  await validateAssignee(workshopId, input.assignedToId);
 
   return prisma.maintenanceRecord.create({
     data: {
@@ -150,6 +151,7 @@ export async function createMaintenance(
       description: input.description ?? null,
       scheduledDate: input.scheduledDate ?? null,
       cost: input.cost ?? null,
+      assignedToId: input.assignedToId ?? null,
     },
     include: maintenanceInclude,
   });
