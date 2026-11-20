@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ZodError } from "zod";
 import { prisma } from "../config/database";
-import { loginUser, registerUser } from "../services/auth.service";
+import { loginCustomerUser, registerCustomerUser } from "../services/auth.service";
 import { loginSchema, registerSchema } from "../validations/auth.validation";
 import { generateCustomerToken } from "../utils/jwt";
 
@@ -29,7 +29,7 @@ function handleValidationError(error: unknown, res: Response) {
 export async function registerCustomerAccount(req: Request, res: Response) {
   try {
     const input = registerSchema.parse(req.body);
-    const user = await registerUser({
+    const user = await registerCustomerUser({
       ...input,
       email: input.email.toLowerCase(),
     });
@@ -59,7 +59,7 @@ export async function registerCustomerAccount(req: Request, res: Response) {
 export async function loginCustomer(req: Request, res: Response) {
   try {
     const input = loginSchema.parse(req.body);
-    const user = await loginUser({
+    const user = await loginCustomerUser({
       ...input,
       email: input.email.toLowerCase(),
     });
