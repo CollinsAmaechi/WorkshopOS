@@ -46,6 +46,7 @@ export async function createSupplyRequest(
     where: {
       id: workOrderId,
       workshopId,
+      assignedToId: userId,
       status: { in: [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS] },
     },
     select: { id: true },
