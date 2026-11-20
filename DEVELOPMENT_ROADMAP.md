@@ -1,8 +1,8 @@
 # WorkshopOS — Project Milestones & Development Roadmap
 
 **Status:** Authoritative development roadmap  
-**Current position:** Milestones 1–7 implemented or established to varying degrees  
-**Next milestone:** Milestone 8 — Backend Security Architecture  
+**Current position:** Milestones 1–7 implemented or established to varying degrees; Milestone 8 implementation committed and awaiting verification  
+**Current milestone:** Milestone 8 — Backend Security Architecture (verification pending)  
 **Architecture:** Modular monolith
 
 This document is the source of truth for WorkshopOS milestone sequencing and target architecture. Completion labels describe the implementation state established during development; they do not imply production readiness.
@@ -115,13 +115,14 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 8 — Backend security architecture
 
-**Status: Next**
+**Status: In progress — implementation committed; verification pending**
 
 **Objective:** Separate customer and staff authorization boundaries.
 
 - Introduce /api/staff/*, /api/customer/* and /api/public/*.
 - Separate customer and staff authentication contexts.
 - Introduce separate JWT audiences and signing secrets.
+- Persist an account type so customer credentials cannot be exchanged for a staff session (and vice versa).
 - Create dedicated customer and staff authentication middleware.
 - Preserve existing working staff operations during migration.
 - Enforce workshop membership and role permissions.
