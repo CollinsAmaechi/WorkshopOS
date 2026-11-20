@@ -18,11 +18,16 @@ export function authenticate(
   try {
     const decoded = verifyToken(token);
 
-    req.user = {
-      id: decoded.sub!,
-    };
+    // Customer sessions must never grant access to staff endpoints.
+    if (decoded.tokenType === "customer") {
+      return res.status(401).json({
+        success: false,
+        message: "Staff authentication required",
+      });
+    }
 
-    next();
+    req.user = { id: decoded.sub! };
+    return next();
   } catch {
     return res.status(401).json({
       success: false,
