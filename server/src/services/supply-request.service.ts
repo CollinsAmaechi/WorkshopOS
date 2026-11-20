@@ -1,0 +1,254 @@
+import { Prisma, Role, SupplyRequestStatus, WorkOrderStatus } from "@prisma/client";
+import type {
+  CreateSupplyRequestInput,
+  ReviewSupplyRequestInput,
+} from "../validations/supply-request.validation";
+import { prisma } from "../config/database";
+
+export class SupplyRequestServiceError extends Error {
+  constructor(message: string, public statusCode: number) {
+    super(message);
+    this.name = "SupplyRequestServiceError";
+  }
+}
+
+const supplyRequestInclude = {
+  workOrder: { select: { id: true, title: true, status: true } },
+  inventoryItem: { select: { id: true, name: true, sku: true, quantity: true } },
+  requestedBy: { select: { id: true, name: true } },
+  reviewedBy: { select: { id: true, name: true } },
+  issuedBy: { select: { id: true, name: true } },
+  stockMovement: { select: { id: true, type: true, quantity: true, createdAt: true } },
+} satisfies Prisma.SupplyRequestInclude;
+
+function requireRole(role: Role, allowed: Role[], message: string) {
+  if (!allowed.includes(role)) throw new SupplyRequestServiceError(message, 403);
+}
+
+async function findRequest(workshopId: string, requestId: string) {
+  const request = await prisma.supplyRequest.findFirst({
+    where: { id: requestId, workshopId },
+    include: supplyRequestInclude,
+  });
+  if (!request) throw new SupplyRequestServiceError("Supply request not found", 404);
+  return request;
+}
+
+export async function createSupplyRequest(
+  workshopId: string,
+  workOrderId: string,
+  userId: string,
+  role: Role,
+  input: CreateSupplyRequestInput
+) {
+  requireRole(role, [Role.TECHNICIAN], "Only technicians can submit supply requests");
+  const workOrder = await prisma.workOrder.findFirst({
+    where: {
+      id: workOrderId,
+      workshopId,
+      status: { in: [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS] },
+    },
+    select: { id: true },
+  });
+  if (!workOrder) {
+    throw new SupplyRequestServiceError("Active work order not found in this workshop", 404);
+  }
+
+  if (input.inventoryItemId) {
+    const item = await prisma.inventoryItem.findFirst({
+      where: { id: input.inventoryItemId, workshopId },
+      select: { id: true, name: true },
+    });
+    if (!item) throw new SupplyRequestServiceError("Inventory item not found in this workshop", 400);
+  }
+
+  return prisma.supplyRequest.create({
+    data: {
+      workshopId,
+      workOrderId,
+      requestedById: userId,
+      itemName: input.itemName,
+      inventoryItemId: input.inventoryItemId ?? null,
+      quantityRequested: input.quantityRequested,
+      reason: input.reason ?? null,
+    },
+    include: supplyRequestInclude,
+  });
+}
+
+export async function getSupplyRequests(
+  workshopId: string,
+  role: Role,
+  userId: string,
+  status?: SupplyRequestStatus
+) {
+  return prisma.supplyRequest.findMany({
+    where: {
+      workshopId,
+      ...(status ? { status } : {}),
+      ...(role === Role.TECHNICIAN ? { requestedById: userId } : {}),
+    },
+    include: supplyRequestInclude,
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+export async function getSupplyRequestById(
+  workshopId: string,
+  requestId: string,
+  role: Role,
+  userId: string
+) {
+  const request = await findRequest(workshopId, requestId);
+  if (role === Role.TECHNICIAN && request.requestedById !== userId) {
+    throw new SupplyRequestServiceError("Supply request not found", 404);
+  }
+  return request;
+}
+
+export async function reviewSupplyRequest(
+  workshopId: string,
+  requestId: string,
+  userId: string,
+  role: Role,
+  input: ReviewSupplyRequestInput
+) {
+  requireRole(role, [Role.OWNER, Role.MANAGER], "Only owners and managers can review supply requests");
+
+  return prisma.$transaction(async (tx) => {
+    const request = await tx.supplyRequest.findFirst({
+      where: { id: requestId, workshopId },
+      select: {
+        id: true,
+        status: true,
+        quantityRequested: true,
+        inventoryItemId: true,
+      },
+    });
+    if (!request) throw new SupplyRequestServiceError("Supply request not found", 404);
+    if (request.status !== SupplyRequestStatus.PENDING) {
+      throw new SupplyRequestServiceError("Only pending supply requests can be reviewed", 409);
+    }
+
+    let inventoryItemId = request.inventoryItemId;
+    let quantityApproved: number | null = null;
+
+    if (input.decision === "APPROVED") {
+      quantityApproved = input.quantityApproved!;
+      if (quantityApproved > request.quantityRequested) {
+        throw new SupplyRequestServiceError("Approved quantity cannot exceed requested quantity", 400);
+      }
+      inventoryItemId = input.inventoryItemId ?? inventoryItemId;
+      if (!inventoryItemId) {
+        throw new SupplyRequestServiceError("Select an inventory item before approving this request", 400);
+      }
+      const item = await tx.inventoryItem.findFirst({
+        where: { id: inventoryItemId, workshopId },
+        select: { id: true },
+      });
+      if (!item) throw new SupplyRequestServiceError("Inventory item not found in this workshop", 400);
+    }
+
+    const updated = await tx.supplyRequest.updateMany({
+      where: { id: requestId, workshopId, status: SupplyRequestStatus.PENDING },
+      data: {
+        status: input.decision,
+        quantityApproved,
+        inventoryItemId,
+        reviewedById: userId,
+      },
+    });
+    if (updated.count !== 1) {
+      throw new SupplyRequestServiceError("Supply request was already reviewed", 409);
+    }
+
+    return tx.supplyRequest.findFirst({
+      where: { id: requestId, workshopId },
+      include: supplyRequestInclude,
+    });
+  });
+}
+
+export async function issueSupplyRequest(
+  workshopId: string,
+  requestId: string,
+  userId: string,
+  role: Role
+) {
+  requireRole(
+    role,
+    [Role.OWNER, Role.MANAGER, Role.STOREKEEPER],
+    "Only storekeepers, owners and managers can issue supplies"
+  );
+
+  return prisma.$transaction(async (tx) => {
+    const request = await tx.supplyRequest.findFirst({
+      where: { id: requestId, workshopId },
+      select: {
+        id: true,
+        status: true,
+        inventoryItemId: true,
+        quantityApproved: true,
+        quantityIssued: true,
+      },
+    });
+    if (!request) throw new SupplyRequestServiceError("Supply request not found", 404);
+    if (request.status !== SupplyRequestStatus.APPROVED || request.quantityIssued > 0) {
+      throw new SupplyRequestServiceError("Only approved, unissued supply requests can be issued", 409);
+    }
+    if (!request.inventoryItemId || !request.quantityApproved) {
+      throw new SupplyRequestServiceError("Approved request has no inventory item or quantity", 409);
+    }
+
+    const stockUpdate = await tx.inventoryItem.updateMany({
+      where: {
+        id: request.inventoryItemId,
+        workshopId,
+        quantity: { gte: request.quantityApproved },
+      },
+      data: { quantity: { decrement: request.quantityApproved } },
+    });
+    if (stockUpdate.count !== 1) {
+      const item = await tx.inventoryItem.findFirst({
+        where: { id: request.inventoryItemId, workshopId },
+        select: { id: true },
+      });
+      if (!item) throw new SupplyRequestServiceError("Inventory item not found in this workshop", 409);
+      throw new SupplyRequestServiceError("Insufficient stock to issue the approved quantity", 409);
+    }
+
+    const claimed = await tx.supplyRequest.updateMany({
+      where: {
+        id: requestId,
+        workshopId,
+        status: SupplyRequestStatus.APPROVED,
+        quantityIssued: 0,
+      },
+      data: {
+        status: SupplyRequestStatus.ISSUED,
+        quantityIssued: request.quantityApproved,
+        issuedById: userId,
+      },
+    });
+    if (claimed.count !== 1) {
+      throw new SupplyRequestServiceError("Supply request has already been issued", 409);
+    }
+
+    await tx.stockMovement.create({
+      data: {
+        workshopId,
+        inventoryItemId: request.inventoryItemId,
+        type: "OUT",
+        quantity: request.quantityApproved,
+        reason: `Supply request ${requestId} issued against work order`,
+        createdById: userId,
+        supplyRequestId: requestId,
+      },
+    });
+
+    return tx.supplyRequest.findFirst({
+      where: { id: requestId, workshopId },
+      include: supplyRequestInclude,
+    });
+  });
+}
