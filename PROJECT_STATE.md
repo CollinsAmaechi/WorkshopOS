@@ -779,3 +779,22 @@ Implemented backend components:
 - This verifies the focused report endpoint only. Remaining M12 operational reporting, activity/notifications and broader M14 security testing are outstanding.
 
 **Current focus:** Continue Milestone 12 without duplicating existing task, asset or maintenance functionality.
+
+
+### Milestone 12 progress update — 2026-11-20
+
+**Maintenance assignment on creation and update — implemented and focused live-verified.**
+
+- Extended `createMaintenanceSchema` to accept optional nullable `assignedToId`.
+- Maintenance creation now validates that the assignee is a TECHNICIAN membership in the same workshop and persists `assignedToId`.
+- Existing maintenance update assignment validation remains in place.
+- Assignment responses include the related technician identity through the existing `maintenanceInclude`.
+
+**Verification:**
+- Backend TypeScript build passed after pulling the implementation.
+- Docker server was rebuilt with `docker compose up -d --build server`.
+- Live update of an existing maintenance record returned the expected technician ID and nested technician details.
+- Live creation of a new maintenance record returned the expected technician ID and nested technician details.
+- The initial create attempt against the stale running container returned a null assignment; rebuilding the container resolved the discrepancy. The rebuilt server passed the create and update checks.
+
+**M12 remains in progress.** Technician-performance reporting and maintenance assignment are implemented with focused verification. Remaining operational reporting and activity/notification scope, plus M14 security and negative-path testing, are outstanding.
