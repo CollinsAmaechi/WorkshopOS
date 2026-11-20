@@ -8,6 +8,7 @@ import workOrderTaskRoutes from "./routes/work-order-task.routes";
 import healthRoutes from "./routes/health.routes";
 import authRoutes from "./routes/auth.routes";
 import customerAuthRoutes from "./routes/customer-auth.routes";
+import customerPortalRoutes from "./routes/customer-portal.routes";
 import workshopRoutes from "./routes/workshop.routes";
 import workOrderAssignmentRoutes from "./routes/work-order-assignment.routes";
 import customerRoutes from "./routes/customer.routes";
@@ -40,6 +41,7 @@ app.get("/", (_req, res) => {
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/customer-auth", customerAuthRoutes);
+app.use("/api", customerPortalRoutes);
 app.use("/api", workshopRoutes);
 app.use("/api", workOrderRoutes);
 app.use("/api", inventoryRoutes);
