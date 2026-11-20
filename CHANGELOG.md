@@ -934,3 +934,27 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 - Milestone 9 — Customer Backend: **Completed**.
 - Broader IDOR, cross-account and cross-workshop security testing remains scheduled for Milestone 14.
 - Next: Milestone 10 — Service-Request Approval Workflow.
+
+
+## [1.10.0-dev] - 2026-11-20 — Milestone 10 Service-Request Approval Workflow
+
+### Added
+- Staff service-request detail endpoint with customer, preferred-technician and linked work-order details.
+- Newest-first ordering for staff service-request queues.
+- Staff-only detail access protected by authentication, workshop membership and manager permission checks.
+
+### Workflow
+- Staff can review incoming customer requests and customer information.
+- Requests can be accepted or rejected; technician assignment can be supplied during approval.
+- Acceptance creates the linked work order transactionally.
+- Customer request history exposes linked work-order tracking information.
+
+### Verification
+- Backend TypeScript build completed without errors.
+- Live staff request-detail endpoint returned the expected request, customer and linked work-order data after the Docker server image/container was rebuilt.
+- Core approval/rejection and transactional work-order creation paths were exercised during Milestone 9 verification.
+
+### Status
+- Milestone 10 — Service-Request Approval Workflow: **Completed** for the implemented backend scope.
+- Broader automated workflow and security testing remains scheduled for Milestone 14.
+- Next: Milestone 11 — Supply and Inventory Workflow.
