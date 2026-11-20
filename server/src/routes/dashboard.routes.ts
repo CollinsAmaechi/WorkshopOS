@@ -5,10 +5,12 @@ import { authenticate } from "../middleware/auth.middleware";
 import {
   workshopExists,
   userBelongsToWorkshop,
+  hasWorkshopPermission,
 } from "../middleware/workshop.middleware";
 
 import {
   getDashboardController,
+  getTechnicianPerformanceController,
 } from "../controllers/dashboard.controller";
 
 const router = Router();
@@ -20,6 +22,14 @@ router.get(
   workshopExists,
   userBelongsToWorkshop,
   getDashboardController
+);
+
+router.get(
+  "/workshops/:workshopId/reports/technician-performance",
+  workshopExists,
+  userBelongsToWorkshop,
+  hasWorkshopPermission("MANAGER"),
+  getTechnicianPerformanceController
 );
 
 export default router;
