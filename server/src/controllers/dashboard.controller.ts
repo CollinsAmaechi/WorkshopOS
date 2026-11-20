@@ -25,3 +25,27 @@ export async function getDashboardController(
     });
   }
 }
+
+export async function getTechnicianPerformanceController(
+  req: Request,
+  res: Response
+) {
+  try {
+    const report = await import("../services/dashboard.service").then(
+      ({ getTechnicianPerformance }) =>
+        getTechnicianPerformance(req.workshop!.id)
+    );
+
+    return res.status(200).json({
+      success: true,
+      data: report,
+    });
+  } catch (error) {
+    console.error("Technician performance report error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve technician performance report",
+    });
+  }
+}
