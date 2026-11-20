@@ -6,10 +6,6 @@ const TOKEN_ISSUER = "workshopos-api";
 const STAFF_AUDIENCE = "workshopos-staff";
 const CUSTOMER_AUDIENCE = "workshopos-customer";
 
-if (!MASTER_SECRET) {
-  throw new Error("JWT_SECRET is required to derive authentication signing keys");
-}
-
 function resolveSigningSecret(environmentName: string, context: string): Secret {
   const configuredSecret = process.env[environmentName];
 
@@ -22,6 +18,10 @@ function resolveSigningSecret(environmentName: string, context: string): Secret 
 
   if (process.env.NODE_ENV === "production") {
     throw new Error(`${environmentName} must be configured in production`);
+  }
+
+  if (!MASTER_SECRET) {
+    throw new Error("JWT_SECRET or dedicated context signing secrets must be configured");
   }
 
   // Development compatibility: derive distinct keys from the legacy master secret.
