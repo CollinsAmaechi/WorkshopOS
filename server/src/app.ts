@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import inventoryRoutes from "./routes/inventory.routes";
+import supplyRequestRoutes from "./routes/supply-request.routes";
 import workOrderRoutes from "./routes/work-order.routes";
 import workOrderTaskRoutes from "./routes/work-order-task.routes";
 import healthRoutes from "./routes/health.routes";
@@ -58,6 +59,7 @@ app.use(
   workshopRoutes,
   workOrderRoutes,
   inventoryRoutes,
+  supplyRequestRoutes,
   workOrderAssignmentRoutes,
   workOrderTaskRoutes,
   customerRoutes,
@@ -75,6 +77,7 @@ app.use("/api/customer-auth", customerAuthRoutes);
 app.use("/api", workshopRoutes);
 app.use("/api", workOrderRoutes);
 app.use("/api", inventoryRoutes);
+app.use("/api", supplyRequestRoutes);
 app.use("/api", workOrderAssignmentRoutes);
 app.use("/api", workOrderTaskRoutes);
 app.use("/api", customerRoutes);
