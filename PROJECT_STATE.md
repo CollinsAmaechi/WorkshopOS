@@ -3,9 +3,9 @@
 **Last Updated:** November 20, 2026
 **Project Version:** 1.9.0-dev
 **Project Status:** Active Development
-**Current Focus:** Milestone 9 — Customer Backend
+**Current Focus:** Milestone 10 — Service-Request Approval Workflow
 
-**Milestone 9 progress:** Customer profile API implementation is in progress. Account profile retrieval and workshop-specific profile retrieval/upsert are implemented under the customer-authenticated API. Build and live endpoint verification remain pending.
+**Milestone 9 progress:** COMPLETED — customer account and workshop profile APIs, service-request submission/history/cancellation, customer-visible work-order tracking, and staff review endpoints are implemented. Live API checks passed for profile operations, request creation/listing, staff-only review authorization, approval with transactional work-order creation, customer visibility, pending cancellation, rejection, and cancellation rejection after acceptance. Backend authentication-context tests passed (7/7) and `tsc -b` completed successfully. This is focused verification, not production sign-off.
 
 ---
 
@@ -709,3 +709,25 @@ All future development should follow the existing project instructions and docum
 6. Add focused automated and API tests without weakening the Milestone 8 authentication boundaries.
 
 Production must be configured with independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values.
+
+
+## Current Status — 2026-11-20
+
+**Milestone 9 — Customer Backend: COMPLETED**
+
+Verified in the live Codespace:
+- Customer account registration/login and customer-only authentication context.
+- Account profile retrieval and workshop-specific profile create/update/retrieval.
+- Service-request creation and customer request history.
+- Customer cannot call staff review endpoints using a customer session.
+- Staff owner can list, accept and reject customer requests.
+- Acceptance creates a linked OPEN work order transactionally.
+- Customer history exposes the accepted request and linked work-order status.
+- Customer can cancel a PENDING request.
+- Cancellation of an ACCEPTED request is rejected with the expected conflict message.
+- Backend automated authentication-context suite: 7 passed, 0 failed.
+- Backend TypeScript build: `tsc -b` passed.
+
+**Known verification boundary:** The current automated suite covers authentication-context isolation. Broader customer IDOR/cross-account and cross-workshop integration coverage remains part of Milestone 14 security QA.
+
+**Next milestone:** Milestone 10 — Service-Request Approval Workflow. The core approval/rejection and work-order creation path was implemented and exercised during Milestone 9 verification; Milestone 10 should focus on any remaining workflow gaps, assignment handling, and staff operational integration rather than duplicating completed work.
