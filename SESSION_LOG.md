@@ -813,6 +813,7 @@ Confirmed the existing system used one JWT signing secret for both contexts, dif
 - Added the common issuer `workshopos-api`.
 - Added dedicated staff/customer token generation and verification functions.
 - Production requires explicit independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values of at least 32 characters.
+- Staff registration/login now accepts STAFF accounts only; customer registration/login accepts CUSTOMER accounts only.
 - Development/test supports domain-separated key derivation from the existing `JWT_SECRET` so the current local development environment can continue to boot without immediately changing its local secrets.
 
 ### Middleware and Request Identity
@@ -857,8 +858,10 @@ The GitHub connector was used to commit source changes directly to `feature/cust
 
 Required next checks:
 
-1. Run `pnpm --filter server build`.
-2. Run `pnpm --filter server test`.
+1. Run `pnpm --filter server exec prisma generate`.
+2. Apply migrations with `pnpm --filter server exec prisma migrate deploy`.
+3. Run `pnpm --filter server build`.
+4. Run `pnpm --filter server test`.
 3. Verify new staff/customer/public API paths.
 4. Verify cross-context token rejection.
 5. Verify existing staff API compatibility aliases.
