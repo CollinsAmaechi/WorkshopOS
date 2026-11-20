@@ -213,3 +213,132 @@ export async function getDashboard(
     technicians,
   };
 }
+
+export async function getTechnicianPerformance(workshopId: string) {
+  const technicians = await prisma.workshopMembership.findMany({
+    where: {
+      workshopId,
+      role: Role.TECHNICIAN,
+    },
+    select: {
+      userId: true,
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+  });
+
+  if (technicians.length === 0) {
+    return [];
+  }
+
+  const technicianIds = technicians.map((membership) => membership.userId);
+  const now = new Date();
+
+  const [workOrders, overdueWorkOrders, tasks, maintenance] =
+    await Promise.all([
+      prisma.workOrder.groupBy({
+        by: ["assignedToId", "status"],
+        where: {
+          workshopId,
+          assignedToId: { in: technicianIds },
+        },
+        _count: { _all: true },
+      }),
+      prisma.workOrder.groupBy({
+        by: ["assignedToId"],
+        where: {
+          workshopId,
+          assignedToId: { in: technicianIds },
+          dueDate: { lt: now },
+          status: {
+            in: [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS],
+          },
+        },
+        _count: { _all: true },
+      }),
+      prisma.workOrderTask.groupBy({
+        by: ["assignedToId", "status"],
+        where: {
+          assignedToId: { in: technicianIds },
+          workOrder: { workshopId },
+        },
+        _count: { _all: true },
+      }),
+      prisma.maintenanceRecord.groupBy({
+        by: ["assignedToId", "status"],
+        where: {
+          assignedToId: { in: technicianIds },
+          asset: { workshopId },
+        },
+        _count: { _all: true },
+      }),
+    ]);
+
+  return technicians
+    .map(({ userId, user }) => {
+      const technicianWorkOrders = workOrders.filter(
+        (item) => item.assignedToId === userId
+      );
+      const technicianTasks = tasks.filter(
+        (item) => item.assignedToId === userId
+      );
+      const technicianMaintenance = maintenance.filter(
+        (item) => item.assignedToId === userId
+      );
+
+      const countByStatus = <T extends { status: string; _count: { _all: number } }>(
+        rows: T[]
+      ) =>
+        rows.map((item) => ({
+          status: item.status,
+          count: item._count._all,
+        }));
+
+      const totalWorkOrders = technicianWorkOrders.reduce(
+        (sum, item) => sum + item._count._all,
+        0
+      );
+      const completedWorkOrders = technicianWorkOrders.find(
+        (item) => item.status === WorkOrderStatus.COMPLETED
+      )?._count._all ?? 0;
+      const cancelledWorkOrders = technicianWorkOrders.find(
+        (item) => item.status === WorkOrderStatus.CANCELLED
+      )?._count._all ?? 0;
+      const eligibleWorkOrders = totalWorkOrders - cancelledWorkOrders;
+
+      return {
+        technician: user,
+        workOrders: {
+          total: totalWorkOrders,
+          overdue: overdueWorkOrders.find(
+            (item) => item.assignedToId === userId
+          )?._count._all ?? 0,
+          completed: completedWorkOrders,
+          completionRate: eligibleWorkOrders === 0
+            ? 0
+            : Number(((completedWorkOrders / eligibleWorkOrders) * 100).toFixed(1)),
+          byStatus: countByStatus(technicianWorkOrders),
+        },
+        tasks: {
+          total: technicianTasks.reduce(
+            (sum, item) => sum + item._count._all,
+            0
+          ),
+          byStatus: countByStatus(technicianTasks),
+        },
+        maintenance: {
+          total: technicianMaintenance.reduce(
+            (sum, item) => sum + item._count._all,
+            0
+          ),
+          byStatus: countByStatus(technicianMaintenance),
+        },
+      };
+    })
+    .sort((a, b) => a.technician.name.localeCompare(b.technician.name));
+}
