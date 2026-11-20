@@ -858,3 +858,21 @@ A TypeScript test-helper typing issue was corrected by replacing implicit `this`
 **Outcome:** Milestone 9 — Customer Backend is **COMPLETED** based on the implemented API, focused live workflow verification, seven passing authentication-context tests and a successful backend TypeScript build. Broader IDOR and cross-workshop security testing remains scheduled for Milestone 14.
 
 **Next milestone:** Milestone 10 — Service-Request Approval Workflow. Core request review, acceptance/rejection and transactional work-order creation were already exercised; continue with any remaining staff workflow and assignment requirements without re-testing completed paths.
+
+
+## 2026-11-20 — Milestone 10 service-request approval workflow completed
+
+- Reviewed and completed the staff-side service-request workflow on `feature/customer-portal`.
+- Added staff request detail retrieval scoped to the workshop and request ID, returning customer contact/profile details, preferred technician, and linked work-order status/assignment details.
+- Updated staff request listing to show newest requests first.
+- Registered `GET /api/staff/workshops/:workshopId/service-requests/:requestId` behind staff authentication, workshop membership and MANAGER permission checks.
+- Existing review workflow supports ACCEPTED/REJECTED decisions and optional technician assignment during approval; accepted requests create their linked work order transactionally.
+- Synchronized the remote implementation into the Codespace using rebase while preserving the local Docker configuration commit.
+- Backend TypeScript build completed without errors.
+- Rebuilt/recreated the Docker server container so the running API loaded the updated route.
+- Live GET endpoint verification succeeded: returned the expected accepted service request, customer details, and linked OPEN work order.
+- The demo work order currently has no assigned technician; the endpoint correctly reports `assignedToId: null`.
+
+**Outcome:** Milestone 10 — Service-Request Approval Workflow is **COMPLETED** for the implemented backend scope. The staff detail endpoint and build are verified; the core approval/rejection and transactional work-order creation paths were exercised during Milestone 9. Broader automated workflow, IDOR and cross-workshop security coverage remains for Milestone 14.
+
+**Next milestone:** Milestone 11 — Supply and Inventory Workflow.
