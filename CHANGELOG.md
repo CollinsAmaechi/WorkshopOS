@@ -996,3 +996,22 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 
 ### Status
 - Milestone 12 remains in progress. This focused report endpoint is implemented and live-verified; remaining M12 scope and M14 security/negative-path checks are outstanding.
+
+
+## [1.12.0-dev] - 2026-11-20 — M12 maintenance assignment
+
+### Added
+- Maintenance creation accepts an optional technician assignee.
+- Creation validates that the selected user is a technician in the same workshop.
+- Created maintenance records persist and return the assigned technician relationship.
+
+### Verification
+- Backend TypeScript build passed.
+- Docker server image/container rebuilt.
+- Live maintenance update test passed and returned the assigned technician ID and details.
+- Live maintenance creation test passed and returned the assigned technician ID and details.
+- A stale running container initially returned a null assignment; the rebuilt container passed both checks.
+
+### Status
+- M12 maintenance assignment: implemented and focused live-verified.
+- Milestone 12 remains in progress; remaining operational reporting and activity/notification scope and M14 security testing are outstanding.
