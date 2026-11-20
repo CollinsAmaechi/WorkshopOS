@@ -1,11 +1,13 @@
 # WorkshopOS — Project State
 
-**Last Updated:** November 19, 2026
+**Last Updated:** November 20, 2026
 **Project Version:** 1.8.0
 **Project Status:** Active Development
-**Current Focus:** Dashboard and Reporting (Milestone 10)
+**Current Focus:** Milestone 8 — Backend Security Architecture
 
 ---
+
+> **Authoritative roadmap:** See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the current 15-milestone plan, architecture decision and development rules. That roadmap supersedes the older milestone sequence and next-step references retained in this project-state snapshot. The current position is Milestones 1–7 implemented or established to varying degrees; production readiness is not implied.
 
 ## 1. Project Overview
 
@@ -540,150 +542,15 @@ Supplier:
 
 ---
 
-## 7. Future Development Roadmap
+## 7. Current Roadmap Position
 
-The roadmap below records completed milestones and features still under development.
+The authoritative development sequence is maintained in DEVELOPMENT_ROADMAP.md.
 
-### Next Development Milestone: Milestone 10 — DASHBOARD AND REPORTING
+- **Milestones 1–7:** Implemented or established to varying degrees, as qualified in the roadmap.
+- **Milestone 8:** Next — Backend Security Architecture.
+- **Milestones 9–15:** Remaining planned work.
 
-### Milestone 8: ASSET MANAGEMENT — COMPLETED
-
-- Asset registration.
-- Asset listing and retrieval.
-- Asset updates.
-- Asset status management.
-- Asset retirement.
-- Workshop-scoped asset ownership.
-- Role-based permissions.
-- Asset search by name, serial number, category and location.
-- Filtering by status and category.
-- Controlled status transitions, including terminal retirement.
-- OWNER/MANAGER write permissions; workshop-member read access.
-- Workshop tenant isolation.
-- Backend build and focused manual API verification completed.
-
-### Milestone 9: MAINTENANCE MANAGEMENT — COMPLETED
-
-- Maintenance record creation, listing and retrieval.
-- Maintenance scheduling and history.
-- Maintenance status tracking and controlled transitions.
-- Technician assignment restricted to technicians in the same workshop.
-- Asset-maintenance relationship validation.
-- Retired assets cannot receive new maintenance records.
-- Completed and cancelled records cannot be edited or reopened.
-- Completion automatically records the completion date and performing user.
-- OWNER/MANAGER can create, edit, assign and cancel maintenance.
-- Assigned TECHNICIAN can update maintenance status; technicians cannot cancel or edit maintenance details.
-- STOREKEEPER and other workshop members have read-only access.
-- Maintenance queries and status updates enforce workshop tenant isolation.
-- No delete operation; maintenance history is preserved.
-- Added `assignedToId` and the `MaintenanceAssignee` relation to the Prisma schema.
-- Applied migration `20261119115526_add_maintenance_assignee`.
-- Backend TypeScript build and focused manual API verification completed.
-
-**Implementation files**
-
-- `server/src/validations/maintenance.validation.ts`
-- `server/src/services/maintenance.service.ts`
-- `server/src/controllers/maintenance.controller.ts`
-- `server/src/routes/maintenance.routes.ts`
-
-**API routes**
-
-- `POST /api/workshops/:workshopId/maintenance`
-- `GET /api/workshops/:workshopId/maintenance`
-- `GET /api/workshops/:workshopId/maintenance/:maintenanceId`
-- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId`
-- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId/status`
-
-**Verification**
-
-- [x] Create and retrieve maintenance records.
-- [x] Assign maintenance to a workshop technician.
-- [x] Verify technician listing is restricted to assigned records.
-- [x] Verify technician status progression from SCHEDULED to IN_PROGRESS to COMPLETED.
-- [x] Verify automatic completion date and performer recording.
-- [x] Verify completed maintenance cannot be reopened or edited.
-- [x] Verify technician cancellation and detail-edit restrictions.
-- [x] Verify manager cancellation and terminal cancellation behavior.
-- [x] Verify retired assets cannot receive maintenance.
-- [x] Verify invalid technician assignment is rejected.
-- [x] Verify outsider tenant isolation.
-- [x] Run backend TypeScript build successfully.
-
-**Verification note:** Workflows were checked manually through API requests. Automated unit and integration tests remain outstanding. Storekeeper-specific access was not manually tested because no STOREKEEPER membership was available in the test workshop.
-
-### Milestone 10: COMPLETED — DASHBOARD AND REPORTING
-
-**Implemented**
-
-- Added `GET /api/workshops/:workshopId/dashboard`.
-- Added role-specific dashboard responses.
-- OWNER/MANAGER: workshop-wide operational statistics.
-- TECHNICIAN: assigned work-order, task, and maintenance status counts.
-- STOREKEEPER: inventory summary.
-- Work-order status breakdown and overdue work-order count.
-- Task status breakdown.
-- Inventory item count, total quantity, low-stock count, out-of-stock count, and estimated inventory value.
-- Asset status breakdown.
-- Maintenance status breakdown and overdue maintenance count.
-- Customer, supplier, and technician counts.
-- Workshop-scoped dashboard queries using the authenticated membership.
-
-**Implementation files**
-
-- `server/src/services/dashboard.service.ts`
-- `server/src/controllers/dashboard.controller.ts`
-- `server/src/routes/dashboard.routes.ts`
-- `server/src/app.ts` — dashboard route registration.
-
-**API route**
-
-- `GET /api/workshops/:workshopId/dashboard`
-
-**Verification completed**
-
-- [x] Backend TypeScript build.
-- [x] OWNER dashboard response.
-- [x] TECHNICIAN dashboard response and assigned-record filtering.
-- [x] STOREKEEPER dashboard response.
-- [x] Outsider tenant-isolation check.
-
-**Reporting limitation:** The current database does not contain invoice or payment records. Revenue and profit reporting are therefore outside the implemented dashboard scope until financial modules exist. Inventory value is an estimate based on recorded quantity and unit price.
-
-**Verification note:** API checks are manual. Automated dashboard tests remain outstanding.
-
-### Milestone 11: FRONTEND INTEGRATION
-
-- Authentication interface.
-- Workshop selection and management.
-- Dashboard.
-- Work-order interface.
-- Task management interface.
-- Inventory interface.
-- Customer and supplier interfaces.
-- Asset and maintenance interfaces.
-- Role-based frontend navigation.
-
-### Milestone 12: PRODUCTION READINESS
-
-- Automated testing.
-- Security review.
-- Performance review.
-- Logging and monitoring.
-- API documentation.
-- Deployment configuration.
-- Backup and recovery procedures.
-- Production environment hardening.
-
-### Future Enhancements
-
-- AI-powered workshop assistant.
-- Predictive maintenance.
-- Inventory forecasting.
-- Advanced analytics.
-- Notifications and reminders.
-- Mobile-friendly operational interface.
+The earlier milestone descriptions in this document are retained as implementation history. Where their sequencing or status labels conflict with DEVELOPMENT_ROADMAP.md, the authoritative roadmap takes precedence.
 
 ---
 
@@ -797,10 +664,8 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 11: Frontend Integration.**
+**Begin Milestone 8: Backend Security Architecture.**
 
-Complete the remaining STOREKEEPER and outsider dashboard checks, then reconcile the project documentation.
+Inspect the current server/src/app.ts, authentication controller, JWT utilities and route registrations. Design the migration before changing code.
 
-After dashboard verification, continue with frontend integration planning while preserving the existing backend architecture.
-
-Reuse the existing Prisma model where possible. Introduce a migration only if a concrete schema change is required.
+The migration must preserve existing working staff functionality while introducing distinct staff, customer and public API boundaries and authentication contexts. Do not make code changes until the current implementation and its dependencies have been inspected and the migration design agreed.
