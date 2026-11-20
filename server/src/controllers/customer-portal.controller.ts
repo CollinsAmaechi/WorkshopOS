@@ -5,6 +5,9 @@ import {
   createCustomerServiceRequest as createRequest,
   discoverWorkshops as discoverWorkshopsService,
   getCustomerServiceRequests as getCustomerRequests,
+  getCustomerAccountProfile as getAccountProfile,
+  getCustomerWorkshopProfile as getWorkshopProfile,
+  upsertCustomerWorkshopProfile as saveWorkshopProfile,
   getPublicWorkshopTechnicians as getTechnicians,
   getWorkshopServiceRequests as getWorkshopRequests,
   reviewWorkshopServiceRequest as reviewRequest,
@@ -14,6 +17,7 @@ import {
   createServiceRequestSchema,
   reviewServiceRequestSchema,
 } from "../validations/service-request.validation";
+import { customerWorkshopProfileSchema } from "../validations/customer-profile.validation";
 
 function handleError(error: unknown, res: Response) {
   if (error instanceof ZodError) {
@@ -136,6 +140,54 @@ export async function reviewWorkshopServiceRequest(req: Request, res: Response) 
       success: true,
       message: "Service request reviewed successfully",
       data: result,
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+}
+
+
+export async function getCustomerProfile(req: Request, res: Response) {
+  try {
+    const profile = await getAccountProfile(req.customer!.id);
+    return res.status(200).json({
+      success: true,
+      message: "Customer profile retrieved successfully",
+      data: profile,
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+}
+
+export async function getCustomerWorkshopProfile(req: Request, res: Response) {
+  try {
+    const profile = await getWorkshopProfile(
+      req.params.workshopId,
+      req.customer!.id
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Workshop customer profile retrieved successfully",
+      data: profile,
+    });
+  } catch (error) {
+    return handleError(error, res);
+  }
+}
+
+export async function saveCustomerWorkshopProfile(req: Request, res: Response) {
+  try {
+    const input = customerWorkshopProfileSchema.parse(req.body);
+    const profile = await saveWorkshopProfile(
+      req.params.workshopId,
+      req.customer!.id,
+      input
+    );
+    return res.status(200).json({
+      success: true,
+      message: "Workshop customer profile saved successfully",
+      data: profile,
     });
   } catch (error) {
     return handleError(error, res);
