@@ -93,7 +93,7 @@ export async function loginCustomer(req: Request, res: Response) {
 
 export async function getCustomerAccount(req: Request, res: Response) {
   try {
-    if (!req.user?.id) {
+    if (!req.customer?.id) {
       return res.status(401).json({
         success: false,
         message: "Customer authentication required",
@@ -101,7 +101,7 @@ export async function getCustomerAccount(req: Request, res: Response) {
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: req.user.id },
+      where: { id: req.customer.id },
       select: {
         id: true,
         name: true,
