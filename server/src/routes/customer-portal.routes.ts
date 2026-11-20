@@ -16,6 +16,7 @@ import {
   saveCustomerWorkshopProfile,
   getPublicWorkshopTechnicians,
   getWorkshopServiceRequests,
+  getWorkshopServiceRequestById,
   reviewWorkshopServiceRequest,
 } from "../controllers/customer-portal.controller";
 
@@ -63,6 +64,13 @@ staffServiceRequestRouter.get(
   userBelongsToWorkshop,
   hasWorkshopPermission("MANAGER"),
   getWorkshopServiceRequests
+);
+staffServiceRequestRouter.get(
+  "/workshops/:workshopId/service-requests/:requestId",
+  workshopExists,
+  userBelongsToWorkshop,
+  hasWorkshopPermission("MANAGER"),
+  getWorkshopServiceRequestById
 );
 staffServiceRequestRouter.patch(
   "/workshops/:workshopId/service-requests/:requestId/review",
