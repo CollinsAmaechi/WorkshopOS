@@ -914,3 +914,23 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 
 ### Status
 - Milestone 9 is in progress. TypeScript build and live API verification are pending.
+
+
+## [1.9.0-dev] - 2026-11-20 — Milestone 9 Customer Backend completed
+
+### Added and verified
+- Customer account profile retrieval and workshop-specific profile management.
+- Customer service-request submission and request history with linked work-order progress fields.
+- Customer cancellation for pending service requests only.
+- Staff-side service-request listing and review through the staff authentication boundary.
+- Approval creates a linked OPEN work order transactionally; rejection updates the request to REJECTED.
+
+### Verification
+- Live API checks passed for customer profiles, request creation/history, customer-versus-staff authentication separation, approval, work-order creation/customer visibility, pending cancellation, accepted-request cancellation rejection, and rejection.
+- Backend authentication-context tests: 7 passed, 0 failed.
+- Backend TypeScript build: passed.
+
+### Status
+- Milestone 9 — Customer Backend: **Completed**.
+- Broader IDOR, cross-account and cross-workshop security testing remains scheduled for Milestone 14.
+- Next: Milestone 10 — Service-Request Approval Workflow.
