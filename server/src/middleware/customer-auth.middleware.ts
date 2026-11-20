@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { verifyToken } from "../utils/jwt";
+import { verifyCustomerToken } from "../utils/jwt";
 
 export function authenticateCustomer(
   req: Request,
@@ -16,16 +16,8 @@ export function authenticateCustomer(
   }
 
   try {
-    const decoded = verifyToken(token);
-
-    if (decoded.tokenType !== "customer") {
-      return res.status(401).json({
-        success: false,
-        message: "Invalid customer authentication token",
-      });
-    }
-
-    req.user = { id: decoded.sub! };
+    const decoded = verifyCustomerToken(token);
+    req.customer = { id: decoded.sub! };
     return next();
   } catch {
     return res.status(401).json({
