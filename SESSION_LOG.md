@@ -906,3 +906,14 @@ Completed the M11 backend workflow on `feature/customer-portal`:
 **Outcome:** Milestone 11 — Supply and Inventory Workflow is **IMPLEMENTED AND FOCUSED LIVE WORKFLOW VERIFIED**. The backend build and end-to-end happy path passed. Comprehensive negative-path, role-boundary, concurrency and cross-workshop security tests remain scheduled for Milestone 14; production readiness is not implied.
 
 **Next milestone:** Milestone 12 — Complete Workshop Operations.
+
+## 2026-11-20 — Milestone 12 technician-performance report
+
+- Added `getTechnicianPerformance` aggregation in `server/src/services/dashboard.service.ts`.
+- Added controller and manager-protected route: `GET /api/staff/workshops/:workshopId/reports/technician-performance`.
+- Report includes per-technician work-order totals, overdue and completed counts, completion rate, status breakdowns, task totals/statuses and maintenance totals/statuses.
+- Backend TypeScript build passed.
+- Rebuilt/restarted the Docker server successfully in Codespaces.
+- Live owner login succeeded and the report endpoint returned HTTP/API success. The demo technician report showed 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records.
+- Scope verified: successful owner-authenticated report retrieval. Manager-specific and unauthorized-role boundary checks, broader aggregation edge cases and M14 security testing remain outstanding.
+- Next: continue M12 by inspecting existing asset/maintenance/reporting functionality and implement only the missing operational pieces.
