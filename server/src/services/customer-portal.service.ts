@@ -216,8 +216,7 @@ export async function cancelCustomerServiceRequest(
   const request = await tx.serviceRequest.findUnique({ where: { id: requestId }, select: { id: true, title: true, status: true, updatedAt: true, workshopId: true } });
   if (!request) throw new CustomerPortalError("Service request not found", 404);
   await createActivityLog({ workshopId: request.workshopId, actorId: userId, action: "CANCELLED", entityType: "SERVICE_REQUEST", entityId: request.id, summary: `Cancelled service request: ${request.title}` }, tx);
-  const { workshopId: _workshopId, ...response } = request;
-  return response;
+  return { id: request.id, title: request.title, status: request.status, updatedAt: request.updatedAt };
   });
 }
 
