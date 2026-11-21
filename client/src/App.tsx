@@ -780,6 +780,7 @@ function App() {
                   className={`nav-item ${
                     activePage === item.id ? 'active' : ''
                   }`}
+                  title={item.name}
                   onClick={(event) => {
                     event.currentTarget.blur()
                     setActivePage(item.id)
