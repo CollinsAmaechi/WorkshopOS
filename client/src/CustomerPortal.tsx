@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from './lib/api'
 import './CustomerPortal.css'
+import './CustomerPortal.css'
 
 type CustomerUser={id:string;name:string;email:string}
 type Workshop={id:string;name:string;slug:string}
