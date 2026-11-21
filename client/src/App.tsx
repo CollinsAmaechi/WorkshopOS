@@ -454,7 +454,7 @@ function App() {
     }
   }
 
-  if (authLoading) {
+  if (authLoading && !showLanding) {
     return (
       <div className="app-loading">
         <BrandMark />
@@ -729,7 +729,7 @@ function App() {
       )}
 
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <button type="button" className="brand brand-home" onClick={() => { setActivePage('home'); setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
+        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('home'); setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
           <BrandMark />
           <span className="brand-copy">
             <strong>WorkshopOS</strong>
@@ -796,7 +796,7 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
-          <button type="button" className="help-card" onClick={() => { setActivePage('help'); setSidebarOpen(false) }}>
+          <button type="button" className="help-card" onClick={(event) => { event.currentTarget.blur(); setActivePage('help'); setSidebarOpen(false) }}>
             <span className="help-icon">?</span>
             <span className="help-copy">
               <strong>Need some help?</strong>
