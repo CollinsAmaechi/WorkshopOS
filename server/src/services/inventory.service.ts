@@ -12,6 +12,7 @@ import type {
 } from "../validations/inventory.validation";
 
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class InventoryServiceError extends Error {
   constructor(
@@ -118,22 +119,35 @@ async function findInventoryItem(
 export async function createInventoryItem(
   input: CreateInventoryItemInput,
   workshopId: string,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertInventoryWritePermission(role);
-
   await validateSupplier(workshopId, input.supplierId);
 
-  return prisma.inventoryItem.create({
-    data: {
+  return prisma.$transaction(async (tx) => {
+    const item = await tx.inventoryItem.create({
+      data: {
+        workshopId,
+        name: input.name,
+        sku: input.sku,
+        supplierId: input.supplierId ?? null,
+        minStock: input.minStock,
+        unitPrice: new Prisma.Decimal(input.unitPrice),
+      },
+      include: inventoryInclude,
+    });
+
+    await createActivityLog({
       workshopId,
-      name: input.name,
-      sku: input.sku,
-      supplierId: input.supplierId ?? null,
-      minStock: input.minStock,
-      unitPrice: new Prisma.Decimal(input.unitPrice),
-    },
-    include: inventoryInclude,
+      actorId,
+      action: "CREATED",
+      entityType: "INVENTORY_ITEM",
+      entityId: item.id,
+      summary: `Created inventory item: ${item.name}`,
+    }, tx);
+
+    return item;
   });
 }
 
@@ -213,55 +227,70 @@ export async function updateInventoryItem(
   workshopId: string,
   itemId: string,
   input: UpdateInventoryItemInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertInventoryWritePermission(role);
-
-  const existing = await findInventoryItem(workshopId, itemId);
 
   if (input.supplierId !== undefined) {
     await validateSupplier(workshopId, input.supplierId);
   }
 
-  return prisma.inventoryItem.update({
-    where: {
-      id: existing.id,
-    },
-    data: {
-      ...input,
-      unitPrice:
-        input.unitPrice !== undefined
-          ? new Prisma.Decimal(input.unitPrice)
-          : undefined,
-    },
-    include: inventoryInclude,
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.inventoryItem.findFirst({
+      where: { id: itemId, workshopId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new InventoryServiceError("Inventory item not found", 404);
+    }
+
+    const item = await tx.inventoryItem.update({
+      where: { id: existing.id },
+      data: {
+        ...input,
+        unitPrice:
+          input.unitPrice !== undefined
+            ? new Prisma.Decimal(input.unitPrice)
+            : undefined,
+      },
+      include: inventoryInclude,
+    });
+
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "UPDATED",
+      entityType: "INVENTORY_ITEM",
+      entityId: item.id,
+      summary: `Updated inventory item: ${item.name}`,
+    }, tx);
+
+    return item;
   });
 }
 
 export async function deleteInventoryItem(
   workshopId: string,
   itemId: string,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertInventoryDeletePermission(role);
 
   return prisma.$transaction(async (tx) => {
     const existing = await tx.inventoryItem.findFirst({
-      where: {
-        id: itemId,
-        workshopId,
-      },
+      where: { id: itemId, workshopId },
       select: {
         id: true,
+        name: true,
         quantity: true,
       },
     });
 
     if (!existing) {
-      throw new InventoryServiceError(
-        "Inventory item not found",
-        404
-      );
+      throw new InventoryServiceError("Inventory item not found", 404);
     }
 
     if (existing.quantity !== 0) {
@@ -285,11 +314,20 @@ export async function deleteInventoryItem(
       );
     }
 
-    return tx.inventoryItem.delete({
-      where: {
-        id: itemId,
-      },
+    const deletedItem = await tx.inventoryItem.delete({
+      where: { id: itemId },
     });
+
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "DELETED",
+      entityType: "INVENTORY_ITEM",
+      entityId: deletedItem.id,
+      summary: `Deleted inventory item: ${existing.name}`,
+    }, tx);
+
+    return deletedItem;
   });
 }
 
@@ -403,6 +441,21 @@ export async function createStockMovement(
         createdById: userId,
       },
     });
+
+    await createActivityLog({
+      workshopId,
+      actorId: userId,
+      action: "STOCK_MOVEMENT",
+      entityType: "STOCK_MOVEMENT",
+      entityId: movement.id,
+      summary: `${input.type} stock movement for inventory item ${itemId}: ${input.quantity}`,
+      metadata: {
+        inventoryItemId: itemId,
+        movementType: input.type,
+        quantity: input.quantity,
+        reason: input.reason ?? null,
+      },
+    }, tx);
 
     return {
       movement,
