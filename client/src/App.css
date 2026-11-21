@@ -2109,3 +2109,225 @@ td {
   .gateway-main-inner { animation: none; }
   .gateway-path, .gateway-submit { transition: none; }
 }
+
+
+/* Authentication gateway refinement */
+.gateway {
+  height: 100vh;
+  min-height: 720px;
+  overflow: hidden;
+  grid-template-columns: minmax(380px, .94fr) minmax(540px, 1.06fr);
+}
+.gateway-visual {
+  height: 100%;
+  min-height: 0;
+}
+.gateway-visual-image {
+  background-size: cover;
+  background-position: center;
+  animation: gatewayImageDrift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.gateway-visual-shade {
+  background: linear-gradient(180deg, rgba(13, 31, 26, .58) 0%, rgba(13, 31, 26, .36) 42%, rgba(13, 31, 26, .88) 100%);
+}
+@keyframes gatewayImageDrift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(-1.2%, -1%, 0); }
+}
+.gateway-brand .brand-mark,
+.gateway-mobile-brand .brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+}
+.gateway-story {
+  max-width: 590px;
+  animation: gatewayStoryIn .8s cubic-bezier(.2,.7,.2,1) both;
+}
+.gateway-story h1 {
+  max-width: 570px;
+  font-size: clamp(42px, 4.35vw, 66px);
+  line-height: 1.06;
+  letter-spacing: -2.9px;
+}
+.gateway-story > p {
+  max-width: 470px;
+  font-size: 16px;
+  line-height: 1.8;
+}
+.gateway-proof {
+  gap: 16px;
+}
+.gateway-proof span {
+  font-size: 13px;
+}
+@keyframes gatewayStoryIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gateway-main {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  align-items: flex-start;
+  padding: clamp(28px, 5vh, 54px) clamp(34px, 5vw, 82px);
+  scrollbar-width: thin;
+  scrollbar-color: #cbd8ce transparent;
+}
+.gateway-main-inner {
+  max-width: 540px;
+  margin: auto;
+  animation: gatewayContentIn .55s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes gatewayContentIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.gateway-heading h2 {
+  margin-top: 15px;
+  font-size: clamp(34px, 3vw, 43px);
+  letter-spacing: -1.8px;
+}
+.gateway-heading > p {
+  max-width: 470px;
+  font-size: 14px;
+  line-height: 1.75;
+}
+.gateway-paths {
+  gap: 11px;
+  margin: 27px 0 27px;
+}
+.gateway-path {
+  min-height: 82px;
+  gap: 16px;
+  padding: 15px 17px;
+  border-radius: 11px;
+}
+.gateway-path-icon {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  font-size: 23px;
+}
+.gateway-path strong {
+  font-size: 14px;
+}
+.gateway-path small {
+  font-size: 12px;
+}
+.gateway-path-arrow {
+  font-size: 21px;
+  transition: transform .2s ease;
+}
+.gateway-path:hover .gateway-path-arrow {
+  transform: translateX(4px);
+}
+.gateway-form-heading {
+  padding-top: 22px;
+}
+.gateway-form-heading h3 {
+  font-size: 17px;
+}
+.gateway-form-heading p {
+  max-width: 390px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.gateway-step {
+  font-size: 10px;
+}
+.gateway-form {
+  gap: 15px;
+  margin-top: 20px;
+}
+.gateway-form label {
+  gap: 8px;
+  font-size: 13px;
+}
+.gateway-form input {
+  height: 49px;
+  padding-inline: 15px;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.gateway-submit {
+  min-height: 52px;
+  margin-top: 7px;
+  padding-inline: 19px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.gateway-submit span {
+  transition: transform .2s ease;
+}
+.gateway-submit:hover:not(:disabled) span {
+  transform: translateX(4px);
+}
+.gateway-switch {
+  margin-top: 23px;
+  font-size: 13px;
+}
+.gateway-security {
+  margin-top: 21px;
+  font-size: 11px;
+}
+.form-error {
+  margin: 0;
+  font-size: 13px;
+}
+@media (max-width: 980px) {
+  .gateway {
+    grid-template-columns: minmax(300px, .82fr) minmax(440px, 1.18fr);
+  }
+  .gateway-main {
+    padding: 30px 28px;
+  }
+}
+@media (max-width: 760px) {
+  .gateway {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+  }
+  .gateway-main {
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    padding: 30px 22px;
+  }
+  .gateway-main-inner {
+    margin: 0 auto;
+  }
+  .gateway-heading h2 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 420px) {
+  .gateway-main {
+    padding: 23px 17px;
+  }
+  .gateway-path {
+    min-height: 74px;
+    padding: 11px;
+  }
+  .gateway-path strong {
+    font-size: 12px;
+  }
+  .gateway-path small {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gateway-visual-image,
+  .gateway-story,
+  .gateway-main-inner {
+    animation: none !important;
+  }
+  .gateway-path,
+  .gateway-path-arrow,
+  .gateway-submit,
+  .gateway-submit span {
+    transition: none !important;
+  }
+}
