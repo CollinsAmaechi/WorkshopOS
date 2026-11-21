@@ -950,3 +950,21 @@ Completed the M11 backend workflow on `feature/customer-portal`:
 - Verified `GET /api/staff/workshops/:workshopId/reports/maintenance`: HTTP 200; 3 SCHEDULED records, 0 overdue, 0 recorded cost and 3 upcoming records returned. Assigned technician relationships were included for assigned records.
 - Remaining M12 work: activity history and notifications.
 - Manual security/negative-path/IDOR/cross-workshop testing remains deferred to M14 and is not marked complete.
+
+## 2026-11-21 — M12 Activity History consolidated verification
+
+- Completed live API verification of Activity History integrations across the backend operational modules.
+- Work orders: verified create, update, status change and delete audit events with the authenticated owner as actor.
+- Inventory: verified item create/update/delete and IN/OUT/ADJUST stock movement audit events.
+- Assets: verified create, update and status-change events.
+- Suppliers and customers: verified create, update and delete events.
+- Maintenance: verified create, update and status-change events.
+- Work-order tasks: verified create, update, status-change and delete events.
+- Supply requests: verified create, reject, approve and issue events. The issue operation generated a linked OUT stock movement of 2 units; Demo Engine Oil inventory decreased from 8 to 6. Both request events and stock-movement event were present in Activity History with correct actor attribution.
+- Created a dedicated M12 technician account, invited it to the workshop, and verified invitation acceptance/membership creation.
+- Created an unassigned work order; technician submitted an assignment request; owner approval assigned the technician. Activity History returned CREATED, REQUESTED, APPROVED and ASSIGNED events with the expected actors.
+- Created a dedicated M12 customer account. Verified service-request creation and customer cancellation, then created a second request and verified owner acceptance with transactional OPEN work-order creation.
+- Consolidated Activity History verification returned nine matching records for the assignment and customer workflows; all expected event types were present and actor attribution was correct.
+- Backend TypeScript build (tsc -b) passed after the consolidated workflow.
+- M12 verification was focused manual live API testing; broader OWASP ZAP, IDOR, cross-account, cross-workshop and other security/negative-path testing remains assigned to M14.
+- M13 remains the entire frontend implementation and must not start before M12 is closed.
