@@ -1,9 +1,9 @@
 # WorkshopOS — Project State
 
-**Last Updated:** November 20, 2026
-**Project Version:** 1.9.0-dev
+**Last Updated:** November 21, 2026
+**Project Version:** 1.13.0-dev
 **Project Status:** Active Development
-**Current Focus:** Milestone 12 — Complete Workshop Operations
+**Current Focus:** Milestone 13 — Frontend Completion
 
 **Milestone 9 progress:** COMPLETED — customer account and workshop profile APIs, service-request submission/history/cancellation, customer-visible work-order tracking, and staff review endpoints are implemented. Live API checks passed for profile operations, request creation/listing, staff-only review authorization, approval with transactional work-order creation, customer visibility, pending cancellation, rejection, and cancellation rejection after acceptance. Backend authentication-context tests passed (7/7) and `tsc -b` completed successfully. This is focused verification, not production sign-off.
 
@@ -829,3 +829,14 @@ The following manager-protected report endpoints are implemented and focused liv
 **Verification boundary:** This is focused live API verification plus a successful backend build. It is not a substitute for the broader OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and role-boundary security testing assigned to M14.
 
 **Roadmap sequence remains unchanged:** M12 — Activity History backend; M13 — complete frontend implementation; M14 — OWASP ZAP security testing; M15 — deployment. Do not begin M13 until the M12 changes and documentation are committed and synchronized.
+
+
+## Current milestone position — 2026-11-21
+
+**Milestone 12 — Complete Workshop Operations: COMPLETED.** The backend operational scope, technician-performance and operational reports, maintenance assignment, and persistent Activity History were implemented and focused live-verified. The consolidated Activity History checks covered the relevant operational modules and staff/customer actor attribution. Backend TypeScript compilation passed and the authentication-context suite passed 7/7.
+
+The focused M12 verification does not replace M14 security testing. OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and broader authorization/negative-path testing remain outstanding.
+
+**Milestone 13 — Frontend Completion: IN PROGRESS.** This milestone covers the owner, manager, technician and storekeeper dashboards, customer portal and service-request tracking, responsive layouts, consistent UI states, and integration with the correct staff/customer API boundaries. Do not mark M13 complete until the full frontend has been implemented and consolidated runtime/integration validation has passed.
+
+**Deferred enhancement:** Notification delivery is not claimed as implemented by the M12 Activity History work and remains a separate future enhancement.
