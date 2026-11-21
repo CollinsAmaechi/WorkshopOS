@@ -4,11 +4,12 @@ import BrandMark from './BrandMark'
 
 type AuthGatewayProps = {
   onAuthenticated: () => Promise<void>
+  onCustomerAuthenticated: () => Promise<void>
 }
 
-type EntryPath = 'owner' | 'team'
+type EntryPath = 'owner' | 'team' | 'customer'
 
-export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
+export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
   const [name, setName] = useState('')
@@ -25,26 +26,15 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
     setError('')
 
     try {
-      const endpoint = mode === 'register'
-        ? '/api/staff/auth/register'
-        : '/api/staff/auth/login'
-
-      const credentials = mode === 'register'
-        ? { name, email, password }
-        : { email, password }
-
-      await apiRequest(endpoint, {
-        method: 'POST',
-        body: JSON.stringify(credentials),
-      })
-
-      if (mode === 'register') {
-        await apiRequest('/api/staff/auth/login', {
-          method: 'POST',
-          body: JSON.stringify({ email, password }),
-        })
+      const isCustomer = entryPath === 'customer'
+      const endpoint = isCustomer
+        ? (mode === 'register' ? '/api/customer/auth/register' : '/api/customer/auth/login')
+        : (mode === 'register' ? '/api/staff/auth/register' : '/api/staff/auth/login')
+      const credentials = mode === 'register' ? { name, email, password } : { email, password }
+      await apiRequest(endpoint, { method: 'POST', body: JSON.stringify(credentials) })
+      if (!isCustomer && mode === 'register') {
+        await apiRequest('/api/staff/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
       }
-
       if (entryPath === 'team') {
         if (!inviteCode.trim()) {
           throw new Error('Enter the invitation code supplied by your workshop owner.')
@@ -56,7 +46,8 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
         })
       }
 
-      await onAuthenticated()
+      if (isCustomer) await onCustomerAuthenticated()
+      else await onAuthenticated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to continue. Please try again.')
     } finally {
@@ -118,12 +109,17 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
               <span><strong>I'm joining a team</strong><small>Use an invitation from your workshop</small></span>
               <span className="gateway-path-arrow">→</span>
             </button>
+            <button type="button" className={entryPath === 'customer' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('customer')}>
+              <span className="gateway-path-icon">♙</span>
+              <span><strong>I'm a customer</strong><small>Request service and track repairs</small></span>
+              <span className="gateway-path-arrow">→</span>
+            </button>
           </div>
 
           <div className="gateway-form-heading">
             <div>
-              <h3>{mode === 'login' ? 'Sign in to your account' : entryPath === 'owner' ? 'Create your owner account' : 'Join your workshop'}</h3>
-              <p>{entryPath === 'team' ? 'Your workshop owner assigns your role through the invitation.' : 'You can create your workshop after your account is ready.'}</p>
+              <h3>{mode === 'login' ? (entryPath === 'customer' ? 'Customer sign in' : 'Sign in to your account') : entryPath === 'owner' ? 'Create your owner account' : entryPath === 'customer' ? 'Create your customer account' : 'Join your workshop'}</h3>
+              <p>{entryPath === 'team' ? 'Your workshop owner assigns your role through the invitation.' : entryPath === 'customer' ? 'Find your workshop, request a service and follow its progress.' : 'You can create your workshop after your account is ready.'}</p>
             </div>
             <span className="gateway-step">01 / 02</span>
           </div>
@@ -155,7 +151,7 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
             )}
 
             <button className="gateway-submit" type="submit" disabled={loading}>
-              {loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : 'Create account and join'}
+              {loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}
               <span>→</span>
             </button>
           </form>
@@ -167,7 +163,7 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
             </button>
           </div>
 
-          <p className="gateway-security">Access is controlled by your workshop membership. Team roles cannot be self-selected.</p>
+          <p className="gateway-security">Workshop access is protected. Team roles are assigned by the workshop owner.</p>
         </div>
       </section>
     </main>
