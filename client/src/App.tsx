@@ -618,6 +618,17 @@ function App() {
   const role = selectedWorkshop?.members[0]?.role ?? 'MEMBER'
   const roleLabel = role.replaceAll('_', ' ').toLowerCase()
 
+  const rolePages: Record<string, string[]> = {
+    OWNER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'settings', 'activity'],
+    MANAGER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'activity'],
+    TECHNICIAN: ['overview', 'work-orders', 'tasks', 'calendar', 'maintenance', 'activity'],
+    STOREKEEPER: ['overview', 'inventory', 'activity'],
+  }
+  const allowedPages = rolePages[role] ?? ['overview']
+  const visibleNavigation = navigation
+    .map(group => ({ ...group, items: group.items.filter(item => allowedPages.includes(item.id)) }))
+    .filter(group => group.items.length > 0)
+
   const workOrderCounts = getStatusCounts(dashboard?.workOrders)
   const taskCounts = getStatusCounts(dashboard?.tasks)
 
@@ -769,7 +780,7 @@ function App() {
         </label>
 
         <nav className="navigation">
-          {navigation.map((group) => (
+          {visibleNavigation.map((group) => (
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
 
