@@ -47,7 +47,8 @@ export async function createSupplier(req: Request, res: Response) {
     const supplier = await createSupplierService(
       req.workshop!.id,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -110,7 +111,8 @@ export async function updateSupplier(req: Request, res: Response) {
       req.workshop!.id,
       req.params.supplierId,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -128,7 +130,8 @@ export async function deleteSupplier(req: Request, res: Response) {
     await deleteSupplierService(
       req.workshop!.id,
       req.params.supplierId,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
