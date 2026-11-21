@@ -1,7 +1,6 @@
 import {useCallback,useEffect,useState,type FormEvent} from 'react'
 import {apiRequest} from './lib/api'
 import './SupplyRequestsWorkspace.css'
-import './SupplyRequestsWorkspace.css'
 
 type Request={id:string;itemName:string;quantityRequested:number;quantityApproved:number|null;quantityIssued:number;reason:string|null;status:string;workOrder:{id:string;title:string};inventoryItem:{id:string;name:string;sku:string;quantity:number}|null;requestedBy:{id:string;name:string}}
 type Order={id:string;title:string;status:string}
