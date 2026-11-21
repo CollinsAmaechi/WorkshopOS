@@ -1034,3 +1034,24 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 - Both operational reports are implemented and focused live-verified.
 - M12 remains in progress; activity history and notifications are outstanding.
 - Broader security and negative-path testing remains scheduled for M14.
+
+## [1.12.0-dev] - 2026-11-21 — M12 Activity History backend
+
+### Added
+- Persistent workshop Activity History with newest-first paginated retrieval.
+- Transactional activity logging integrations across work orders, inventory and stock movements, assets, customers, suppliers, supply requests, maintenance, technician assignment, work-order tasks, workshop invitations/membership and customer service requests.
+- Actor attribution and relevant entity identifiers/metadata for operational audit events.
+- Supply-request audit events for creation, approval, rejection and issuance, including a separate linked stock-movement event.
+
+### Verification
+- Live API checks verified create/update/delete/status-change events across the relevant operational modules.
+- Supply-request create/reject/approve/issue workflow passed; issuance deducted 2 units from inventory (8 → 6) and recorded the linked OUT movement.
+- Technician invitation and membership, assignment request and approval, customer registration, service-request creation/cancellation, and acceptance with transactional work-order creation all passed.
+- Activity History returned all nine expected records for the consolidated assignment/customer workflow, with correct actor attribution and no missing expected event types.
+- Backend TypeScript build (tsc -b) passed.
+
+### Status
+- M12 Activity History backend implementation and focused live verification: completed.
+- M13 remains the full frontend implementation.
+- M14 remains OWASP ZAP and broader security testing; M15 remains deployment.
+- Focused manual verification is not production security sign-off.
