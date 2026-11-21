@@ -30,7 +30,7 @@ function stamp(value: string) {
   return new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-export function TeamManagement({ workshopId, role }: { workshopId: string; role: Role }) {
+export function TeamManagement({ workshopId, role }: { workshopId: string; role: string }) {
   const [members, setMembers] = useState<Member[]>([])
   const [inviteRole, setInviteRole] = useState<'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'>('TECHNICIAN')
   const [expiresInHours, setExpiresInHours] = useState(168)
