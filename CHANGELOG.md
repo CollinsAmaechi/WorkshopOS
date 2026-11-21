@@ -1015,3 +1015,22 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 ### Status
 - M12 maintenance assignment: implemented and focused live-verified.
 - Milestone 12 remains in progress; remaining operational reporting and activity/notification scope and M14 security testing are outstanding.
+
+
+## [1.12.0-dev] - 2026-11-21 — M12 operational reports
+
+### Added
+- Manager-protected inventory movement report with movement-type totals, quantities and recent movement details.
+- Manager-protected maintenance report with status and recorded-cost breakdowns, overdue count, upcoming 30-day schedule and recent maintenance records.
+
+### Verification
+- Docker server image rebuilt successfully.
+- Backend automated tests: 7 passed, 0 failed.
+- Backend TypeScript build passed.
+- Both report endpoints returned HTTP 200 in live owner-authenticated Codespaces checks.
+- Inventory report returned 2 movements (10 IN, 2 OUT); maintenance report returned 3 SCHEDULED records, 0 overdue and 3 upcoming records.
+
+### Status
+- Both operational reports are implemented and focused live-verified.
+- M12 remains in progress; activity history and notifications are outstanding.
+- Broader security and negative-path testing remains scheduled for M14.
