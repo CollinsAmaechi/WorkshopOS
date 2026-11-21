@@ -220,6 +220,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showLanding, setShowLanding] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
 
   const [user, setUser] = useState<User | null>(null)
   const [customerUser, setCustomerUser] = useState<User | null>(null)
@@ -812,16 +813,32 @@ function App() {
           <div className="topbar-actions">
             <label className="search-box">
               <span>⌕</span>
-              <input placeholder="Search anything..." />
-              <kbd>⌘ K</kbd>
+              <input
+                aria-label="Find a workspace page"
+                placeholder="Find a page..."
+                value={searchQuery}
+                onChange={event => setSearchQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter') return
+                  const query = searchQuery.trim().toLowerCase()
+                  const match = Object.entries(titles).find(([id, title]) =>
+                    allowedPages.includes(id) && title.toLowerCase().includes(query),
+                  )
+                  if (query && match) setActivePage(match[0])
+                  setSearchQuery('')
+                }}
+              />
+              <kbd>↵</kbd>
             </label>
 
             <button
+              type="button"
               className="icon-button notification-button"
-              aria-label="Notifications"
+              aria-label="Open activity history"
+              title="Open activity history"
+              onClick={() => setActivePage('activity')}
             >
-              ♧
-              <i />
+              ◷
             </button>
 
             <div className="topbar-divider" />
