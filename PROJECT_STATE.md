@@ -812,3 +812,20 @@ The following manager-protected report endpoints are implemented and focused liv
 **Build verification (2026-11-21):** Docker server image rebuilt; automated authentication-context tests passed 7/7; backend TypeScript build (`tsc -b`) passed.
 
 **M12 remains in progress.** Activity history and notifications remain to be implemented. Broader authorization, negative-path, IDOR and cross-workshop security testing remains deferred to M14; the focused checks above do not constitute production sign-off.
+
+## Milestone 12 — Activity History backend verification (2026-11-21)
+
+**Implementation and live verification completed for the backend Activity History scope.**
+
+- Added persistent activity logging and paginated workshop activity retrieval.
+- Integrated transactional audit events across work orders, inventory and stock movements, assets, customers, suppliers, supply requests, maintenance, work-order assignment, work-order tasks, workshop membership/invitations and customer service requests.
+- Verified create/update/delete/status-change events where applicable, including actor attribution.
+- Verified supply-request creation, rejection, approval and issuance. Issuance created a linked OUT stock movement and atomically reduced Demo Engine Oil from 8 to 6 units.
+- Verified technician invitation and membership, technician assignment request and owner approval, customer registration, service-request creation/cancellation, and service-request acceptance with transactional work-order creation.
+- Consolidated live Activity History query returned all nine expected records for the assignment/customer workflow, with no missing expected event types and correct staff/customer actors.
+- Additional focused module checks verified Activity History records and actor attribution for work orders, inventory, assets, suppliers, customers, maintenance and work-order tasks.
+- Final backend TypeScript build (tsc -b) passed.
+
+**Verification boundary:** This is focused live API verification plus a successful backend build. It is not a substitute for the broader OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and role-boundary security testing assigned to M14.
+
+**Roadmap sequence remains unchanged:** M12 — Activity History backend; M13 — complete frontend implementation; M14 — OWASP ZAP security testing; M15 — deployment. Do not begin M13 until the M12 changes and documentation are committed and synchronized.
