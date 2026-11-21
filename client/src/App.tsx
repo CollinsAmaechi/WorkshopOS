@@ -220,7 +220,20 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showLanding, setShowLanding] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
+  const [profilePinned, setProfilePinned] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
   const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    document.documentElement.style.colorScheme = theme
+    window.localStorage.setItem('workshopos-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    setProfileOpen(false)
+    setProfilePinned(false)
+  }, [activePage])
 
   const [user, setUser] = useState<User | null>(null)
   const [customerUser, setCustomerUser] = useState<User | null>(null)
@@ -696,7 +709,7 @@ function App() {
   const firstName = user.name.trim().split(/\s+/)[0]
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell theme-${theme}`}>
       {sidebarOpen && (
         <button
           className="sidebar-overlay"
@@ -831,6 +844,8 @@ function App() {
               <kbd>↵</kbd>
             </label>
 
+            <button type="button" className="theme-switch" onClick={() => setTheme(value => value === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span><small>{theme === 'light' ? 'Dark' : 'Light'} mode</small></button>
+
             <button
               type="button"
               className="icon-button notification-button"
@@ -844,15 +859,15 @@ function App() {
             <div className="topbar-divider" />
 
             <div className="topbar-account">
-              <button type="button" className="topbar-user" aria-expanded={profileOpen} onClick={() => setProfileOpen(value => !value)}>
+              <button type="button" className="topbar-user" aria-expanded={profileOpen} onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }} onClick={() => { setProfilePinned(value => !value); setProfileOpen(value => !value) }}>
                 <div className="profile-avatar small">{getInitials(user.name)}</div>
                 <span>{user.name}</span>
                 <span className="user-chevron">⌄</span>
               </button>
-              {profileOpen && <div className="account-menu">
+              {profileOpen && <div className="account-menu" onMouseEnter={() => setProfileOpen(true)} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }}>
                 <div className="account-menu-heading"><strong>{user.name}</strong><span>{user.email}</span><small>{roleLabel}</small></div>
-                <button type="button" onClick={() => { setActivePage('settings'); setProfileOpen(false) }}>Account & settings</button>
-                <button type="button" className="account-signout" onClick={() => { setProfileOpen(false); void handleLogout() }}>Sign out <span>↪</span></button>
+                <button type="button" onClick={() => { setActivePage('settings'); setProfileOpen(false); setProfilePinned(false) }}>Account & settings</button>
+                <button type="button" className="account-signout" onClick={() => { setProfileOpen(false); setProfilePinned(false); void handleLogout() }}>Sign out <span>↪</span></button>
               </div>}
             </div>
           </div>
