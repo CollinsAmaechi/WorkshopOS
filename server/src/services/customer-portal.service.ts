@@ -1,5 +1,6 @@
 import { AccountType, Role, ServiceRequestStatus } from "@prisma/client";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 import type {
   CreateServiceRequestInput,
   ReviewServiceRequestInput,
@@ -103,7 +104,8 @@ export async function createCustomerServiceRequest(
     }
   }
 
-  const customer = await prisma.customer.upsert({
+  return prisma.$transaction(async (tx) => {
+  const customer = await tx.customer.upsert({
     where: {
       workshopId_userId: { workshopId, userId },
     },
@@ -124,7 +126,7 @@ export async function createCustomerServiceRequest(
     select: { id: true },
   });
 
-  return prisma.serviceRequest.create({
+  const serviceRequest = await tx.serviceRequest.create({
     data: {
       workshopId,
       customerId: customer.id,
@@ -146,6 +148,9 @@ export async function createCustomerServiceRequest(
         select: { id: true, name: true },
       },
     },
+  });
+  await createActivityLog({ workshopId, actorId: userId, action: "CREATED", entityType: "SERVICE_REQUEST", entityId: serviceRequest.id, summary: `Submitted service request: ${serviceRequest.title}` }, tx);
+  return serviceRequest;
   });
 }
 
@@ -182,7 +187,8 @@ export async function cancelCustomerServiceRequest(
   requestId: string,
   userId: string
 ) {
-  const result = await prisma.serviceRequest.updateMany({
+  return prisma.$transaction(async (tx) => {
+  const result = await tx.serviceRequest.updateMany({
     where: {
       id: requestId,
       requestedById: userId,
@@ -192,7 +198,7 @@ export async function cancelCustomerServiceRequest(
   });
 
   if (result.count !== 1) {
-    const existing = await prisma.serviceRequest.findFirst({
+    const existing = await tx.serviceRequest.findFirst({
       where: { id: requestId, requestedById: userId },
       select: { status: true },
     });
@@ -207,14 +213,11 @@ export async function cancelCustomerServiceRequest(
     );
   }
 
-  return prisma.serviceRequest.findUnique({
-    where: { id: requestId },
-    select: {
-      id: true,
-      title: true,
-      status: true,
-      updatedAt: true,
-    },
+  const request = await tx.serviceRequest.findUnique({ where: { id: requestId }, select: { id: true, title: true, status: true, updatedAt: true, workshopId: true } });
+  if (!request) throw new CustomerPortalError("Service request not found", 404);
+  await createActivityLog({ workshopId: request.workshopId, actorId: userId, action: "CANCELLED", entityType: "SERVICE_REQUEST", entityId: request.id, summary: `Cancelled service request: ${request.title}` }, tx);
+  const { workshopId: _workshopId, ...response } = request;
+  return response;
   });
 }
 
@@ -291,7 +294,8 @@ export async function getWorkshopServiceRequestById(
 export async function reviewWorkshopServiceRequest(
   workshopId: string,
   requestId: string,
-  input: ReviewServiceRequestInput
+  input: ReviewServiceRequestInput,
+  actorId: string
 ) {
   const request = await prisma.serviceRequest.findFirst({
     where: { id: requestId, workshopId },
@@ -317,7 +321,8 @@ export async function reviewWorkshopServiceRequest(
   }
 
   if (input.decision === "REJECTED") {
-    const rejected = await prisma.serviceRequest.updateMany({
+    return prisma.$transaction(async (tx) => {
+    const rejected = await tx.serviceRequest.updateMany({
       where: {
         id: requestId,
         workshopId,
@@ -333,9 +338,9 @@ export async function reviewWorkshopServiceRequest(
       );
     }
 
-    return prisma.serviceRequest.findUnique({
-      where: { id: requestId },
-      select: { id: true, status: true, updatedAt: true },
+    const rejectedRequest = await tx.serviceRequest.findUnique({ where: { id: requestId }, select: { id: true, title: true, status: true, updatedAt: true } });
+    await createActivityLog({ workshopId, actorId, action: "REJECTED", entityType: "SERVICE_REQUEST", entityId: requestId, summary: `Rejected service request: ${request.title}` }, tx);
+    return rejectedRequest;
     });
   }
 
@@ -397,6 +402,8 @@ export async function reviewWorkshopServiceRequest(
       },
     });
 
+    await createActivityLog({ workshopId, actorId, action: "ACCEPTED", entityType: "SERVICE_REQUEST", entityId: request.id, summary: `Accepted service request: ${request.title}`, metadata: { workOrderId: workOrder.id, assignedTechnicianId } }, tx);
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "WORK_ORDER", entityId: workOrder.id, summary: `Created work order from service request: ${workOrder.title}`, metadata: { serviceRequestId: request.id } }, tx);
     return {
       serviceRequestId: request.id,
       status: ServiceRequestStatus.ACCEPTED,
@@ -481,7 +488,9 @@ export async function upsertCustomerWorkshopProfile(
     throw new CustomerPortalError("Customer account not found", 404);
   }
 
-  return prisma.customer.upsert({
+  return prisma.$transaction(async (tx) => {
+  const existing = await tx.customer.findUnique({ where: { workshopId_userId: { workshopId, userId } }, select: { id: true } });
+  const profile = await tx.customer.upsert({
     where: { workshopId_userId: { workshopId, userId } },
     create: {
       workshopId,
@@ -497,5 +506,8 @@ export async function upsertCustomerWorkshopProfile(
       ...(input.address !== undefined ? { address: input.address } : {}),
     },
     select: customerProfileSelect,
+  });
+  await createActivityLog({ workshopId, actorId: userId, action: existing ? "UPDATED" : "CREATED", entityType: "CUSTOMER", entityId: profile.id, summary: `${existing ? "Updated" : "Created"} customer profile: ${profile.name}` }, tx);
+  return profile;
   });
 }
