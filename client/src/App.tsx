@@ -9,6 +9,7 @@ import OperationsModule from './OperationsModule'
 import TasksWorkspace from './TasksWorkspace'
 import CustomerPortal from './CustomerPortal'
 import ServiceRequestsWorkspace from './ServiceRequestsWorkspace'
+import { ReportsWorkspace, ScheduleWorkspace, SettingsWorkspace } from './AdditionalWorkspace'
 import './design-system.css'
 import './App.css'
 
@@ -1116,6 +1117,12 @@ function App() {
             />
           ) : activePage === 'tasks' && selectedWorkshop ? (
             <TasksWorkspace workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'calendar' && selectedWorkshop ? (
+            <ScheduleWorkspace workshopId={selectedWorkshop.id} />
+          ) : activePage === 'reports' ? (
+            <ReportsWorkspace dashboard={dashboard} />
+          ) : activePage === 'settings' && selectedWorkshop ? (
+            <SettingsWorkspace workshopId={selectedWorkshop.id} />
           ) : activePage === 'service-requests' && selectedWorkshop ? (
             <ServiceRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'team' && selectedWorkshop ? (
