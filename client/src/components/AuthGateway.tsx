@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { apiRequest } from '../lib/api'
 import BrandMark from './BrandMark'
+import heroImage from '../assets/hero.png'
 
 type AuthGatewayProps = {
   onAuthenticated: () => Promise<void>
@@ -64,7 +65,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
   return (
     <main className="gateway">
       <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
-        <div className="gateway-visual-image" />
+        <div className="gateway-visual-image" style={{ backgroundImage: `url(${heroImage})` }} aria-hidden="true" />
         <div className="gateway-visual-shade" />
         <div className="gateway-brand">
           <BrandMark />
@@ -72,8 +73,8 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
         </div>
         <div className="gateway-story">
           <span className="gateway-kicker">WORKSHOP OPERATIONS, CONNECTED</span>
-          <h1>Make every part of your workshop work better.</h1>
-          <p>One workspace for people, maintenance, inventory and the work that keeps your business moving.</p>
+          <h1>A better way to run the work that keeps you moving.</h1>
+          <p>Bring your team, maintenance, inventory and customer service into one clear, connected workspace.</p>
           <div className="gateway-proof">
             <span><i /> Work orders and maintenance</span>
             <span><i /> Team and inventory control</span>
@@ -84,7 +85,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
       </section>
 
       <section className="gateway-main">
-        <div className="gateway-main-inner">
+        <div className="gateway-main-inner" key={`${mode}-${entryPath}`}>
           <div className="gateway-mobile-brand">
             <BrandMark />
             <strong>WorkshopOS</strong>
@@ -95,7 +96,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
             <h2>{mode === 'login' ? 'Welcome back.' : 'How will you use WorkshopOS?'}</h2>
             <p>{mode === 'login'
               ? 'Sign in to continue to your workshop workspace.'
-              : 'Choose the path that matches how you work. Access is assigned securely.'}</p>
+              : 'Start with the account that fits your role. Your workspace and permissions follow from there.'}</p>
           </div>
 
           <div className="gateway-paths" role="group" aria-label="Choose how to join WorkshopOS">
