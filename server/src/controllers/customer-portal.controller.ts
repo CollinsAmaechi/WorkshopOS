@@ -150,7 +150,8 @@ export async function reviewWorkshopServiceRequest(req: Request, res: Response) 
     const result = await reviewRequest(
       req.workshop!.id,
       req.params.requestId,
-      input
+      input,
+      req.user!.id
     );
 
     return res.status(200).json({
