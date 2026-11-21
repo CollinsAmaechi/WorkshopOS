@@ -871,8 +871,8 @@ function App() {
               <div className="help-page-grid">
                 <article><span>01</span><h2>Getting started</h2><p>Start from Overview, create your first work order, then add the people and records your workshop needs.</p><button onClick={() => setActivePage('overview')}>Open overview →</button></article>
                 <article><span>02</span><h2>Work orders & tasks</h2><p>Create work orders, assign technicians, break jobs into tasks and follow progress through completion.</p><button onClick={() => setActivePage('work-orders')}>Open work orders →</button></article>
-                <article><span>03</span><h2>Inventory & supplies</h2><p>Maintain stock records, record stock movements and review supply requests.</p><button onClick={() => setActivePage('inventory')}>Open inventory →</button></article>
-                <article><span>04</span><h2>Team & access</h2><p>Invite staff, manage workshop roles and review the activity history for workspace changes.</p><button onClick={() => setActivePage('team')}>Open team →</button></article>
+                <article><span>03</span><h2>Inventory & supplies</h2><p>Maintain stock records, record stock movements and review supply requests.</p>{allowedPages.includes('inventory') && <button onClick={() => setActivePage('inventory')}>Open inventory →</button>}</article>
+                <article><span>04</span><h2>Team & access</h2><p>Invite staff, manage workshop roles and review the activity history for workspace changes.</p>{allowedPages.includes('team') && <button onClick={() => setActivePage('team')}>Open team →</button>}</article>
               </div>
               <div className="help-contact-note"><strong>Need assistance?</strong><p>Contact your workshop administrator for account access, invitations or workspace permissions.</p></div>
             </section>
