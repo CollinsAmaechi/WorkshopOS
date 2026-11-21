@@ -585,6 +585,12 @@ function App() {
 
   const workOrderCounts = getStatusCounts(dashboard?.workOrders)
   const taskCounts = getStatusCounts(dashboard?.tasks)
+  const overdueWorkOrders = Array.isArray(dashboard?.workOrders)
+    ? 0
+    : dashboard?.workOrders?.overdue ?? 0
+  const overdueMaintenance = Array.isArray(dashboard?.maintenance)
+    ? dashboard.maintenance.filter((item) => item.status === 'OVERDUE').reduce((total, item) => total + item.count, 0)
+    : dashboard?.maintenance?.overdue ?? 0
 
   const totalWorkOrders = Array.isArray(dashboard?.workOrders)
     ? workOrderCounts.reduce((total, item) => total + item.count, 0)
@@ -989,22 +995,34 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="activity-empty">
-                    <div className="activity-line" />
-
+                  <div className="operational-pulse">
                     {dashboardLoading ? (
-                      <>
-                        <div className="empty-icon">◷</div>
-                        <strong>Loading workshop data</strong>
-                        <span>Retrieving the latest figures.</span>
-                      </>
+                      <div className="pulse-loading">Refreshing operational figures…</div>
                     ) : (
                       <>
-                        <div className="empty-icon">✓</div>
-                        <strong>Dashboard connected</strong>
-                        <span>
-                          Live figures are retrieved from your workshop data.
-                        </span>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator warning" />
+                          <span>Low stock items</span>
+                          <strong>{dashboard?.inventory?.lowStock ?? '—'}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator danger" />
+                          <span>Out of stock</span>
+                          <strong>{dashboard?.inventory?.outOfStock ?? '—'}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator warning" />
+                          <span>Overdue work orders</span>
+                          <strong>{overdueWorkOrders}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator accent" />
+                          <span>Overdue maintenance</span>
+                          <strong>{overdueMaintenance}</strong>
+                        </div>
+                        <div className="pulse-footnote">
+                          Operational indicators update with your workshop data.
+                        </div>
                       </>
                     )}
                   </div>
