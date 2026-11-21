@@ -5,11 +5,12 @@ import BrandMark from './BrandMark'
 type AuthGatewayProps = {
   onAuthenticated: () => Promise<void>
   onCustomerAuthenticated: () => Promise<void>
+  onViewHome: () => void
 }
 
 type EntryPath = 'owner' | 'team' | 'customer'
 
-export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }: AuthGatewayProps) {
+export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
   const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('workshopos-auth-theme') === 'light' ? 'light' : 'dark')
@@ -93,8 +94,10 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
           <span className="gateway-depth-object gateway-depth-object-four"><span /></span>
         </div>
         <div className="gateway-brand">
-          <BrandMark />
-          <span>WorkshopOS</span>
+          <button type="button" className="gateway-home-link" onClick={onViewHome} aria-label="Explore WorkshopOS">
+            <BrandMark />
+            <span>WorkshopOS</span>
+          </button>
           <button className="gateway-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
             <span aria-hidden="true">{theme === 'dark' ? '☼' : '◐'}</span>
             <small>{theme === 'dark' ? 'Light' : 'Dark'}</small>
