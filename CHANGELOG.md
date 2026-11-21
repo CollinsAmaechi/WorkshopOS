@@ -1055,3 +1055,23 @@ The next development milestone is **Milestone 7: Customer and Supplier Managemen
 - M13 remains the full frontend implementation.
 - M14 remains OWASP ZAP and broader security testing; M15 remains deployment.
 - Focused manual verification is not production security sign-off.
+
+
+## [1.12.0-dev] - 2026-11-21 — Milestone 12 completed
+
+### Completed
+- Closed the workshop operations backend milestone after completing technician-performance reporting, operational reports, maintenance assignment and persistent Activity History.
+- Verified audit-event integrations and actor attribution across the relevant staff and customer workflows.
+- Confirmed the consolidated Activity History workflow returned all nine expected assignment/customer records.
+- Backend authentication-context tests passed 7/7; backend TypeScript build passed.
+
+### Verification boundary
+- Focused live API verification is complete for the recorded M12 scope.
+- OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and broader authorization/negative-path testing remain scheduled for M14.
+- Notification delivery is deferred as a separate enhancement.
+
+### Status
+- Milestone 12 — Complete Workshop Operations: **Completed with focused verification**.
+- Milestone 13 — Frontend Completion: **In progress**.
+- Milestone 14 — Security Testing and Quality Assurance: next after M13.
+- Milestone 15 — Production Preparation: follows M14.
