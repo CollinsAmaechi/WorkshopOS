@@ -579,3 +579,16 @@ html[data-theme="dark"] .theme-switch:hover { background:#2b3540;border-color:#6
   .theme-switch { padding:0 8px; }
   .theme-switch small { display:none; }
 }
+
+
+/* Extend the warm cream surface to the light authentication screen. */
+.gateway.theme-light { background:#f7f3ea; }
+.gateway.theme-light .gateway-main {
+  background:
+    radial-gradient(ellipse at calc(50% + var(--pointer-x) * 36%) calc(24% + var(--pointer-y) * 25%),rgba(98,121,143,.08),transparent 43%),
+    linear-gradient(145deg,#fffdf8 0%,#f7f3ea 58%,#f1ece2 100%);
+}
+.gateway.theme-light .gateway-main::after { background:linear-gradient(115deg,transparent 28%,rgba(255,255,255,.72) 48%,transparent 68%); }
+.gateway.theme-light .gateway-path { background:linear-gradient(145deg,#fffdf8,#f4efe6); }
+.gateway.theme-light .gateway-path.is-active { background:#eaeef0; }
+.gateway.theme-light .gateway-form input { background:#fffdf8; }
