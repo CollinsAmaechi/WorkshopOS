@@ -7,6 +7,7 @@ import type {
 } from "../validations/asset.validation";
 
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class AssetServiceError extends Error {
   constructor(
@@ -47,11 +48,13 @@ async function findAsset(workshopId: string, assetId: string) {
 export async function createAsset(
   workshopId: string,
   input: CreateAssetInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   requireManager(role);
 
-  return prisma.asset.create({
+  return prisma.$transaction(async (tx) => {
+    const asset = await tx.asset.create({
     data: {
       workshopId,
       name: input.name,
@@ -61,6 +64,9 @@ export async function createAsset(
       location: input.location,
     },
     include: assetInclude,
+    });
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "ASSET", entityId: asset.id, summary: `Created asset: ${asset.name}` }, tx);
+    return asset;
   });
 }
 
@@ -139,7 +145,8 @@ export async function updateAsset(
   workshopId: string,
   assetId: string,
   input: UpdateAssetInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   requireManager(role);
 
@@ -156,12 +163,10 @@ export async function updateAsset(
     );
   }
 
-  return prisma.asset.update({
-    where: {
-      id: asset.id,
-    },
-    data: input,
-    include: assetInclude,
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.asset.update({ where: { id: asset.id }, data: input, include: assetInclude });
+    await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "ASSET", entityId: updated.id, summary: `Updated asset: ${updated.name}` }, tx);
+    return updated;
   });
 }
 
@@ -169,7 +174,8 @@ export async function updateAssetStatus(
   workshopId: string,
   assetId: string,
   status: AssetStatus,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   requireManager(role);
 
@@ -199,13 +205,9 @@ export async function updateAssetStatus(
     );
   }
 
-  return prisma.asset.update({
-    where: {
-      id: asset.id,
-    },
-    data: {
-      status,
-    },
-    include: assetInclude,
+  return prisma.$transaction(async (tx) => {
+    const updated = await tx.asset.update({ where: { id: asset.id }, data: { status }, include: assetInclude });
+    await createActivityLog({ workshopId, actorId, action: "STATUS_CHANGED", entityType: "ASSET", entityId: updated.id, summary: `Changed asset ${updated.name} status from ${asset.status} to ${status}`, metadata: { previousStatus: asset.status, newStatus: status } }, tx);
+    return updated;
   });
 }
