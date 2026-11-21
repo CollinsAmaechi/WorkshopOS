@@ -49,7 +49,8 @@ export async function createAsset(req: Request, res: Response) {
     const asset = await createAssetService(
       req.workshop!.id,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -136,7 +137,8 @@ export async function updateAsset(req: Request, res: Response) {
       req.workshop!.id,
       req.params.assetId,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -160,7 +162,8 @@ export async function updateAssetStatus(
       req.workshop!.id,
       req.params.assetId,
       input.status,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
