@@ -342,3 +342,118 @@ export async function getTechnicianPerformance(workshopId: string) {
     })
     .sort((a, b) => a.technician.name.localeCompare(b.technician.name));
 }
+
+
+export async function getInventoryMovementReport(workshopId: string) {
+  const [summary, recentMovements] = await Promise.all([
+    prisma.stockMovement.groupBy({
+      by: ["type"],
+      where: { workshopId },
+      _count: { _all: true },
+      _sum: { quantity: true },
+    }),
+    prisma.stockMovement.findMany({
+      where: { workshopId },
+      select: {
+        id: true,
+        type: true,
+        quantity: true,
+        reason: true,
+        createdAt: true,
+        inventoryItem: {
+          select: { id: true, name: true, sku: true },
+        },
+        createdBy: {
+          select: { id: true, name: true },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    }),
+  ]);
+
+  const byType = summary.map((item) => ({
+    type: item.type,
+    movements: item._count._all,
+    quantity: item._sum.quantity ?? 0,
+  }));
+
+  return {
+    totalMovements: byType.reduce((sum, item) => sum + item.movements, 0),
+    byType,
+    recentMovements,
+  };
+}
+
+export async function getMaintenanceReport(workshopId: string) {
+  const now = new Date();
+  const upcomingLimit = new Date(now);
+  upcomingLimit.setDate(upcomingLimit.getDate() + 30);
+
+  const [byStatus, overdue, upcoming, recentRecords] = await Promise.all([
+    prisma.maintenanceRecord.groupBy({
+      by: ["status"],
+      where: { asset: { workshopId } },
+      _count: { _all: true },
+      _sum: { cost: true },
+    }),
+    prisma.maintenanceRecord.count({
+      where: {
+        asset: { workshopId },
+        scheduledDate: { lt: now },
+        status: {
+          in: [MaintenanceStatus.SCHEDULED, MaintenanceStatus.IN_PROGRESS],
+        },
+      },
+    }),
+    prisma.maintenanceRecord.findMany({
+      where: {
+        asset: { workshopId },
+        scheduledDate: { gte: now, lte: upcomingLimit },
+        status: MaintenanceStatus.SCHEDULED,
+      },
+      select: {
+        id: true,
+        title: true,
+        scheduledDate: true,
+        status: true,
+        asset: { select: { id: true, name: true } },
+        assignedTo: { select: { id: true, name: true } },
+      },
+      orderBy: { scheduledDate: "asc" },
+      take: 20,
+    }),
+    prisma.maintenanceRecord.findMany({
+      where: { asset: { workshopId } },
+      select: {
+        id: true,
+        title: true,
+        status: true,
+        scheduledDate: true,
+        completedDate: true,
+        cost: true,
+        asset: { select: { id: true, name: true } },
+        assignedTo: { select: { id: true, name: true } },
+        performedBy: { select: { id: true, name: true } },
+      },
+      orderBy: { updatedAt: "desc" },
+      take: 20,
+    }),
+  ]);
+
+  return {
+    totalRecords: byStatus.reduce((sum, item) => sum + item._count._all, 0),
+    overdue,
+    totalRecordedCost: byStatus.reduce(
+      (sum, item) => sum + Number(item._sum.cost ?? 0),
+      0
+    ),
+    byStatus: byStatus.map((item) => ({
+      status: item.status,
+      count: item._count._all,
+      recordedCost: Number(item._sum.cost ?? 0),
+    })),
+    upcoming,
+    recentRecords,
+  };
+}
