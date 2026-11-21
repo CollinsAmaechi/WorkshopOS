@@ -1,6 +1,7 @@
 
 import { Prisma, Role, WorkOrderStatus } from "@prisma/client";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 import type {
   CreateWorkOrderTaskInput,
   UpdateWorkOrderTaskInput,
@@ -87,7 +88,8 @@ async function validateTaskAssignee(
 export async function createWorkOrderTask(
   input: CreateWorkOrderTaskInput,
   workshopId: string,
-  workOrderId: string
+  workOrderId: string,
+  actorId: string
 ) {
   await validateParentWorkOrder(
     workshopId,
@@ -98,7 +100,8 @@ export async function createWorkOrderTask(
 
   await validateTaskAssignee(workshopId, input.assignedToId);
 
-  return prisma.workOrderTask.create({
+  return prisma.$transaction(async (tx) => {
+    const task = await tx.workOrderTask.create({
     data: {
       workOrderId,
       title: input.title,
@@ -107,6 +110,9 @@ export async function createWorkOrderTask(
       dueDate: input.dueDate ?? null,
     },
     include: taskInclude,
+    });
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "WORK_ORDER_TASK", entityId: task.id, summary: `Created work order task: ${task.title}`, metadata: { workOrderId } }, tx);
+    return task;
   });
 }
 
@@ -176,7 +182,8 @@ export async function updateWorkOrderTask(
   input: UpdateWorkOrderTaskInput,
   workshopId: string,
   workOrderId: string,
-  taskId: string
+  taskId: string,
+  actorId: string
 ) {
   await validateParentWorkOrder(
     workshopId,
@@ -211,12 +218,10 @@ export async function updateWorkOrderTask(
   if (input.assignedToId !== undefined) data.assignedToId = input.assignedToId;
   if (input.dueDate !== undefined) data.dueDate = input.dueDate;
 
-  return prisma.workOrderTask.update({
-    where: {
-      id: taskId,
-    },
-    data,
-    include: taskInclude,
+  return prisma.$transaction(async (tx) => {
+    const task = await tx.workOrderTask.update({ where: { id: taskId }, data, include: taskInclude });
+    await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "WORK_ORDER_TASK", entityId: task.id, summary: `Updated work order task: ${task.title}`, metadata: { workOrderId } }, tx);
+    return task;
   });
 }
 
@@ -267,7 +272,8 @@ export async function updateWorkOrderTaskStatus(
     );
   }
 
-  const result = await prisma.workOrderTask.updateMany({
+  return prisma.$transaction(async (tx) => {
+  const result = await tx.workOrderTask.updateMany({
     where: {
       id: taskId,
       workOrderId,
@@ -290,18 +296,17 @@ export async function updateWorkOrderTaskStatus(
     );
   }
 
-  return prisma.workOrderTask.findUnique({
-    where: {
-      id: taskId,
-    },
-    include: taskInclude,
+  const updated = await tx.workOrderTask.findUnique({ where: { id: taskId }, include: taskInclude });
+  await createActivityLog({ workshopId, actorId: userId, action: "STATUS_CHANGED", entityType: "WORK_ORDER_TASK", entityId: taskId, summary: `Changed task status to ${status}`, metadata: { workOrderId, newStatus: status } }, tx);
+  return updated;
   });
 }
 
 export async function deleteWorkOrderTask(
   workshopId: string,
   workOrderId: string,
-  taskId: string
+  taskId: string,
+  actorId: string
 ) {
   await validateParentWorkOrder(
     workshopId,
@@ -318,18 +323,16 @@ export async function deleteWorkOrderTask(
         workshopId,
       },
     },
-    select: {
-      id: true,
-    },
+    select: { id: true, title: true },
   });
 
   if (!task) {
     throw new WorkOrderTaskServiceError("Task not found", 404);
   }
 
-  return prisma.workOrderTask.delete({
-    where: {
-      id: taskId,
-    },
+  return prisma.$transaction(async (tx) => {
+    const deleted = await tx.workOrderTask.delete({ where: { id: taskId } });
+    await createActivityLog({ workshopId, actorId, action: "DELETED", entityType: "WORK_ORDER_TASK", entityId: deleted.id, summary: `Deleted work order task: ${task.title}`, metadata: { workOrderId } }, tx);
+    return deleted;
   });
 }
