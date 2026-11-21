@@ -1,6 +1,7 @@
 import { useCallback,useEffect,useState } from 'react'
 import { apiRequest } from './lib/api'
 import './AdditionalWorkspace.css'
+import './AdditionalWorkspace.css'
 
 type Dashboard={workOrders?:{total:number;overdue:number;byStatus:{status:string;count:number}[]}|{status:string;count:number}[];inventory?:{totalItems:number;totalQuantity:number;lowStock:number;outOfStock:number;totalValue:number};maintenance?:{byStatus:{status:string;count:number}[]|{status:string;count:number}[];overdue:number};customers?:number;suppliers?:number;technicians?:number}
 type WorkOrder={id:string;title:string;status:string;priority:string;dueDate?:string|null;assignedTo?:{name:string}|null}
