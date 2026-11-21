@@ -938,3 +938,15 @@ Completed the M11 backend workflow on `feature/customer-portal`:
 - M12 maintenance assignment on creation and update: implemented and focused live-verified.
 - M12 remains in progress; remaining reporting and activity/notification scope is not yet complete.
 - Broader authorization, negative-path, IDOR and cross-workshop testing remains scheduled for M14.
+
+
+## 2026-11-21 — M12 operational reports verification
+
+- Pulled `feature/customer-portal`; branch was up to date.
+- Rebuilt the Docker server image and restarted the API container successfully.
+- Ran the backend automated test suite: 7 passed, 0 failed.
+- Ran the backend TypeScript build (`tsc -b`): passed.
+- Authenticated as the demo workshop owner and verified `GET /api/staff/workshops/:workshopId/reports/inventory-movements`: HTTP 200; 2 movements returned, comprising 10 units IN and 2 units OUT.
+- Verified `GET /api/staff/workshops/:workshopId/reports/maintenance`: HTTP 200; 3 SCHEDULED records, 0 overdue, 0 recorded cost and 3 upcoming records returned. Assigned technician relationships were included for assigned records.
+- Remaining M12 work: activity history and notifications.
+- Manual security/negative-path/IDOR/cross-workshop testing remains deferred to M14 and is not marked complete.
