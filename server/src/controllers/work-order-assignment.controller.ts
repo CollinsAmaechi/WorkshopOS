@@ -137,7 +137,8 @@ export async function approveAssignmentRequest(
   try {
     const workOrder = await approveAssignmentRequestService(
       req.workshop!.id,
-      req.params.requestId
+      req.params.requestId,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -158,7 +159,8 @@ export async function rejectAssignmentRequest(
   try {
     await rejectAssignmentRequestService(
       req.workshop!.id,
-      req.params.requestId
+      req.params.requestId,
+      req.user!.id
     );
 
     return res.status(200).json({
