@@ -231,3 +231,12 @@ button:disabled { opacity:.52; cursor:not-allowed; transform:none!important; }
 .customer-request { box-shadow:0 8px 24px rgba(0,0,0,.12); }
 .wo-table-wrap,.ops-table-wrap { overflow:hidden; }
 .wo-table-scroll,.ops-table-wrap { scrollbar-color:#46515c #1c2024; }
+
+/* Dashboard operational pulse */
+.operational-pulse { display:flex; flex-direction:column; gap:0; padding:4px 0; }
+.pulse-row { min-height:48px; display:grid; grid-template-columns:10px minmax(0,1fr) auto; align-items:center; gap:11px; border-bottom:1px solid var(--ws-border-soft); color:var(--ws-text-secondary); font-size:11px; }
+.pulse-row strong { color:var(--ws-text); font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+.pulse-indicator { width:7px; height:7px; border-radius:50%; background:var(--ws-accent); box-shadow:0 0 0 4px rgba(127,166,201,.09); }
+.pulse-indicator.warning { background:var(--ws-warning); box-shadow:0 0 0 4px rgba(215,180,119,.09); }
+.pulse-indicator.danger { background:var(--ws-danger); box-shadow:0 0 0 4px rgba(226,139,136,.09); }
+.pulse-footnote,.pulse-loading { padding-top:15px; color:var(--ws-muted); font-size:10px; line-height:1.6; }
