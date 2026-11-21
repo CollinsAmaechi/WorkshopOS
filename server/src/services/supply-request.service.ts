@@ -4,6 +4,7 @@ import type {
   ReviewSupplyRequestInput,
 } from "../validations/supply-request.validation";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class SupplyRequestServiceError extends Error {
   constructor(message: string, public statusCode: number) {
@@ -63,7 +64,8 @@ export async function createSupplyRequest(
     if (!item) throw new SupplyRequestServiceError("Inventory item not found in this workshop", 400);
   }
 
-  return prisma.supplyRequest.create({
+  return prisma.$transaction(async (tx) => {
+    const created = await tx.supplyRequest.create({
     data: {
       workshopId,
       workOrderId,
@@ -74,6 +76,9 @@ export async function createSupplyRequest(
       reason: input.reason ?? null,
     },
     include: supplyRequestInclude,
+    });
+    await createActivityLog({ workshopId, actorId: userId, action: "CREATED", entityType: "SUPPLY_REQUEST", entityId: created.id, summary: `Submitted supply request for ${created.itemName}` }, tx);
+    return created;
   });
 }
 
@@ -163,10 +168,9 @@ export async function reviewSupplyRequest(
       throw new SupplyRequestServiceError("Supply request was already reviewed", 409);
     }
 
-    return tx.supplyRequest.findFirst({
-      where: { id: requestId, workshopId },
-      include: supplyRequestInclude,
-    });
+    const reviewed = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
+    await createActivityLog({ workshopId, actorId: userId, action: input.decision, entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `${input.decision === "APPROVED" ? "Approved" : "Rejected"} supply request`, metadata: { quantityApproved, inventoryItemId } }, tx);
+    return reviewed;
   });
 }
 
@@ -235,7 +239,7 @@ export async function issueSupplyRequest(
       throw new SupplyRequestServiceError("Supply request has already been issued", 409);
     }
 
-    await tx.stockMovement.create({
+    const movement = await tx.stockMovement.create({
       data: {
         workshopId,
         inventoryItemId: request.inventoryItemId,
@@ -247,9 +251,9 @@ export async function issueSupplyRequest(
       },
     });
 
-    return tx.supplyRequest.findFirst({
-      where: { id: requestId, workshopId },
-      include: supplyRequestInclude,
-    });
+    const issued = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
+    await createActivityLog({ workshopId, actorId: userId, action: "ISSUED", entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `Issued ${request.quantityApproved} units for supply request`, metadata: { inventoryItemId: request.inventoryItemId, quantityIssued: request.quantityApproved, stockMovementId: movement.id } }, tx);
+    await createActivityLog({ workshopId, actorId: userId, action: "STOCK_MOVEMENT", entityType: "STOCK_MOVEMENT", entityId: movement.id, summary: `OUT stock movement for supply request ${requestId}: ${request.quantityApproved}`, metadata: { inventoryItemId: request.inventoryItemId, movementType: "OUT", quantity: request.quantityApproved, supplyRequestId: requestId } }, tx);
+    return issued;
   });
 }
