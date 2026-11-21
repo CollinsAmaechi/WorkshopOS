@@ -29,12 +29,21 @@ export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
         ? '/api/staff/auth/register'
         : '/api/staff/auth/login'
 
+      const credentials = mode === 'register'
+        ? { name, email, password }
+        : { email, password }
+
       await apiRequest(endpoint, {
         method: 'POST',
-        body: JSON.stringify(
-          mode === 'register' ? { name, email, password } : { email, password },
-        ),
+        body: JSON.stringify(credentials),
       })
+
+      if (mode === 'register') {
+        await apiRequest('/api/staff/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        })
+      }
 
       if (entryPath === 'team') {
         if (!inviteCode.trim()) {
