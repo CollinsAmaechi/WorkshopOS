@@ -13,7 +13,7 @@ type EntryPath = 'owner' | 'team' | 'customer'
 export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('workshopos-auth-theme') === 'light' ? 'light' : 'dark')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -60,7 +60,9 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
   function toggleTheme() {
     setTheme(current => {
       const next = current === 'dark' ? 'light' : 'dark'
-      window.localStorage.setItem('workshopos-auth-theme', next)
+      window.localStorage.setItem('workshopos-theme', next)
+      document.documentElement.dataset.theme = next
+      document.documentElement.style.colorScheme = next
       return next
     })
   }
