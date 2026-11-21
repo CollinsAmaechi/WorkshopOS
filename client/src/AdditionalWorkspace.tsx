@@ -20,8 +20,9 @@ export function ScheduleWorkspace({workshopId}:{workshopId:string}){
 }
 
 export function ReportsWorkspace({dashboard}:{dashboard:Dashboard|null}){
- const workOrders=Array.isArray(dashboard?.workOrders)?dashboard.workOrders.reduce((n,x)=>n+x.count,0):dashboard?.workOrders?.total??0
- const statuses=Array.isArray(dashboard?.workOrders)?dashboard.workOrders:dashboard?.workOrders?.byStatus??[]
+ const workOrderData = dashboard?.workOrders
+ const workOrders = Array.isArray(workOrderData) ? workOrderData.reduce((n,x)=>n+x.count,0) : workOrderData?.total ?? 0
+ const statuses = Array.isArray(workOrderData) ? workOrderData : workOrderData?.byStatus ?? []
  const max=Math.max(1,...statuses.map(s=>s.count))
  return <section className="extra-page"><header className="extra-heading"><div><span className="extra-eyebrow">WORKSPACE / INSIGHTS</span><h1>Reports</h1><p>A snapshot of operational activity in this workshop.</p></div></header><div className="extra-report-grid"><article><span>Total work orders</span><strong>{workOrders}</strong></article><article><span>Inventory items</span><strong>{dashboard?.inventory?.totalItems??'—'}</strong></article><article><span>Customers</span><strong>{dashboard?.customers??'—'}</strong></article><article><span>Suppliers</span><strong>{dashboard?.suppliers??'—'}</strong></article></div><article className="extra-card"><div className="extra-card-head"><div><h2>Work order status</h2><p>Current distribution by status.</p></div></div>{statuses.length===0?<div className="extra-empty">No work order metrics are available yet.</div>:<div className="extra-bars">{statuses.map(item=><div className="extra-bar-row" key={item.status}><span>{item.status.replaceAll('_',' ')}</span><div><i style={{width:`${item.count/max*100}%`}}/></div><strong>{item.count}</strong></div>)}</div>}</article></section>
 }
