@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { apiRequest } from '../lib/api'
 import BrandMark from './BrandMark'
-import heroImage from '../assets/hero.png'
 
 type AuthGatewayProps = {
   onAuthenticated: () => Promise<void>
@@ -13,6 +12,7 @@ type EntryPath = 'owner' | 'team' | 'customer'
 export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('workshopos-auth-theme') === 'light' ? 'light' : 'dark')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -56,6 +56,14 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
     }
   }
 
+  function toggleTheme() {
+    setTheme(current => {
+      const next = current === 'dark' ? 'light' : 'dark'
+      window.localStorage.setItem('workshopos-auth-theme', next)
+      return next
+    })
+  }
+
   function choosePath(path: EntryPath) {
     setEntryPath(path)
     setMode('register')
@@ -63,25 +71,47 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
   }
 
   return (
-    <main className={`gateway ${mode === 'login' ? 'is-login' : 'is-register'}`}>
+    <main
+      className={`gateway theme-${theme} ${mode === 'login' ? 'is-login' : 'is-register'}`}
+      onPointerMove={event => {
+        const bounds = event.currentTarget.getBoundingClientRect()
+        event.currentTarget.style.setProperty('--pointer-x', String((event.clientX - bounds.left) / bounds.width - 0.5))
+        event.currentTarget.style.setProperty('--pointer-y', String((event.clientY - bounds.top) / bounds.height - 0.5))
+      }}
+      onPointerLeave={event => {
+        event.currentTarget.style.setProperty('--pointer-x', '0')
+        event.currentTarget.style.setProperty('--pointer-y', '0')
+      }}
+    >
       <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
-        <div className="gateway-visual-image" style={{ backgroundImage: `url(${heroImage})` }} aria-hidden="true" />
+        <div className="gateway-visual-image" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1747999359057-7b5bb6646a12?auto=format&fit=crop&fm=jpg&q=85&w=2200')" }} aria-hidden="true" />
         <div className="gateway-visual-shade" />
+        <div className="gateway-depth-scene" aria-hidden="true">
+          <span className="gateway-depth-object gateway-depth-object-one"><span /></span>
+          <span className="gateway-depth-object gateway-depth-object-two"><span /></span>
+          <span className="gateway-depth-object gateway-depth-object-three"><span /></span>
+          <span className="gateway-depth-object gateway-depth-object-four"><span /></span>
+        </div>
         <div className="gateway-brand">
           <BrandMark />
           <span>WorkshopOS</span>
+          <button className="gateway-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
+            <span aria-hidden="true">{theme === 'dark' ? '☼' : '◐'}</span>
+            <small>{theme === 'dark' ? 'Light' : 'Dark'}</small>
+          </button>
         </div>
         <div className="gateway-story">
           <span className="gateway-kicker">WORKSHOP OPERATIONS, CONNECTED</span>
           <h1>A better way to run the work that keeps you moving.</h1>
           <p>Bring your team, maintenance, inventory and customer service into one clear, connected workspace.</p>
           <div className="gateway-proof">
-            <span><i /> Work orders and maintenance</span>
-            <span><i /> Team and inventory control</span>
-            <span><i /> Customer service tracking</span>
+            <span><b>01</b> Work orders and maintenance</span>
+            <span><b>02</b> Team and inventory control</span>
+            <span><b>03</b> Customer service tracking</span>
           </div>
         </div>
         <span className="gateway-visual-caption">A clearer view of the work behind every repair.</span>
+        <a className="gateway-photo-credit" href="https://unsplash.com/photos/a-man-is-working-on-machinery-in-a-workshop-S_ftpdQvhpI" target="_blank" rel="noreferrer">Photo: TECNIC Bioprocess Solutions / Unsplash</a>
       </section>
 
       <section className="gateway-main">
