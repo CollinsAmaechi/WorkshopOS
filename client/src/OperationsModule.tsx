@@ -37,6 +37,7 @@ export default function OperationsModule({ workshopId, module, role }: { worksho
   const canStock = ['OWNER','MANAGER','STOREKEEPER'].includes(role)
   const canStatus = canWrite || (module === 'maintenance' && role === 'TECHNICIAN')
   const [items,setItems] = useState<RecordItem[]>([])
+  const [assets,setAssets] = useState<RecordItem[]>([])
   const [loading,setLoading] = useState(true)
   const [saving,setSaving] = useState(false)
   const [error,setError] = useState('')
@@ -48,10 +49,13 @@ export default function OperationsModule({ workshopId, module, role }: { worksho
 
   const load = useCallback(async () => {
     setLoading(true); setError('')
-    try { setItems(await apiRequest<RecordItem[]>(base)) }
+    try {
+      setItems(await apiRequest<RecordItem[]>(base))
+      if (module === 'maintenance') setAssets(await apiRequest<RecordItem[]>(`/api/staff/workshops/${workshopId}/assets`))
+    }
     catch(err) { setError(errorText(err)) }
     finally { setLoading(false) }
-  },[base])
+  },[base,module,workshopId])
   useEffect(()=>{void load()},[load])
 
   const filtered = useMemo(()=>items.filter(item=>JSON.stringify(item).toLowerCase().includes(query.toLowerCase())),[items,query])
@@ -114,7 +118,7 @@ export default function OperationsModule({ workshopId, module, role }: { worksho
     <div className="ops-table-wrap"><table className="ops-table"><thead><tr>{config.columns.map(key=><th key={key}>{key.replaceAll(/([A-Z])/g,' $1').toUpperCase()}</th>)}<th>ACTIONS</th></tr></thead><tbody>
       {loading?<tr><td colSpan={config.columns.length+1} className="ops-empty">Loading records…</td></tr>:filtered.length===0?<tr><td colSpan={config.columns.length+1} className="ops-empty">No records found. {canWrite?'Add your first record to get started.':''}</td></tr>:filtered.map(item=><tr key={item.id}>{config.columns.map(key=><td key={key}>{key==='status'?<span className="ops-status">{pretty(item[key])}</span>:pretty(item[key])}</td>)}<td><div className="ops-actions">{canWrite&&<button onClick={()=>openForm(item)}>Edit</button>}{canDelete&&<button className="ops-delete" onClick={()=>void remove(item)} disabled={saving}>Delete</button>}{module==='inventory'&&canStock&&<button onClick={()=>setStockItem(item)}>Stock</button>}{config.statusValues&&canStatus&&allowedStatuses(module,String(item.status??'')).length>0&&<select aria-label={`Update status for ${item.name??item.title??'record'}`} value="" onChange={e=>void changeStatus(item,e.target.value)} disabled={saving}><option value="" disabled>Change status</option>{allowedStatuses(module,String(item.status??'')).map(status=><option key={status} value={status}>{pretty(status)}</option>)}</select>}</div></td></tr>)}
     </tbody></table></div>
-    {editing!==null||(!editing&&Object.keys(form).length>0)?<div className="ops-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setForm({})}}><section className="ops-modal"><div className="ops-modal-heading"><div><span className="ops-eyebrow">{editing?'UPDATE RECORD':'NEW RECORD'}</span><h2>{editing?'Edit':'Add'} {config.title}</h2></div><button onClick={()=>{setEditing(null);setForm({})}} aria-label="Close">×</button></div><form className="ops-form" onSubmit={submit}>{config.fields.map(field=><label key={field.key}>{field.label}<input type={field.type??'text'} value={form[field.key]??''} onChange={e=>setForm(current=>({...current,[field.key]:e.target.value}))} required={field.required} min={field.min} step={field.step} /></label>)}<div className="ops-form-actions"><button type="button" className="ops-refresh" onClick={()=>{setEditing(null);setForm({})}}>Cancel</button><button type="submit" className="ops-primary" disabled={saving}>{saving?'Saving…':editing?'Save changes':'Create record'}</button></div></form></section></div>:null}
+    {editing!==null||(!editing&&Object.keys(form).length>0)?<div className="ops-modal-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setForm({})}}><section className="ops-modal"><div className="ops-modal-heading"><div><span className="ops-eyebrow">{editing?'UPDATE RECORD':'NEW RECORD'}</span><h2>{editing?'Edit':'Add'} {config.title}</h2></div><button onClick={()=>{setEditing(null);setForm({})}} aria-label="Close">×</button></div><form className="ops-form" onSubmit={submit}>{config.fields.map(field=>field.key==='assetId'?<label key={field.key}>{field.label}<select value={form[field.key]??''} onChange={e=>setForm(current=>({...current,[field.key]:e.target.value}))} required><option value="">Select an asset</option>{assets.filter(asset=>asset.status!=='RETIRED').map(asset=><option key={asset.id} value={asset.id}>{asset.name} · {asset.serialNumber??asset.id.slice(0,8)}</option>)}</select></label>:<label key={field.key}>{field.label}<input type={field.type??'text'} value={form[field.key]??''} onChange={e=>setForm(current=>({...current,[field.key]:e.target.value}))} required={field.required} min={field.min} step={field.step} /></label>)}<div className="ops-form-actions"><button type="button" className="ops-refresh" onClick={()=>{setEditing(null);setForm({})}}>Cancel</button><button type="submit" className="ops-primary" disabled={saving}>{saving?'Saving…':editing?'Save changes':'Create record'}</button></div></form></section></div>:null}
     {stockItem&&<div className="ops-modal-backdrop"><section className="ops-modal"><div className="ops-modal-heading"><div><span className="ops-eyebrow">INVENTORY CONTROL</span><h2>Record stock movement</h2><p>{stockItem.name} · {stockItem.sku}</p></div><button onClick={()=>setStockItem(null)} aria-label="Close">×</button></div><form className="ops-form" onSubmit={submitMovement}><label>Movement type<select value={movement.type} onChange={e=>setMovement(v=>({...v,type:e.target.value}))}><option value="IN">Stock in</option><option value="OUT">Stock out</option><option value="ADJUST">Adjust balance</option></select></label><label>Quantity<input type="number" value={movement.quantity} onChange={e=>setMovement(v=>({...v,quantity:e.target.value}))} required /></label><label>Reason{movement.type==='ADJUST'?' (required)':''}<input value={movement.reason} onChange={e=>setMovement(v=>({...v,reason:e.target.value}))} required={movement.type==='ADJUST'} /></label><div className="ops-form-actions"><button type="button" className="ops-refresh" onClick={()=>setStockItem(null)}>Cancel</button><button type="submit" className="ops-primary" disabled={saving}>Save movement</button></div></form></section></div>}
   </section>
 }
