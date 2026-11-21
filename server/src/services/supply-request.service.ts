@@ -42,12 +42,16 @@ export async function createSupplyRequest(
   role: Role,
   input: CreateSupplyRequestInput
 ) {
-  requireRole(role, [Role.TECHNICIAN], "Only technicians can submit supply requests");
+  requireRole(
+    role,
+    [Role.TECHNICIAN, Role.OWNER, Role.MANAGER],
+    "Only technicians, owners and managers can submit supply requests"
+  );
   const workOrder = await prisma.workOrder.findFirst({
     where: {
       id: workOrderId,
       workshopId,
-      assignedToId: userId,
+      ...(role === Role.TECHNICIAN ? { assignedToId: userId } : {}),
       status: { in: [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS] },
     },
     select: { id: true },
