@@ -1,3 +1,4 @@
+import './LandingPage.css'
 import BrandMark from './components/BrandMark'
 
 const capabilities = [
