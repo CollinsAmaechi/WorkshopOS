@@ -186,17 +186,34 @@ The existing staff API has also passed TypeScript compilation, and the API healt
 
 ### Milestone 12 — Complete workshop operations
 
-**Objective:** Finish the staff-side operational workflows.
+**Status: Completed — implementation and focused live API verification passed (2026-11-21)**
 
-- Technician task management.
-- Workload monitoring.
-- Technician performance and work history.
-- Asset management.
-- Maintenance scheduling and records.
-- Workshop operational reports.
-- Notifications and activity history.
+**Objective:** Complete the staff-side operational workflows.
+
+**Implemented scope:**
+- Technician task management and assignment workflows.
+- Workload monitoring and technician performance reporting.
+- Asset management and maintenance scheduling/assignment.
+- Inventory-movement and maintenance operational reports.
+- Persistent, paginated workshop Activity History.
+- Transactional activity logging across work orders, inventory and stock movements, assets, customers, suppliers, supply requests, maintenance, work-order assignments, tasks, workshop invitations/membership and customer service requests.
+- Actor attribution for staff and customer actions.
+
+**Verification:**
+- Backend authentication-context tests: 7 passed, 0 failed.
+- Backend TypeScript build (`tsc -b`) passed after the consolidated Activity History workflows.
+- Live owner-authenticated report endpoints returned HTTP 200 for inventory movements and maintenance.
+- Live Activity History checks covered create/update/delete/status-change events across operational modules and the supply, technician-assignment and customer-service-request workflows.
+- The consolidated assignment/customer Activity History query returned all nine expected records with correct actor attribution.
+- Supply issuance was verified to decrement inventory transactionally and create its linked OUT stock movement.
+
+**Verification boundary:** These are focused build, automated authentication-context and manual live API checks. Broader OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and role-boundary testing remains assigned to M14. M12 completion is not production security sign-off.
+
+**Scope note:** Notification delivery is deferred as a separate enhancement; it is not represented as implemented by the M12 Activity History verification.
 
 ### Milestone 13 — Frontend completion
+
+**Status: In progress — frontend implementation and integration underway**
 
 **Objective:** Complete and integrate both applications.
 
@@ -264,11 +281,11 @@ Route boundaries must be reinforced by middleware, service-level authorization, 
 
 ## 6. Current project position and immediate next action
 
-**Current position:** Milestones 9, 10 and 11 are implemented with focused verification. M12 technician-performance reporting and maintenance assignment creation/update are also implemented with focused live verification. Production readiness is not implied.
+**Current position:** Milestones 9–12 are implemented with focused verification. M12 Activity History, operational reports, technician-performance reporting and maintenance assignment are included in the completed backend scope. M13 frontend completion is now in progress. Production readiness is not implied.
 
-**Next milestone:** Milestone 12 — Complete Workshop Operations.
+**Current milestone:** Milestone 13 — Frontend completion.
 
-**Immediate task:** Continue M12 by inspecting remaining operational reporting and activity/notification requirements without duplicating existing functionality. Technician-performance reporting and maintenance assignment creation/update have already been implemented and focused live-verified.
+**Immediate task:** Complete and integrate the owner, manager, technician, storekeeper and customer interfaces against their respective API boundaries. Preserve the existing application architecture, verify responsive layouts and implement consistent loading, empty, success and error states. M14 remains the dedicated security-testing milestone.
 
 ---
 
@@ -313,3 +330,8 @@ Keep PROJECT_STATE.md aligned with the current implementation state, record deve
 - Verification: Docker server rebuild passed; backend auth-context tests passed 7/7; TypeScript build passed. Both endpoints returned HTTP 200 in live owner-authenticated Codespaces checks. Inventory report returned 2 movements (10 IN, 2 OUT); maintenance report returned 3 SCHEDULED records, 0 overdue and 3 upcoming records.
 
 **M12 remains in progress.** Activity history and notifications remain outstanding. Broader role-boundary, negative-path, IDOR and cross-workshop testing remains deferred to M14; production readiness is not implied.
+
+
+### Milestone 12 closure — 2026-11-21
+
+M12 is closed based on the implemented operational workflows, reporting, maintenance assignment and Activity History backend, the successful backend build, 7/7 authentication-context tests and focused live API verification recorded above. This does not close the broader security-testing requirements assigned to M14. M13 — Frontend completion — is the active milestone.
