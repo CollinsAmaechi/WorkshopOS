@@ -1,7 +1,6 @@
 import { useCallback,useEffect,useState } from 'react'
 import { apiRequest } from './lib/api'
 import './ServiceRequestsWorkspace.css'
-import './ServiceRequestsWorkspace.css'
 
 type Request={id:string;title:string;description:string|null;status:string;createdAt:string;customer:{id:string;name:string;email:string|null;phone:string|null};preferredTechnician:{id:string;name:string}|null;workOrder:{id:string;status:string;assignedToId:string|null}|null}
 type Member={userId:string;role:string;user:{id:string;name:string}}
