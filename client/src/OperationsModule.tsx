@@ -30,7 +30,7 @@ function allowedStatuses(module:string,status:string) {
 }
 
 export default function OperationsModule({ workshopId, module, role }: { workshopId: string; module: string; role: Role }) {
-  const config = configs[module]
+  const config = configs[module] ?? configs.inventory
   const base = `/api/staff/workshops/${workshopId}/${config.resource}`
   const canWrite = config.writeRoles.includes(role)
   const canDelete = !!config.deleteRoles?.includes(role)
