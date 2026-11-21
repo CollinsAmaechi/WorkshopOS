@@ -205,3 +205,29 @@ button:disabled { opacity:.52; cursor:not-allowed; transform:none!important; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
 }
+/* Module-specific overlays, badges and remaining shared primitives */
+.brand-mark--custom { background:#28323c!important; color:#b8d1e8!important; border-color:#465767!important; }
+.ops-modal-backdrop,.tasks-modal-bg,.wo-modal-backdrop,.wo-overlay,.customer-modal-bg,.supply-modal-bg { background:rgba(0,0,0,.76)!important; backdrop-filter:blur(9px); }
+.ops-modal,.tasks-modal,.wo-modal,.wo-detail-panel { background:#202428!important; color:var(--ws-text)!important; border:1px solid #414a54!important; border-radius:15px!important; box-shadow:0 28px 80px rgba(0,0,0,.52)!important; }
+.ops-modal-heading h2,.tasks-modal h2,.wo-modal h2,.wo-detail-panel h2 { color:var(--ws-text)!important; }
+.ops-form,.tasks-form,.wo-form { color:var(--ws-text-secondary); }
+.ops-form label,.tasks-form label,.wo-form label { color:#c4cdd6!important; }
+.ops-modal-heading>button,.tasks-card-head>button,.wo-close-btn { background:#2a3036!important; color:#dbe3eb!important; border:1px solid #424b55!important; border-radius:8px!important; }
+.tasks-card,.tasks-summary>div,.module-card,.invite-code-panel,.extra-card,.customer-card,.supply-card { background:linear-gradient(145deg,#222629,#1b1e21)!important; border-color:var(--ws-border)!important; }
+.tasks-card-head h2,.module-card-heading h2,.customer-card-head h2,.supply-card-head h2 { color:var(--ws-text)!important; }
+.tasks-card-head p,.module-card-heading p,.task-main span,.task-current-status { color:var(--ws-muted)!important; }
+.task-row,.extra-row,.activity-item,.module-member { border-color:var(--ws-border)!important; }
+.task-row:hover,.extra-row:hover { background:rgba(127,166,201,.045); }
+.task-status-dot { box-shadow:0 0 0 4px rgba(127,166,201,.08); }
+.wo-badge,.task-current-status,.ops-status,.extra-tag,.customer-status,.supply-status,.sr-status { border:1px solid rgba(127,166,201,.16); border-radius:999px!important; }
+.wo-badge.status-open,.wo-badge.status-in_progress,.wo-badge.status-completed,.wo-badge.status-cancelled { background:var(--ws-accent-soft)!important; color:var(--ws-accent-strong)!important; }
+.wo-badge.status-completed,.customer-status.status-accepted,.supply-status.supply-issued { background:rgba(141,185,163,.14)!important; color:#a8d3bb!important; }
+.wo-badge.status-cancelled,.customer-status.status-rejected,.supply-status.supply-rejected { background:rgba(226,139,136,.13)!important; color:#efaaa7!important; }
+.wo-badge.status-in_progress,.customer-status.status-pending,.supply-status.supply-approved { background:rgba(215,180,119,.14)!important; color:#e2c58e!important; }
+.invite-code-panel { border:1px solid var(--ws-border)!important; color:var(--ws-text)!important; }
+.invite-code-panel strong { color:var(--ws-accent-strong)!important; }
+.customer-workshop-grid>article { border:1px solid var(--ws-border)!important; }
+.customer-workshop-grid>article button { color:var(--ws-accent-strong)!important; }
+.customer-request { box-shadow:0 8px 24px rgba(0,0,0,.12); }
+.wo-table-wrap,.ops-table-wrap { overflow:hidden; }
+.wo-table-scroll,.ops-table-wrap { scrollbar-color:#46515c #1c2024; }
