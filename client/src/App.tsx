@@ -2,6 +2,8 @@
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
+import BrandMark from './components/BrandMark'
+import './design-system.css'
 import './App.css'
 
 type User = {
@@ -450,7 +452,7 @@ function App() {
   if (authLoading) {
     return (
       <div className="app-loading">
-        <div className="brand-mark">W</div>
+        <BrandMark />
         <strong>WorkshopOS</strong>
         <span>Loading your workspace...</span>
       </div>
@@ -615,7 +617,7 @@ function App() {
             <div className="auth-overlay">
               <div className="auth-overlay-panel auth-overlay-left">
                 <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
+                  <BrandMark />
                   <strong>WorkshopOS</strong>
                 </div>
 
@@ -640,7 +642,7 @@ function App() {
 
               <div className="auth-overlay-panel auth-overlay-right">
                 <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
+                  <BrandMark />
                   <strong>WorkshopOS</strong>
                 </div>
 
@@ -675,7 +677,7 @@ function App() {
         <section className="setup-container">
           <div className="setup-sidebar">
             <div className="setup-brand">
-              <div className="brand-mark">W</div>
+              <BrandMark />
               <div className="brand-copy">
                 <strong>WorkshopOS</strong>
                 <span>WORKSHOP MANAGEMENT</span>
@@ -909,7 +911,7 @@ function App() {
 
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark">W</div>
+          <BrandMark />
           <div className="brand-copy">
             <strong>WorkshopOS</strong>
             <span>WORKSHOP MANAGEMENT</span>
