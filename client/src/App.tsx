@@ -1043,7 +1043,7 @@ function App() {
                       title: 'Team members',
                       desc: 'Manage workshop access',
                     },
-                  ].map((item) => (
+                  ].filter((item) => allowedPages.includes(item.id)).map((item) => (
                     <button
                       className="quick-card"
                       key={item.id}
