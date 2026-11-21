@@ -10,6 +10,7 @@ import TasksWorkspace from './TasksWorkspace'
 import CustomerPortal from './CustomerPortal'
 import ServiceRequestsWorkspace from './ServiceRequestsWorkspace'
 import { ReportsWorkspace, ScheduleWorkspace, SettingsWorkspace } from './AdditionalWorkspace'
+import SupplyRequestsWorkspace from './SupplyRequestsWorkspace'
 import './design-system.css'
 import './App.css'
 
@@ -95,6 +96,7 @@ const navigation = [
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
+      { id: 'supply-requests', icon: '⇢', name: 'Supply Requests' },
       { id: 'customers', icon: '♙', name: 'Customers' },
       { id: 'service-requests', icon: '↗', name: 'Service Requests' },
       { id: 'suppliers', icon: '⇄', name: 'Suppliers' },
@@ -119,6 +121,7 @@ const titles: Record<string, string> = {
   tasks: 'Tasks',
   calendar: 'Schedule',
   inventory: 'Inventory',
+  'supply-requests': 'Supply Requests',
   customers: 'Customers',
   'service-requests': 'Service Requests',
   suppliers: 'Suppliers',
@@ -620,10 +623,10 @@ function App() {
   const roleLabel = role.replaceAll('_', ' ').toLowerCase()
 
   const rolePages: Record<string, string[]> = {
-    OWNER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'settings', 'activity'],
-    MANAGER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'activity'],
-    TECHNICIAN: ['overview', 'work-orders', 'tasks', 'calendar', 'maintenance', 'activity'],
-    STOREKEEPER: ['overview', 'inventory', 'activity'],
+    OWNER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'supply-requests', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'settings', 'activity'],
+    MANAGER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'supply-requests', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'activity'],
+    TECHNICIAN: ['overview', 'work-orders', 'tasks', 'calendar', 'supply-requests', 'maintenance', 'activity'],
+    STOREKEEPER: ['overview', 'inventory', 'supply-requests', 'activity'],
   }
   const allowedPages = rolePages[role] ?? ['overview']
   const visibleNavigation = navigation
@@ -1123,6 +1126,8 @@ function App() {
             <ReportsWorkspace dashboard={dashboard} />
           ) : activePage === 'settings' && selectedWorkshop ? (
             <SettingsWorkspace workshopId={selectedWorkshop.id} />
+          ) : activePage === 'supply-requests' && selectedWorkshop ? (
+            <SupplyRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'service-requests' && selectedWorkshop ? (
             <ServiceRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'team' && selectedWorkshop ? (
