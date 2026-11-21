@@ -7,6 +7,7 @@ import {
 } from "@prisma/client";
 
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class AssignmentRequestError extends Error {
   constructor(
@@ -67,7 +68,8 @@ export async function requestWorkOrder(
   }
 
   // Reuse a previous rejected request instead of creating a duplicate.
-  return prisma.workOrderAssignmentRequest.upsert({
+  return prisma.$transaction(async (tx) => {
+  const request = await tx.workOrderAssignmentRequest.upsert({
     where: {
       workOrderId_userId: {
         workOrderId,
@@ -89,6 +91,9 @@ export async function requestWorkOrder(
       createdAt: true,
       updatedAt: true,
     },
+  });
+  await createActivityLog({ workshopId, actorId: userId, action: "REQUESTED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Requested an unassigned work order", metadata: { workOrderId } }, tx);
+  return request;
   });
 }
 
@@ -161,7 +166,8 @@ export async function getAssignmentRequests(
 
 export async function approveAssignmentRequest(
   workshopId: string,
-  requestId: string
+  requestId: string,
+  actorId: string
 ) {
   return prisma.$transaction(async (tx) => {
     const request = await tx.workOrderAssignmentRequest.findFirst({
@@ -267,20 +273,9 @@ export async function approveAssignmentRequest(
       },
     });
 
-    return tx.workOrder.findFirst({
-      where: {
-        id: request.workOrderId,
-        workshopId,
-      },
-      include: {
-        assignedTo: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    });
+    await createActivityLog({ workshopId, actorId, action: "APPROVED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Approved technician work order assignment request", metadata: { workOrderId: request.workOrderId, assignedToId: request.userId } }, tx);
+    await createActivityLog({ workshopId, actorId, action: "ASSIGNED", entityType: "WORK_ORDER", entityId: request.workOrderId, summary: "Assigned work order to technician", metadata: { assignedToId: request.userId, assignmentRequestId: request.id } }, tx);
+    return tx.workOrder.findFirst({ where: { id: request.workOrderId, workshopId }, include: { assignedTo: { select: { id: true, name: true } } } });
   });
 }
 
@@ -289,9 +284,11 @@ export async function approveAssignmentRequest(
 
 export async function rejectAssignmentRequest(
   workshopId: string,
-  requestId: string
+  requestId: string,
+  actorId: string
 ) {
-  const request = await prisma.workOrderAssignmentRequest.findFirst({
+  return prisma.$transaction(async (tx) => {
+  const request = await tx.workOrderAssignmentRequest.findFirst({
     where: {
       id: requestId,
       workOrder: {
@@ -321,7 +318,7 @@ export async function rejectAssignmentRequest(
     );
   }
 
-  const result = await prisma.workOrderAssignmentRequest.updateMany({
+  const result = await tx.workOrderAssignmentRequest.updateMany({
     where: {
       id: requestId,
       status: TechWorkOrderAssignmentRequestStatus.PENDING,
@@ -338,5 +335,7 @@ export async function rejectAssignmentRequest(
     );
   }
 
+  await createActivityLog({ workshopId, actorId, action: "REJECTED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Rejected technician work order assignment request" }, tx);
   return result;
+  });
 }
