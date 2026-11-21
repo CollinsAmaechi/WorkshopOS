@@ -6,6 +6,7 @@ import BrandMark from './components/BrandMark'
 import AuthGateway from './components/AuthGateway'
 import { ActivityHistory, TeamManagement } from './WorkspaceModules'
 import OperationsModule from './OperationsModule'
+import TasksWorkspace from './TasksWorkspace'
 import './design-system.css'
 import './App.css'
 
@@ -1074,6 +1075,8 @@ function App() {
               role={role}
               onDataChange={() => setWorkOrdersVersion((version) => version + 1)}
             />
+          ) : activePage === 'tasks' && selectedWorkshop ? (
+            <TasksWorkspace workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'team' && selectedWorkshop ? (
             <TeamManagement workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'activity' && selectedWorkshop ? (
