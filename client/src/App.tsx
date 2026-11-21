@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import BrandMark from './components/BrandMark'
+import AuthGateway from './components/AuthGateway'
 import './design-system.css'
 import './App.css'
 
@@ -214,12 +215,6 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
-  const [showPassword, setShowPassword] = useState(false)
-
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [workshopName, setWorkshopName] = useState('')
   const [error, setError] = useState('')
 
@@ -418,8 +413,6 @@ function App() {
       setDashboard(null)
       setRecentWorkOrders([])
       setActivePage('overview')
-      setPassword('')
-      setEmail('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Logout failed.')
     }
@@ -460,215 +453,7 @@ function App() {
   }
 
   if (!user) {
-    return (
-      <main className="auth-screen">
-        <section
-          className={`auth-container ${
-            authMode === 'register' ? 'right-panel-active' : ''
-          }`}
-        >
-          <div className="auth-form-panel auth-signup">
-            <form onSubmit={handleRegister} className="auth-panel-content">
-              <div className="auth-heading">
-                <span className="auth-eyebrow">GET STARTED</span>
-                <h1>Create Account</h1>
-                <p className="auth-description">
-                  Join the WorkshopOS platform and streamline your workshop operations. Set up your account in minutes and gain complete control over your automotive business management.
-                </p>
-              </div>
-
-              {error && <div className="form-error">{error}</div>}
-
-              <label>
-                Full name
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Your full name"
-                  autoComplete="name"
-                  minLength={2}
-                  maxLength={80}
-                  required
-                />
-              </label>
-
-              <label>
-                Email address
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label>
-                Password
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 8 characters"
-                    autoComplete="new-password"
-                    minLength={8}
-                    maxLength={72}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword((current) => !current)}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </label>
-
-              <button
-                className="primary-button auth-submit"
-                disabled={formLoading}
-              >
-                {formLoading ? 'Creating account...' : 'Create Account'}
-              </button>
-
-              <button
-                type="button"
-                className="auth-mobile-switch"
-                onClick={() => {
-                  setAuthMode('login')
-                  setError('')
-                }}
-              >
-                Already have an account? Sign in
-              </button>
-            </form>
-          </div>
-
-          <div className="auth-form-panel auth-signin">
-            <form onSubmit={handleLogin} className="auth-panel-content">
-              <div className="auth-heading">
-                <span className="auth-eyebrow">WELCOME BACK</span>
-                <h1>Sign In</h1>
-                <p className="auth-description">
-                  Access your WorkshopOS dashboard and manage workshop operations. Sign in to continue where you left off.
-                </p>
-              </div>
-
-              {error && <div className="form-error">{error}</div>}
-
-              <label>
-                Email address
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label>
-                Password
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword((current) => !current)}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </label>
-
-              <button
-                className="primary-button auth-submit"
-                disabled={formLoading}
-              >
-                {formLoading ? 'Signing in...' : 'Sign In'}
-              </button>
-
-              <button
-                type="button"
-                className="auth-mobile-switch"
-                onClick={() => {
-                  setAuthMode('register')
-                  setError('')
-                }}
-              >
-                Don't have an account? Create one
-              </button>
-            </form>
-          </div>
-
-          <div className="auth-overlay-container">
-            <div className="auth-overlay">
-              <div className="auth-overlay-panel auth-overlay-left">
-                <div className="auth-overlay-brand">
-                  <BrandMark />
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WELCOME BACK</p>
-                <h2>Already part of the team?</h2>
-                <p>
-                  Sign in and get back to managing your workshop with clarity
-                  and control.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('login')
-                    setError('')
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-
-              <div className="auth-overlay-panel auth-overlay-right">
-                <div className="auth-overlay-brand">
-                  <BrandMark />
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WORK SMARTER</p>
-                <h2>Build a better-run workshop.</h2>
-                <p>
-                  Bring your work orders, inventory, team and daily operations
-                  together in one place.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('register')
-                    setError('')
-                  }}
-                >
-                  Create Account
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    )
+    return <AuthGateway onAuthenticated={loadSession} />
   }
 
   if (workshops.length === 0) {
