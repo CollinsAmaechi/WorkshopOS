@@ -27,6 +27,10 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
     setError('')
 
     try {
+      if (entryPath === 'team' && !inviteCode.trim()) {
+        throw new Error('Enter the invitation code supplied by your workshop owner.')
+      }
+
       const isCustomer = entryPath === 'customer'
       const endpoint = isCustomer
         ? (mode === 'register' ? '/api/customer/auth/register' : '/api/customer/auth/login')
@@ -37,10 +41,6 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
         await apiRequest('/api/staff/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
       }
       if (entryPath === 'team') {
-        if (!inviteCode.trim()) {
-          throw new Error('Enter the invitation code supplied by your workshop owner.')
-        }
-
         await apiRequest('/api/staff/invitations/accept', {
           method: 'POST',
           body: JSON.stringify({ code: inviteCode.trim() }),
@@ -63,7 +63,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
   }
 
   return (
-    <main className="gateway">
+    <main className={`gateway ${mode === 'login' ? 'is-login' : 'is-register'}`}>
       <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
         <div className="gateway-visual-image" style={{ backgroundImage: `url(${heroImage})` }} aria-hidden="true" />
         <div className="gateway-visual-shade" />
@@ -141,7 +141,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated }
             <label>Password
               <div className="gateway-password">
                 <input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required />
-                <button type="button" onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
               </div>
             </label>
 
