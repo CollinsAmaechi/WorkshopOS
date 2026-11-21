@@ -302,3 +302,14 @@ Keep PROJECT_STATE.md aligned with the current implementation state, record deve
 **Verification:** Backend TypeScript build passed. After rebuilding the Docker server container, a live PATCH of an existing maintenance record and a live POST creating a new maintenance record both returned the expected technician ID and nested technician details. The first create attempt used the stale container and returned a null assignment; the rebuilt container passed both checks.
 
 **M12 remains in progress.** Remaining operational reporting and activity/notification scope, plus M14 authorization, negative-path, IDOR and cross-workshop testing, remain outstanding.
+
+
+### Milestone 12 progress update — 2026-11-21
+
+**Operational reporting — implemented and focused live-verified.**
+
+- Added manager-protected `GET /api/staff/workshops/:workshopId/reports/inventory-movements`, reporting movement counts and quantities by type plus recent movement details.
+- Added manager-protected `GET /api/staff/workshops/:workshopId/reports/maintenance`, reporting maintenance status/cost breakdowns, overdue count, upcoming 30-day records and recent records.
+- Verification: Docker server rebuild passed; backend auth-context tests passed 7/7; TypeScript build passed. Both endpoints returned HTTP 200 in live owner-authenticated Codespaces checks. Inventory report returned 2 movements (10 IN, 2 OUT); maintenance report returned 3 SCHEDULED records, 0 overdue and 3 upcoming records.
+
+**M12 remains in progress.** Activity history and notifications remain outstanding. Broader role-boundary, negative-path, IDOR and cross-workshop testing remains deferred to M14; production readiness is not implied.
