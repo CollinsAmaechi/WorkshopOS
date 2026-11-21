@@ -63,6 +63,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
       window.localStorage.setItem('workshopos-theme', next)
       document.documentElement.dataset.theme = next
       document.documentElement.style.colorScheme = next
+      window.dispatchEvent(new CustomEvent('workshopos-theme-change', { detail: next }))
       return next
     })
   }
