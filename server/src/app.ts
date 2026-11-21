@@ -16,6 +16,7 @@ import supplierRoutes from "./routes/supplier.routes";
 import assetRoutes from "./routes/asset.routes";
 import maintenanceRoutes from "./routes/maintenance.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
+import activityRoutes from "./routes/activity.routes";
 import {
   customerPortalRoutes,
   publicPortalRoutes,
@@ -67,6 +68,7 @@ app.use(
   assetRoutes,
   maintenanceRoutes,
   dashboardRoutes,
+  activityRoutes,
   staffServiceRequestRoutes
 );
 
@@ -88,3 +90,5 @@ app.use("/api", dashboardRoutes);
 app.use("/api", staffServiceRequestRoutes);
 
 export default app;
+
+app.use("/api", activityRoutes);
