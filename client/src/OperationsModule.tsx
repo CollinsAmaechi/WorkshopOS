@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 import { apiRequest } from './lib/api'
 import './OperationsModule.css'
-import './OperationsModule.css'
 
 type Role = 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER' | string
 type Field = { key: string; label: string; type?: 'text' | 'email' | 'number' | 'date'; required?: boolean; nullable?: boolean; min?: number; step?: string }
