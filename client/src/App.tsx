@@ -7,6 +7,7 @@ import AuthGateway from './components/AuthGateway'
 import { ActivityHistory, TeamManagement } from './WorkspaceModules'
 import OperationsModule from './OperationsModule'
 import TasksWorkspace from './TasksWorkspace'
+import CustomerPortal from './CustomerPortal'
 import './design-system.css'
 import './App.css'
 
@@ -207,6 +208,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
+  const [customerUser, setCustomerUser] = useState<User | null>(null)
   const [workshops, setWorkshops] = useState<Workshop[]>([])
   const [selectedWorkshop, setSelectedWorkshop] = useState<Workshop | null>(null)
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
@@ -237,9 +239,24 @@ function App() {
   }
 
   async function loadSession() {
-    const currentUser = await apiRequest<User>('/api/auth/me')
+    const currentUser = await apiRequest<User>('/api/staff/auth/me')
+    setCustomerUser(null)
     setUser(currentUser)
     await loadWorkshops()
+  }
+
+  async function loadCustomerSession() {
+    const currentUser = await apiRequest<User>('/api/customer/auth/me')
+    setUser(null)
+    setCustomerUser(currentUser)
+    setWorkshops([])
+    setSelectedWorkshop(null)
+  }
+
+  async function handleCustomerLogout() {
+    await apiRequest('/api/customer/auth/logout', { method: 'POST' })
+    setCustomerUser(null)
+    setError('')
   }
 
   useEffect(() => {
@@ -255,12 +272,16 @@ function App() {
           setUser(null)
           setWorkshops([])
           setSelectedWorkshop(null)
+          try {
+            await loadCustomerSession()
+          } catch (customerError) {
+            if (!(customerError instanceof ApiError && customerError.status === 401)) {
+              setError(customerError instanceof Error ? customerError.message : 'Unable to connect to the server.')
+            }
+            setCustomerUser(null)
+          }
         } else {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Unable to connect to the server.',
-          )
+          setError(err instanceof Error ? err.message : 'Unable to connect to the server.')
         }
       } finally {
         if (active) setAuthLoading(false)
@@ -457,8 +478,12 @@ function App() {
     )
   }
 
+  if (customerUser) {
+    return <CustomerPortal user={customerUser} onLogout={() => void handleCustomerLogout()} />
+  }
+
   if (!user) {
-    return <AuthGateway onAuthenticated={loadSession} />
+    return <AuthGateway onAuthenticated={loadSession} onCustomerAuthenticated={loadCustomerSession} />
   }
 
   if (workshops.length === 0) {
