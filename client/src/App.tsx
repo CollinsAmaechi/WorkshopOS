@@ -382,58 +382,6 @@ function App() {
     }
   }, [selectedWorkshop, workOrdersVersion])
 
-  async function handleLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormLoading(true)
-    setError('')
-
-    try {
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-
-      await loadSession()
-      setPassword('')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.')
-    } finally {
-      setFormLoading(false)
-    }
-  }
-
-  async function handleRegister(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormLoading(true)
-    setError('')
-
-    try {
-      await apiRequest('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ name, email, password }),
-      })
-
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-
-      await loadSession()
-
-      setName('')
-      setPassword('')
-      setAuthMode('login')
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Account creation failed.',
-      )
-    } finally {
-      setFormLoading(false)
-    }
-  }
-
   async function handleLogout() {
     setError('')
 
