@@ -87,6 +87,7 @@ model User {
   maintenanceRecords         MaintenanceRecord[]          @relation("MaintenancePerformer")
   assignedMaintenanceRecords MaintenanceRecord[]          @relation("MaintenanceAssignee")
   assignmentRequests         WorkOrderAssignmentRequest[]
+  activityLogs                ActivityLog[]                 @relation("ActivityLogActor")
 
   customerProfiles Customer[] @relation("CustomerAccount")
 
@@ -118,6 +119,7 @@ model Workshop {
   inventory      InventoryItem[]
   assets         Asset[]
   stockMovements StockMovement[]
+  activityLogs   ActivityLog[]
 
   invitations     WorkshopInvitation[]
   serviceRequests ServiceRequest[]
@@ -452,4 +454,25 @@ model MaintenanceRecord {
   @@index([status])
   @@index([performedById])
   @@index([assignedToId])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  workshopId String   @db.Uuid
+  workshop   Workshop @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+
+  actorId String? @db.Uuid
+  actor   User?   @relation("ActivityLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  action     String
+  entityType String
+  entityId   String   @db.Uuid
+  summary    String
+  metadata   Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([workshopId, createdAt])
+  @@index([workshopId, entityType, entityId])
+  @@index([actorId])
 }
