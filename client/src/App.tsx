@@ -13,6 +13,7 @@ import { ReportsWorkspace, ScheduleWorkspace, SettingsWorkspace } from './Additi
 import SupplyRequestsWorkspace from './SupplyRequestsWorkspace'
 import './design-system.css'
 import './App.css'
+import './theme.css'
 
 type User = {
   id: string
