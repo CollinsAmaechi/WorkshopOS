@@ -798,3 +798,17 @@ Implemented backend components:
 - The initial create attempt against the stale running container returned a null assignment; rebuilding the container resolved the discrepancy. The rebuilt server passed the create and update checks.
 
 **M12 remains in progress.** Technician-performance reporting and maintenance assignment are implemented with focused verification. Remaining operational reporting and activity/notification scope, plus M14 security and negative-path testing, are outstanding.
+
+
+## Milestone 12 update — operational reports verified (2026-11-21)
+
+The following manager-protected report endpoints are implemented and focused live-verified:
+
+- `GET /api/staff/workshops/:workshopId/reports/inventory-movements` — total movement count, IN/OUT/ADJUST breakdowns with quantities, and latest 20 movements including item and creator details.
+- `GET /api/staff/workshops/:workshopId/reports/maintenance` — total records, status/cost breakdowns, overdue count, upcoming 30-day schedule, and latest records including asset, assignee and performer details.
+
+**Live verification (2026-11-21):** Owner login succeeded. Both report endpoints returned HTTP 200. Inventory report returned 2 movements (10 IN, 2 OUT). Maintenance report returned 3 SCHEDULED records, 0 overdue, 0 recorded cost and 3 upcoming records; assigned technician details were returned for assigned records.
+
+**Build verification (2026-11-21):** Docker server image rebuilt; automated authentication-context tests passed 7/7; backend TypeScript build (`tsc -b`) passed.
+
+**M12 remains in progress.** Activity history and notifications remain to be implemented. Broader authorization, negative-path, IDOR and cross-workshop security testing remains deferred to M14; the focused checks above do not constitute production sign-off.
