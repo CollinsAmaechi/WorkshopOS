@@ -968,3 +968,19 @@ Completed the M11 backend workflow on `feature/customer-portal`:
 - Backend TypeScript build (tsc -b) passed after the consolidated workflow.
 - M12 verification was focused manual live API testing; broader OWASP ZAP, IDOR, cross-account, cross-workshop and other security/negative-path testing remains assigned to M14.
 - M13 remains the entire frontend implementation and must not start before M12 is closed.
+
+
+## 2026-11-21 — M12 closed; M13 frontend completion started
+
+### M12 closure
+- Closed Milestone 12 after completing and focused live-verifying technician-performance reporting, inventory-movement and maintenance reports, maintenance assignment, and persistent Activity History integrations.
+- Consolidated Activity History checks covered work orders, inventory and stock movements, assets, suppliers, customers, maintenance, work-order tasks, supply requests, technician invitations/membership, technician assignment and customer service requests.
+- Verified actor attribution and the expected event types; the consolidated assignment/customer query returned all nine expected records.
+- Backend authentication-context tests passed 7/7 and the backend TypeScript build passed after the consolidated workflow.
+- Broader OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and authorization/negative-path testing remains assigned to M14; M12 focused verification is not production sign-off.
+- Notification delivery is deferred as a separate enhancement and is not claimed as part of the completed Activity History implementation.
+
+### M13 start
+- M13 — Frontend Completion — is now the active milestone.
+- Scope: owner, manager, technician and storekeeper dashboards; customer portal and service-request tracking; responsive layouts; loading, empty, success and error states; and correct integration with staff/customer API boundaries.
+- M13 must remain open until the complete frontend passes consolidated runtime and integration validation.
