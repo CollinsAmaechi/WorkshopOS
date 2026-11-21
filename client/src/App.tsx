@@ -859,7 +859,7 @@ function App() {
             <div className="topbar-divider" />
 
             <div className="topbar-account">
-              <button type="button" className="topbar-user" aria-expanded={profileOpen} onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }} onClick={() => { setProfilePinned(value => !value); setProfileOpen(value => !value) }}>
+              <button type="button" className="topbar-user" aria-expanded={profileOpen} onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }} onClick={() => { const nextPinned = !profilePinned; setProfilePinned(nextPinned); setProfileOpen(nextPinned) }}>
                 <div className="profile-avatar small">{getInitials(user.name)}</div>
                 <span>{user.name}</span>
                 <span className="user-chevron">⌄</span>
