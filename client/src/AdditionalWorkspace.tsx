@@ -3,7 +3,7 @@ import { apiRequest } from './lib/api'
 import './AdditionalWorkspace.css'
 import './AdditionalWorkspace.css'
 
-type Dashboard={workOrders?:{total:number;overdue:number;byStatus:{status:string;count:number}[]}|{status:string;count:number}[];inventory?:{totalItems:number;totalQuantity:number;lowStock:number;outOfStock:number;totalValue:number};maintenance?:{byStatus:{status:string;count:number}[]|{status:string;count:number}[];overdue:number};customers?:number;suppliers?:number;technicians?:number}
+type Dashboard={workOrders?:{total:number;overdue:number;byStatus:{status:string;count:number}[]}|{status:string;count:number}[];inventory?:{totalItems:number;totalQuantity:number;lowStock:number;outOfStock:number;totalValue:number};customers?:number;suppliers?:number}
 type WorkOrder={id:string;title:string;status:string;priority:string;dueDate?:string|null;assignedTo?:{name:string}|null}
 type Maintenance={id:string;title:string;status:string;scheduledDate?:string|null;asset:{name:string}}
 type Workshop={id:string;name:string;slug:string;ownerId:string;createdAt:string;members:{id:string;role:string;user:{id:string;name:string;email:string}}[]}
