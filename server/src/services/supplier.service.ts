@@ -7,6 +7,7 @@ import type {
 } from "../validations/supplier.validation";
 
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class SupplierServiceError extends Error {
   constructor(
@@ -38,11 +39,13 @@ const supplierInclude = {
 export async function createSupplier(
   workshopId: string,
   input: CreateSupplierInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertSupplierWritePermission(role);
 
-  return prisma.supplier.create({
+  return prisma.$transaction(async (tx) => {
+    const supplier = await tx.supplier.create({
     data: {
       workshopId,
       name: input.name,
@@ -52,6 +55,9 @@ export async function createSupplier(
       address: input.address ?? null,
     },
     include: supplierInclude,
+    });
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "SUPPLIER", entityId: supplier.id, summary: `Created supplier: ${supplier.name}` }, tx);
+    return supplier;
   });
 }
 
@@ -107,7 +113,8 @@ export async function updateSupplier(
   workshopId: string,
   supplierId: string,
   input: UpdateSupplierInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertSupplierWritePermission(role);
 
@@ -123,17 +130,18 @@ export async function updateSupplier(
     throw new SupplierServiceError("Supplier not found", 404);
   }
 
-  return prisma.supplier.update({
-    where: { id: existing.id },
-    data: input,
-    include: supplierInclude,
+  return prisma.$transaction(async (tx) => {
+    const supplier = await tx.supplier.update({ where: { id: existing.id }, data: input, include: supplierInclude });
+    await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "SUPPLIER", entityId: supplier.id, summary: `Updated supplier: ${supplier.name}` }, tx);
+    return supplier;
   });
 }
 
 export async function deleteSupplier(
   workshopId: string,
   supplierId: string,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertSupplierWritePermission(role);
 
@@ -143,7 +151,7 @@ export async function deleteSupplier(
         id: supplierId,
         workshopId,
       },
-      select: { id: true },
+      select: { id: true, name: true },
     });
 
     if (!existing) {
@@ -160,8 +168,8 @@ export async function deleteSupplier(
       },
     });
 
-    return tx.supplier.delete({
-      where: { id: existing.id },
-    });
+    const deleted = await tx.supplier.delete({ where: { id: existing.id } });
+    await createActivityLog({ workshopId, actorId, action: "DELETED", entityType: "SUPPLIER", entityId: deleted.id, summary: `Deleted supplier: ${existing.name}` }, tx);
+    return deleted;
   });
 }
