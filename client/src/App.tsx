@@ -8,6 +8,7 @@ import { ActivityHistory, TeamManagement } from './WorkspaceModules'
 import OperationsModule from './OperationsModule'
 import TasksWorkspace from './TasksWorkspace'
 import CustomerPortal from './CustomerPortal'
+import ServiceRequestsWorkspace from './ServiceRequestsWorkspace'
 import './design-system.css'
 import './App.css'
 
@@ -94,6 +95,7 @@ const navigation = [
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
       { id: 'customers', icon: '♙', name: 'Customers' },
+      { id: 'service-requests', icon: '↗', name: 'Service Requests' },
       { id: 'suppliers', icon: '⇄', name: 'Suppliers' },
       { id: 'assets', icon: '⚙', name: 'Assets' },
       { id: 'maintenance', icon: '⌁', name: 'Maintenance' },
@@ -117,6 +119,7 @@ const titles: Record<string, string> = {
   calendar: 'Schedule',
   inventory: 'Inventory',
   customers: 'Customers',
+  'service-requests': 'Service Requests',
   suppliers: 'Suppliers',
   assets: 'Assets',
   maintenance: 'Maintenance',
@@ -1102,6 +1105,8 @@ function App() {
             />
           ) : activePage === 'tasks' && selectedWorkshop ? (
             <TasksWorkspace workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'service-requests' && selectedWorkshop ? (
+            <ServiceRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'team' && selectedWorkshop ? (
             <TeamManagement workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'activity' && selectedWorkshop ? (
