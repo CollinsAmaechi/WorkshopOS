@@ -5,6 +5,7 @@ import WorkOrders from './WorkOrders'
 import BrandMark from './components/BrandMark'
 import AuthGateway from './components/AuthGateway'
 import { ActivityHistory, TeamManagement } from './WorkspaceModules'
+import OperationsModule from './OperationsModule'
 import './design-system.css'
 import './App.css'
 
@@ -1077,6 +1078,8 @@ function App() {
             <TeamManagement workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'activity' && selectedWorkshop ? (
             <ActivityHistory workshopId={selectedWorkshop.id} />
+          ) : ['inventory', 'customers', 'suppliers', 'assets', 'maintenance'].includes(activePage) && selectedWorkshop ? (
+            <OperationsModule workshopId={selectedWorkshop.id} module={activePage} role={role} />
           ) : (
             <section className="module-placeholder">
               <div className="module-icon">▤</div>
