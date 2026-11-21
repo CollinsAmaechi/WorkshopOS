@@ -11,6 +11,8 @@ import {
 import {
   getDashboardController,
   getTechnicianPerformanceController,
+  getInventoryMovementReportController,
+  getMaintenanceReportController,
 } from "../controllers/dashboard.controller";
 
 const router = Router();
@@ -33,3 +35,19 @@ router.get(
 );
 
 export default router;
+
+router.get(
+  "/workshops/:workshopId/reports/inventory-movements",
+  workshopExists,
+  userBelongsToWorkshop,
+  hasWorkshopPermission("MANAGER"),
+  getInventoryMovementReportController
+);
+
+router.get(
+  "/workshops/:workshopId/reports/maintenance",
+  workshopExists,
+  userBelongsToWorkshop,
+  hasWorkshopPermission("MANAGER"),
+  getMaintenanceReportController
+);
