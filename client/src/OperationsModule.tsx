@@ -69,7 +69,7 @@ export default function OperationsModule({ workshopId, module, role }: { worksho
     }
     try {
       await apiRequest(editing ? `${base}/${editing.id}` : base,{method:editing?'PATCH':'POST',body:JSON.stringify(payload)})
-      setEditing(null); await load()
+      setEditing(null); setForm({}); await load()
     } catch(err) { setError(errorText(err)) }
     finally { setSaving(false) }
   }
