@@ -4,6 +4,7 @@ import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import BrandMark from './components/BrandMark'
 import AuthGateway from './components/AuthGateway'
+import { ActivityHistory, TeamManagement } from './WorkspaceModules'
 import './design-system.css'
 import './App.css'
 
@@ -101,6 +102,7 @@ const navigation = [
       { id: 'team', icon: '♧', name: 'Team & Members' },
       { id: 'reports', icon: '▧', name: 'Reports' },
       { id: 'settings', icon: '⚙', name: 'Settings' },
+      { id: 'activity', icon: '◷', name: 'Activity History' },
     ],
   },
 ]
@@ -118,6 +120,7 @@ const titles: Record<string, string> = {
   team: 'Team & Members',
   reports: 'Reports',
   settings: 'Settings',
+  activity: 'Activity History',
 }
 
 function getInitials(name: string) {
@@ -1070,6 +1073,10 @@ function App() {
               role={role}
               onDataChange={() => setWorkOrdersVersion((version) => version + 1)}
             />
+          ) : activePage === 'team' && selectedWorkshop ? (
+            <TeamManagement workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'activity' && selectedWorkshop ? (
+            <ActivityHistory workshopId={selectedWorkshop.id} />
           ) : (
             <section className="module-placeholder">
               <div className="module-icon">▤</div>
