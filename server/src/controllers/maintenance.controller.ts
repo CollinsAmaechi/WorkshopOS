@@ -49,7 +49,8 @@ export async function createMaintenance(req: Request, res: Response) {
     const record = await createMaintenanceService(
       req.workshop!.id,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -144,7 +145,8 @@ export async function updateMaintenance(
       req.workshop!.id,
       req.params.maintenanceId,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
