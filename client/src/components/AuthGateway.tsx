@@ -1,0 +1,166 @@
+import { useState, type FormEvent } from 'react'
+import { apiRequest } from '../lib/api'
+import BrandMark from './BrandMark'
+
+type AuthGatewayProps = {
+  onAuthenticated: () => Promise<void>
+}
+
+type EntryPath = 'owner' | 'team'
+
+export default function AuthGateway({ onAuthenticated }: AuthGatewayProps) {
+  const [entryPath, setEntryPath] = useState<EntryPath>('owner')
+  const [mode, setMode] = useState<'login' | 'register'>('register')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [inviteCode, setInviteCode] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setError('')
+
+    try {
+      const endpoint = mode === 'register'
+        ? '/api/staff/auth/register'
+        : '/api/staff/auth/login'
+
+      await apiRequest(endpoint, {
+        method: 'POST',
+        body: JSON.stringify(
+          mode === 'register' ? { name, email, password } : { email, password },
+        ),
+      })
+
+      if (entryPath === 'team') {
+        if (!inviteCode.trim()) {
+          throw new Error('Enter the invitation code supplied by your workshop owner.')
+        }
+
+        await apiRequest('/api/staff/invitations/accept', {
+          method: 'POST',
+          body: JSON.stringify({ code: inviteCode.trim() }),
+        })
+      }
+
+      await onAuthenticated()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to continue. Please try again.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  function choosePath(path: EntryPath) {
+    setEntryPath(path)
+    setMode('register')
+    setError('')
+  }
+
+  return (
+    <main className="gateway">
+      <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
+        <div className="gateway-visual-image" />
+        <div className="gateway-visual-shade" />
+        <div className="gateway-brand">
+          <BrandMark />
+          <span>WorkshopOS</span>
+        </div>
+        <div className="gateway-story">
+          <span className="gateway-kicker">WORKSHOP OPERATIONS, CONNECTED</span>
+          <h1>Make every part of your workshop work better.</h1>
+          <p>One workspace for people, maintenance, inventory and the work that keeps your business moving.</p>
+          <div className="gateway-proof">
+            <span><i /> Work orders and maintenance</span>
+            <span><i /> Team and inventory control</span>
+            <span><i /> Customer service tracking</span>
+          </div>
+        </div>
+        <span className="gateway-visual-caption">A clearer view of the work behind every repair.</span>
+      </section>
+
+      <section className="gateway-main">
+        <div className="gateway-main-inner">
+          <div className="gateway-mobile-brand">
+            <BrandMark />
+            <strong>WorkshopOS</strong>
+          </div>
+
+          <div className="gateway-heading">
+            <span className="gateway-kicker">YOUR WORKSPACE STARTS HERE</span>
+            <h2>{mode === 'login' ? 'Welcome back.' : 'How will you use WorkshopOS?'}</h2>
+            <p>{mode === 'login'
+              ? 'Sign in to continue to your workshop workspace.'
+              : 'Choose the path that matches how you work. Access is assigned securely.'}</p>
+          </div>
+
+          <div className="gateway-paths" role="group" aria-label="Choose how to join WorkshopOS">
+            <button type="button" className={entryPath === 'owner' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('owner')}>
+              <span className="gateway-path-icon">⌂</span>
+              <span><strong>I'm setting up a workshop</strong><small>Create an owner account and workspace</small></span>
+              <span className="gateway-path-arrow">→</span>
+            </button>
+            <button type="button" className={entryPath === 'team' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('team')}>
+              <span className="gateway-path-icon">↗</span>
+              <span><strong>I'm joining a team</strong><small>Use an invitation from your workshop</small></span>
+              <span className="gateway-path-arrow">→</span>
+            </button>
+          </div>
+
+          <div className="gateway-form-heading">
+            <div>
+              <h3>{mode === 'login' ? 'Sign in to your account' : entryPath === 'owner' ? 'Create your owner account' : 'Join your workshop'}</h3>
+              <p>{entryPath === 'team' ? 'Your workshop owner assigns your role through the invitation.' : 'You can create your workshop after your account is ready.'}</p>
+            </div>
+            <span className="gateway-step">01 / 02</span>
+          </div>
+
+          <form className="gateway-form" onSubmit={submit}>
+            {error && <div className="form-error" role="alert">{error}</div>}
+
+            {mode === 'register' && (
+              <label>Full name
+                <input value={name} onChange={event => setName(event.target.value)} placeholder="Your full name" autoComplete="name" minLength={2} maxLength={80} required />
+              </label>
+            )}
+
+            <label>Email address
+              <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required />
+            </label>
+
+            <label>Password
+              <div className="gateway-password">
+                <input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required />
+                <button type="button" onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+              </div>
+            </label>
+
+            {entryPath === 'team' && (
+              <label>Workshop invitation code
+                <input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required />
+              </label>
+            )}
+
+            <button className="gateway-submit" type="submit" disabled={loading}>
+              {loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : 'Create account and join'}
+              <span>→</span>
+            </button>
+          </form>
+
+          <div className="gateway-switch">
+            {mode === 'login' ? "New to WorkshopOS?" : 'Already have an account?'}
+            <button type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>
+              {mode === 'login' ? 'Create an account' : 'Sign in'}
+            </button>
+          </div>
+
+          <p className="gateway-security">Access is controlled by your workshop membership. Team roles cannot be self-selected.</p>
+        </div>
+      </section>
+    </main>
+  )
+}
