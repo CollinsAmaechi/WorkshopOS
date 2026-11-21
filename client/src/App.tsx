@@ -4,6 +4,7 @@ import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import BrandMark from './components/BrandMark'
 import AuthGateway from './components/AuthGateway'
+import LandingPage from './LandingPage'
 import { ActivityHistory, TeamManagement } from './WorkspaceModules'
 import OperationsModule from './OperationsModule'
 import TasksWorkspace from './TasksWorkspace'
@@ -119,6 +120,8 @@ const navigation = [
 
 const titles: Record<string, string> = {
   overview: 'Overview',
+  home: 'WorkshopOS',
+  help: 'Help centre',
   'work-orders': 'Work Orders',
   tasks: 'Tasks',
   calendar: 'Schedule',
@@ -215,6 +218,8 @@ function getPriorityStyle(priority: string): CSSProperties {
 function App() {
   const [activePage, setActivePage] = useState('overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [showLanding, setShowLanding] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
   const [customerUser, setCustomerUser] = useState<User | null>(null)
@@ -440,7 +445,8 @@ function App() {
   }
 
   if (!user) {
-    return <AuthGateway onAuthenticated={loadSession} onCustomerAuthenticated={loadCustomerSession} />
+    if (showLanding) return <LandingPage onContinue={() => setShowLanding(false)} />
+    return <AuthGateway onAuthenticated={loadSession} onCustomerAuthenticated={loadCustomerSession} onViewHome={() => setShowLanding(true)} />
   }
 
   if (workshops.length === 0) {
@@ -699,13 +705,13 @@ function App() {
       )}
 
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand">
+        <button type="button" className="brand brand-home" onClick={() => { setActivePage('home'); setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
           <BrandMark />
-          <div className="brand-copy">
+          <span className="brand-copy">
             <strong>WorkshopOS</strong>
             <span>WORKSHOP MANAGEMENT</span>
-          </div>
-        </div>
+          </span>
+        </button>
 
         <label className="workspace-switcher">
           <div className="workspace-avatar">
@@ -764,14 +770,14 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">?</div>
-            <div>
+          <button type="button" className="help-card" onClick={() => { setActivePage('help'); setSidebarOpen(false) }}>
+            <span className="help-icon">?</span>
+            <span className="help-copy">
               <strong>Need some help?</strong>
-              <span>Visit the help centre</span>
-            </div>
+              <span>Open the help centre</span>
+            </span>
             <span className="help-arrow">↗</span>
-          </div>
+          </button>
 
           <div className="profile">
             <div className="profile-avatar">{getInitials(user.name)}</div>
@@ -780,14 +786,7 @@ function App() {
               <span>{roleLabel}</span>
             </div>
 
-            <button
-              className="profile-menu"
-              aria-label="Sign out"
-              title="Sign out"
-              onClick={() => void handleLogout()}
-            >
-              ↪
-            </button>
+            <button type="button" className="profile-menu" onClick={() => void handleLogout()} title="Sign out">Sign out <span aria-hidden="true">↪</span></button>
           </div>
         </div>
       </aside>
@@ -804,9 +803,9 @@ function App() {
             </button>
 
             <div className="breadcrumb">
-              <span>Workspace</span>
+              <button type="button" className="breadcrumb-home" onClick={() => setActivePage('home')}>WorkshopOS</button>
               <span className="breadcrumb-divider">/</span>
-              <strong>{titles[activePage]}</strong>
+              <strong>{titles[activePage] ?? 'Workspace'}</strong>
             </div>
           </div>
 
@@ -827,12 +826,17 @@ function App() {
 
             <div className="topbar-divider" />
 
-            <div className="topbar-user">
-              <div className="profile-avatar small">
-                {getInitials(user.name)}
-              </div>
-              <span>{roleLabel}</span>
-              <span className="user-chevron">⌄</span>
+            <div className="topbar-account">
+              <button type="button" className="topbar-user" aria-expanded={profileOpen} onClick={() => setProfileOpen(value => !value)}>
+                <div className="profile-avatar small">{getInitials(user.name)}</div>
+                <span>{user.name}</span>
+                <span className="user-chevron">⌄</span>
+              </button>
+              {profileOpen && <div className="account-menu">
+                <div className="account-menu-heading"><strong>{user.name}</strong><span>{user.email}</span><small>{roleLabel}</small></div>
+                <button type="button" onClick={() => { setActivePage('settings'); setProfileOpen(false) }}>Account & settings</button>
+                <button type="button" className="account-signout" onClick={() => { setProfileOpen(false); void handleLogout() }}>Sign out <span>↪</span></button>
+              </div>}
             </div>
           </div>
         </header>
@@ -840,7 +844,22 @@ function App() {
         <div className="page-container">
           {error && <div className="dashboard-error">{error}</div>}
 
-          {activePage === 'overview' ? (
+          {activePage === 'home' ? (
+            <LandingPage onContinue={() => setActivePage('overview')} />
+          ) : activePage === 'help' ? (
+            <section className="help-page">
+              <span className="eyebrow">WORKSHOPOS SUPPORT</span>
+              <h1>Help centre</h1>
+              <p className="page-description">Find your way around the workspace and understand the core workflows.</p>
+              <div className="help-page-grid">
+                <article><span>01</span><h2>Getting started</h2><p>Start from Overview, create your first work order, then add the people and records your workshop needs.</p><button onClick={() => setActivePage('overview')}>Open overview →</button></article>
+                <article><span>02</span><h2>Work orders & tasks</h2><p>Create work orders, assign technicians, break jobs into tasks and follow progress through completion.</p><button onClick={() => setActivePage('work-orders')}>Open work orders →</button></article>
+                <article><span>03</span><h2>Inventory & supplies</h2><p>Maintain stock records, record stock movements and review supply requests.</p><button onClick={() => setActivePage('inventory')}>Open inventory →</button></article>
+                <article><span>04</span><h2>Team & access</h2><p>Invite staff, manage workshop roles and review the activity history for workspace changes.</p><button onClick={() => setActivePage('team')}>Open team →</button></article>
+              </div>
+              <div className="help-contact-note"><strong>Need assistance?</strong><p>Contact your workshop administrator for account access, invitations or workspace permissions.</p></div>
+            </section>
+          ) : activePage === 'overview' ? (
             <>
               <section className="page-heading">
                 <div>
