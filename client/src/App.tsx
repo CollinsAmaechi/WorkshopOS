@@ -218,11 +218,20 @@ function getPriorityStyle(priority: string): CSSProperties {
 function App() {
   const [activePage, setActivePage] = useState('overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [showLanding, setShowLanding] = useState(false)
+  const [showLanding, setShowLanding] = useState(true)
   const [profileOpen, setProfileOpen] = useState(false)
   const [profilePinned, setProfilePinned] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
   const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    const syncTheme = (event: Event) => {
+      const next = (event as CustomEvent<'light' | 'dark'>).detail
+      if (next === 'light' || next === 'dark') setTheme(next)
+    }
+    window.addEventListener('workshopos-theme-change', syncTheme)
+    return () => window.removeEventListener('workshopos-theme-change', syncTheme)
+  }, [])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -415,6 +424,7 @@ function App() {
       setDashboard(null)
       setRecentWorkOrders([])
       setActivePage('overview')
+      setShowLanding(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Logout failed.')
     }
@@ -459,7 +469,7 @@ function App() {
   }
 
   if (!user) {
-    if (showLanding) return <LandingPage onContinue={() => setShowLanding(false)} />
+    if (showLanding) return <LandingPage onContinue={() => { const savedTheme = window.localStorage.getItem('workshopos-theme'); if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme); setShowLanding(false) }} />
     return <AuthGateway onAuthenticated={loadSession} onCustomerAuthenticated={loadCustomerSession} onViewHome={() => setShowLanding(true)} />
   }
 
@@ -770,7 +780,8 @@ function App() {
                   className={`nav-item ${
                     activePage === item.id ? 'active' : ''
                   }`}
-                  onClick={() => {
+                  onClick={(event) => {
+                    event.currentTarget.blur()
                     setActivePage(item.id)
                     setSidebarOpen(false)
                   }}
@@ -858,8 +869,8 @@ function App() {
 
             <div className="topbar-divider" />
 
-            <div className="topbar-account">
-              <button type="button" className="topbar-user" aria-expanded={profileOpen} onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }} onClick={() => { const nextPinned = !profilePinned; setProfilePinned(nextPinned); setProfileOpen(nextPinned) }}>
+            <div className="topbar-account" onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }}>
+              <button type="button" className="topbar-user" aria-expanded={profileOpen} onClick={() => { const nextPinned = !profilePinned; setProfilePinned(nextPinned); setProfileOpen(nextPinned) }}>
                 <div className="profile-avatar small">{getInitials(user.name)}</div>
                 <span>{user.name}</span>
                 <span className="user-chevron">⌄</span>
