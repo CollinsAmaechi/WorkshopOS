@@ -406,3 +406,17 @@ html { scroll-behavior: auto !important; }
   .help-page-grid { grid-template-columns: 1fr; }
   .account-menu { right: -4px; }
 }
+
+.gateway-home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gateway-home-link:hover { color: #fff; transform: none; }
+.gateway-home-link .brand-mark--custom { flex: 0 0 auto; }
