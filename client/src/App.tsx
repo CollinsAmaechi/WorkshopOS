@@ -192,7 +192,7 @@ function getStatusStyle(status: string): CSSProperties {
     alignItems: 'center',
     padding: '5px 10px',
     borderRadius: '20px',
-    fontSize: '11px',
+    fontSize: '13px',
     fontWeight: 700,
     whiteSpace: 'nowrap',
     ...styles[status],
@@ -209,7 +209,7 @@ function getPriorityStyle(priority: string): CSSProperties {
   }
 
   return {
-    fontSize: '12px',
+    fontSize: '14px',
     fontWeight: 700,
     ...styles[priority],
   }
@@ -729,7 +729,17 @@ function App() {
       )}
 
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('home'); setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
+        <button
+          type="button"
+          className="sidebar-toggle"
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
+          aria-expanded={sidebarOpen}
+          title={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
+        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('home'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
           <BrandMark />
           <span className="brand-copy">
             <strong>WorkshopOS</strong>
@@ -784,7 +794,7 @@ function App() {
                   onClick={(event) => {
                     event.currentTarget.blur()
                     setActivePage(item.id)
-                    setSidebarOpen(false)
+                    if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false)
                   }}
                 >
                   <span className="nav-icon">{item.icon}</span>
@@ -796,7 +806,7 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
-          <button type="button" className="help-card" onClick={(event) => { event.currentTarget.blur(); setActivePage('help'); setSidebarOpen(false) }}>
+          <button type="button" className="help-card" onClick={(event) => { event.currentTarget.blur(); setActivePage('help'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }}>
             <span className="help-icon">?</span>
             <span className="help-copy">
               <strong>Need some help?</strong>
