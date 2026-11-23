@@ -737,7 +737,7 @@ function App() {
           aria-expanded={sidebarOpen}
           title={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
         >
-          <span aria-hidden="true">☰</span>
+          <span aria-hidden="true">{sidebarOpen ? '×' : '☰'}</span>
         </button>
         <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('home'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
           <BrandMark />
