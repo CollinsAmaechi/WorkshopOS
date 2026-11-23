@@ -832,6 +832,10 @@ html[data-theme="dark"] .footer {
     position: sticky;
     z-index: 20;
   }
+  .app-shell .main-content {
+    position: relative;
+    z-index: 1;
+  }
   .sidebar-overlay {
     display: block !important;
     position: fixed;
