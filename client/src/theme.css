@@ -607,3 +607,244 @@ html[data-theme="dark"] .theme-switch:hover { background:#2b3540;border-color:#6
 .gateway.theme-light .gateway-path { background:linear-gradient(145deg,#fffdf8,#f4efe6); }
 .gateway.theme-light .gateway-path.is-active { background:#eaeef0; }
 .gateway.theme-light .gateway-form input { background:#fffdf8; }
+
+
+/* Refined workspace typography, click-away navigation and balanced dark theme. */
+html,
+body,
+#root,
+#root *,
+#root *::before,
+#root *::after {
+  font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ws-bg: #20252b;
+  --ws-bg-deep: #1b2026;
+  --ws-sidebar: #1b2229;
+  --ws-surface: #292f36;
+  --ws-surface-raised: #303841;
+  --ws-surface-soft: #37414b;
+  --ws-border: #424c57;
+  --ws-border-strong: #596674;
+  --ws-text: #f1f4f7;
+  --ws-text-soft: #d0d7df;
+  --ws-muted: #a4afba;
+  --ws-accent: #91aecb;
+  --ws-accent-strong: #b4cce2;
+  --ws-accent-wash: rgba(145,174,203,.15);
+  background: #20252b !important;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] #root,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .main-content,
+html[data-theme="dark"] .page-container {
+  background: #20252b !important;
+  color: #edf1f5 !important;
+}
+
+html[data-theme="dark"] .sidebar {
+  z-index: 20;
+  background: #1b2229 !important;
+  border-right-color: #3c4651 !important;
+  box-shadow: 10px 0 30px rgba(0,0,0,.18) !important;
+}
+
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .customer-topbar {
+  background: #252c33 !important;
+  border-color: #3d4752 !important;
+  color: #edf1f5 !important;
+  box-shadow: 0 5px 20px rgba(0,0,0,.12) !important;
+}
+
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .quick-card,
+html[data-theme="dark"] .dashboard-grid > *,
+html[data-theme="dark"] .module-placeholder,
+html[data-theme="dark"] .wo-stat-card,
+html[data-theme="dark"] .ops-table-wrap,
+html[data-theme="dark"] .sr-summary article,
+html[data-theme="dark"] .sr-card,
+html[data-theme="dark"] .supply-summary article,
+html[data-theme="dark"] .supply-card,
+html[data-theme="dark"] .tasks-summary > div,
+html[data-theme="dark"] .tasks-card,
+html[data-theme="dark"] .module-card,
+html[data-theme="dark"] .extra-card,
+html[data-theme="dark"] .extra-report-grid article,
+html[data-theme="dark"] .customer-stats article,
+html[data-theme="dark"] .customer-card,
+html[data-theme="dark"] .customer-workshop-grid article {
+  background: #2a3138 !important;
+  border-color: #424d58 !important;
+  color: #d5dce3 !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.14) !important;
+}
+
+html[data-theme="dark"] .wo-stat-card,
+html[data-theme="dark"] .tasks-summary > div,
+html[data-theme="dark"] .sr-summary article,
+html[data-theme="dark"] .supply-summary article,
+html[data-theme="dark"] .extra-report-grid > article {
+  background: #2d343c !important;
+}
+
+html[data-theme="dark"] .metric-value,
+html[data-theme="dark"] .metric-card strong,
+html[data-theme="dark"] .panel h2,
+html[data-theme="dark"] .section-heading h2,
+html[data-theme="dark"] .quick-card strong,
+html[data-theme="dark"] .extra-card h2,
+html[data-theme="dark"] .extra-main strong,
+html[data-theme="dark"] .extra-report-grid strong,
+html[data-theme="dark"] .page-heading h1,
+html[data-theme="dark"] .module-placeholder h1,
+html[data-theme="dark"] .wo-header h1,
+html[data-theme="dark"] .tasks-heading h1,
+html[data-theme="dark"] .ops-heading h1,
+html[data-theme="dark"] .extra-heading h1,
+html[data-theme="dark"] .module-page-heading h1,
+html[data-theme="dark"] .sr-heading h1,
+html[data-theme="dark"] .supply-heading h1,
+html[data-theme="dark"] .customer-welcome h1,
+html[data-theme="dark"] .customer-card h2,
+html[data-theme="dark"] .customer-workshops h2 {
+  color: #f1f4f7 !important;
+}
+
+html[data-theme="dark"] .metric-top,
+html[data-theme="dark"] .metric-note,
+html[data-theme="dark"] .panel-heading p,
+html[data-theme="dark"] .section-heading p,
+html[data-theme="dark"] .quick-card span,
+html[data-theme="dark"] .extra-heading p,
+html[data-theme="dark"] .ops-heading p,
+html[data-theme="dark"] .wo-header p,
+html[data-theme="dark"] .tasks-heading p,
+html[data-theme="dark"] .sr-heading p,
+html[data-theme="dark"] .supply-heading p,
+html[data-theme="dark"] .page-description,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .wo-muted,
+html[data-theme="dark"] .ops-total,
+html[data-theme="dark"] .extra-row span,
+html[data-theme="dark"] .customer-request-meta,
+html[data-theme="dark"] .customer-workshop-name,
+html[data-theme="dark"] .customer-welcome p,
+html[data-theme="dark"] .customer-workshops p,
+html[data-theme="dark"] .customer-card-head p {
+  color: #aeb8c2 !important;
+}
+
+html[data-theme="dark"] table,
+html[data-theme="dark"] td,
+html[data-theme="dark"] .wo-table td,
+html[data-theme="dark"] .ops-table td {
+  color: #d0d7df !important;
+  border-color: #414b56 !important;
+}
+html[data-theme="dark"] th,
+html[data-theme="dark"] thead,
+html[data-theme="dark"] .wo-table th,
+html[data-theme="dark"] .ops-table th {
+  background: #333b44 !important;
+  color: #c2ccd6 !important;
+  border-color: #46515d !important;
+}
+html[data-theme="dark"] tbody tr:hover,
+html[data-theme="dark"] .wo-table tbody tr:hover,
+html[data-theme="dark"] .ops-table tbody tr:hover {
+  background: #343d46 !important;
+}
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .wo-search,
+html[data-theme="dark"] .ops-search,
+html[data-theme="dark"] .tasks-search,
+html[data-theme="dark"] .setup-form input {
+  background: #252c33 !important;
+  color: #edf1f5 !important;
+  border-color: #4a5662 !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: #9ba7b3 !important;
+}
+html[data-theme="dark"] select option {
+  background: #2a3138 !important;
+  color: #edf1f5 !important;
+}
+
+html[data-theme="dark"] .wo-modal,
+html[data-theme="dark"] .ops-modal,
+html[data-theme="dark"] .supply-modal,
+html[data-theme="dark"] .customer-modal,
+html[data-theme="dark"] .tasks-modal,
+html[data-theme="dark"] .wo-detail-panel,
+html[data-theme="dark"] .wo-drawer,
+html[data-theme="dark"] .module-card {
+  background: #2b323a !important;
+  color: #edf1f5 !important;
+  border-color: #4a5662 !important;
+}
+html[data-theme="dark"] .wo-modal label,
+html[data-theme="dark"] .ops-modal label,
+html[data-theme="dark"] .supply-form label,
+html[data-theme="dark"] .customer-form label,
+html[data-theme="dark"] .tasks-form label,
+html[data-theme="dark"] .module-form label {
+  color: #c5ced7 !important;
+}
+
+html[data-theme="dark"] .customer-portal,
+html[data-theme="dark"] .setup-screen,
+html[data-theme="dark"] .app-loading {
+  background: #20252b !important;
+  color: #edf1f5 !important;
+}
+html[data-theme="dark"] .setup-container,
+html[data-theme="dark"] .setup-main,
+html[data-theme="dark"] .setup-form-wrapper {
+  background: #2a3138 !important;
+  color: #edf1f5 !important;
+  border-color: #424d58 !important;
+}
+html[data-theme="dark"] .setup-sidebar {
+  background: #222a32 !important;
+}
+html[data-theme="dark"] .footer {
+  color: #9ba7b3 !important;
+  border-color: #3d4752 !important;
+}
+
+/* Desktop: the expanded sidebar closes by clicking anywhere outside it. */
+@media (min-width: 801px) {
+  .app-shell .sidebar {
+    position: sticky;
+    z-index: 20;
+  }
+  .sidebar-overlay {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent !important;
+    cursor: default;
+  }
+  .app-shell .sidebar.sidebar-open .sidebar-toggle {
+    display: none !important;
+  }
+}
