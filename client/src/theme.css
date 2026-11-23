@@ -348,7 +348,7 @@ html { scroll-behavior: auto !important; }
   border: 1px solid #46515e;
   border-radius: 7px;
   padding: 7px 9px;
-  font-size: 10px;
+  font-size: 12px;
   color: #d8e1e9;
 }
 .profile-menu:hover { background: #2b3540; }
@@ -384,23 +384,23 @@ html { scroll-behavior: auto !important; }
   box-shadow: 0 20px 55px rgba(0,0,0,.48);
 }
 .account-menu-heading { display: flex; flex-direction: column; gap: 5px; padding: 12px; border-bottom: 1px solid #35404b; margin-bottom: 6px; }
-.account-menu-heading strong { color: #edf2f7; font-size: 13px; }
-.account-menu-heading span { color: #9eabb9; font-size: 11px; overflow-wrap: anywhere; }
-.account-menu-heading small { color: #91abc4; font-size: 9px; text-transform: uppercase; letter-spacing: 1px; }
-.account-menu>button { width: 100%; padding: 11px 12px; display: flex; justify-content: space-between; border: 0; border-radius: 7px; background: transparent; color: #cbd5df; text-align: left; cursor: pointer; font-size: 12px; }
+.account-menu-heading strong { color: #edf2f7; font-size: 15px; }
+.account-menu-heading span { color: #9eabb9; font-size: 13px; overflow-wrap: anywhere; }
+.account-menu-heading small { color: #91abc4; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.account-menu>button { width: 100%; padding: 11px 12px; display: flex; justify-content: space-between; border: 0; border-radius: 7px; background: transparent; color: #cbd5df; text-align: left; cursor: pointer; font-size: 14px; }
 .account-menu>button:hover { background: #2a3540; color: #fff; }
 .account-menu>button.account-signout { color: #e0a29d; }
 .help-page { max-width: 1100px; margin: 0 auto; padding: 12px 0 35px; }
-.help-page h1 { color: #edf2f7; font-size: 34px; margin: 12px 0; }
+.help-page h1 { color: #edf2f7; font-size: 36px; margin: 12px 0; }
 .help-page-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; margin-top: 30px; }
 .help-page-grid article,.help-contact-note { border: 1px solid #35414d; border-radius: 12px; padding: 22px; background: linear-gradient(145deg,#20272f,#191f26); }
-.help-page-grid article>span { color: #91abc4; font-size: 10px; letter-spacing: 1px; }
-.help-page-grid h2 { margin: 18px 0 8px; color: #e9eef4; font-size: 17px; }
-.help-page-grid p,.help-contact-note p { color: #9eabb9; font-size: 12px; line-height: 1.75; }
-.help-page-grid button { margin-top: 8px; border: 0; background: transparent; padding: 0; color: #a9c3de; cursor: pointer; font-size: 12px; }
+.help-page-grid article>span { color: #91abc4; font-size: 12px; letter-spacing: 1px; }
+.help-page-grid h2 { margin: 18px 0 8px; color: #e9eef4; font-size: 19px; }
+.help-page-grid p,.help-contact-note p { color: #9eabb9; font-size: 14px; line-height: 1.75; }
+.help-page-grid button { margin-top: 8px; border: 0; background: transparent; padding: 0; color: #a9c3de; cursor: pointer; font-size: 14px; }
 .help-page-grid button:hover { color: #fff; }
 .help-contact-note { margin-top: 14px; }
-.help-contact-note strong { color: #e9eef4; font-size: 13px; }
+.help-contact-note strong { color: #e9eef4; font-size: 15px; }
 .help-contact-note p { margin-bottom: 0; }
 @media(max-width:600px) {
   .help-page-grid { grid-template-columns: 1fr; }
@@ -529,49 +529,64 @@ html[data-theme="dark"] .account-menu-heading span { color:#9eabb9; }
 html[data-theme="dark"] .account-menu>button { color:#cbd5df; }
 html[data-theme="dark"] .account-menu>button:hover { background:#2a3540; color:#fff; }
 
-/* Compact rail: expands on hover, keeping the dashboard spacious. */
-@media (min-width:801px) {
+/* Sidebar uses an explicit toggle: collapsed means a clean icon rail,
+   expanded stays open until the user clicks the toggle again. */
+.sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 100%;
+  min-height: 42px;
+  margin: 0 0 12px;
+  padding: 0 12px;
+  border: 1px solid #3b4652;
+  border-radius: 8px;
+  background: #202832;
+  color: #e8edf2;
+  cursor: pointer;
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+}
+.sidebar-toggle:hover {
+  background: #2b3540;
+  border-color: #71869d;
+}
+@media (min-width: 801px) {
   .app-shell .sidebar {
-    width:78px;
-    flex:0 0 78px;
-    overflow:hidden;
-    transition:width .22s ease,flex-basis .22s ease,background .2s ease;
-    padding-left:12px;
-    padding-right:12px;
+    width: 72px;
+    flex: 0 0 72px;
+    padding: 14px 10px 16px;
+    overflow: hidden;
+    transition: width .22s ease, flex-basis .22s ease, padding .22s ease;
   }
-  .app-shell .sidebar:hover,.app-shell .sidebar:focus-within {
-    width:258px;
-    flex-basis:258px;
-    padding-left:16px;
-    padding-right:16px;
+  .app-shell .sidebar.sidebar-open {
+    width: 258px;
+    flex-basis: 258px;
+    padding: 20px 16px 16px;
   }
-  .app-shell .sidebar .brand { justify-content:flex-start; padding-left:8px; padding-right:8px; min-height:64px; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .brand { justify-content:center; padding-left:0; padding-right:0; }
-  .app-shell .sidebar .brand-copy,.app-shell .sidebar .workspace-info,.app-shell .sidebar .switcher-arrow,
-  .app-shell .sidebar .nav-label,.app-shell .sidebar .nav-item>span:not(.nav-icon),
-  .app-shell .sidebar .help-copy,.app-shell .sidebar .help-arrow,.app-shell .sidebar .profile-info,
-  .app-shell .sidebar .profile-menu { opacity:0; width:0; max-width:0; overflow:hidden; pointer-events:none; transition:opacity .12s ease; }
-  .app-shell .sidebar:hover .brand-copy,.app-shell .sidebar:focus-within .brand-copy,
-  .app-shell .sidebar:hover .workspace-info,.app-shell .sidebar:focus-within .workspace-info,
-  .app-shell .sidebar:hover .switcher-arrow,.app-shell .sidebar:focus-within .switcher-arrow,
-  .app-shell .sidebar:hover .nav-label,.app-shell .sidebar:focus-within .nav-label,
-  .app-shell .sidebar:hover .nav-item>span:not(.nav-icon),.app-shell .sidebar:focus-within .nav-item>span:not(.nav-icon),
-  .app-shell .sidebar:hover .help-copy,.app-shell .sidebar:focus-within .help-copy,
-  .app-shell .sidebar:hover .help-arrow,.app-shell .sidebar:focus-within .help-arrow,
-  .app-shell .sidebar:hover .profile-info,.app-shell .sidebar:focus-within .profile-info,
-  .app-shell .sidebar:hover .profile-menu,.app-shell .sidebar:focus-within .profile-menu { opacity:1; width:auto; max-width:220px; pointer-events:auto; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .workspace-switcher { justify-content:center; padding:10px 0; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .nav-item { justify-content:center; padding:11px 0; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .nav-icon { width:auto; font-size:18px; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .help-card { justify-content:center; padding:11px 0; }
-  .app-shell .sidebar:not(:hover):not(:focus-within) .profile { justify-content:center; padding-inline:0; }
+  .app-shell .sidebar:not(.sidebar-open) > :not(.sidebar-toggle) {
+    display: none !important;
+  }
+  .app-shell .sidebar:not(.sidebar-open) .sidebar-toggle {
+    margin: 0;
+    padding: 0;
+  }
+  .app-shell .sidebar.sidebar-open .sidebar-toggle {
+    justify-content: flex-end;
+    padding-right: 12px;
+  }
+}
+@media (max-width: 800px) {
+  .sidebar-toggle { display: none; }
 }
 .theme-switch {
   display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 10px;
   border:1px solid #ded8cd;border-radius:8px;background:#fffdf8;color:#465565;
-  cursor:pointer;font:inherit;font-size:11px;font-weight:650;white-space:nowrap;
+  cursor:pointer;font:inherit;font-size:13px;font-weight:650;white-space:nowrap;
 }
-.theme-switch>span { font-size:16px;line-height:1; }
+.theme-switch>span { font-size:18px;line-height:1; }
 .theme-switch:hover { background:#f0ece3;border-color:#c9c1b5; }
 html[data-theme="dark"] .theme-switch { background:#202832;border-color:#46515e;color:#dce5ed; }
 html[data-theme="dark"] .theme-switch:hover { background:#2b3540;border-color:#60758a; }
