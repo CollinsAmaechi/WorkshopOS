@@ -216,7 +216,12 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState(() => window.sessionStorage.getItem('workshopos-active-page') || 'overview')
+  const [activePage, setActivePage] = useState(() => {
+    const urlPage = new URLSearchParams(window.location.search).get('page')
+    const savedPage = window.sessionStorage.getItem('workshopos-active-page')
+    const initialPage = urlPage || savedPage || 'overview'
+    return Object.prototype.hasOwnProperty.call(titles, initialPage) ? initialPage : 'overview'
+  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showLanding, setShowLanding] = useState(() => window.sessionStorage.getItem('workshopos-show-landing') !== 'false')
   const [profileOpen, setProfileOpen] = useState(false)
@@ -246,6 +251,11 @@ function App() {
 
   useEffect(() => {
     window.sessionStorage.setItem('workshopos-active-page', activePage)
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('page') !== activePage) {
+      url.searchParams.set('page', activePage)
+      window.history.replaceState({}, '', url)
+    }
   }, [activePage])
 
   useEffect(() => {
@@ -462,7 +472,7 @@ function App() {
     }
   }
 
-  if (authLoading && !showLanding) {
+  if (authLoading) {
     return (
       <div className="app-loading">
         <BrandMark />
