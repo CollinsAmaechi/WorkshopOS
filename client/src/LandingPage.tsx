@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import './LandingPage.css'
 import BrandMark from './components/BrandMark'
 
@@ -8,7 +9,19 @@ const capabilities = [
   { number: '04', title: 'Team & customers', description: 'Coordinate workshop staff and give customers a clear way to request service.' },
 ]
 
+const rotatingLines = ['Not the chaos.', 'Not the guesswork.', 'Not the bottlenecks.', 'Not the missed details.', 'Not the back-and-forth.']
+
 export default function LandingPage({ onContinue }: { onContinue: () => void }) {
+  const [activeLine, setActiveLine] = useState(0)
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => {
+      setActiveLine(current => (current + 1) % rotatingLines.length)
+    }, 3200)
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
     <main className="public-home">
       <header className="public-home-header">
@@ -25,7 +38,7 @@ export default function LandingPage({ onContinue }: { onContinue: () => void }) 
       <section className="public-home-hero" id="home">
         <div className="public-home-copy">
           <span className="public-home-eyebrow"><i /> WORKSHOP OPERATIONS, CONNECTED</span>
-          <h1>Run your workshop.<br /><em>Not the chaos.</em></h1>
+          <h1>Run your workshop.<br /><em className="public-home-rotating-line" key={activeLine} aria-label={rotatingLines[activeLine]}>{rotatingLines[activeLine]}</em></h1>
           <p>WorkshopOS brings work orders, people, inventory, maintenance and customer requests into one organised workspace.</p>
           <div className="public-home-actions">
             <button type="button" onClick={onContinue}>Get started <span>→</span></button>
