@@ -2,6 +2,7 @@
 import { Prisma, Role, WorkOrderStatus } from "@prisma/client";
 import { prisma } from "../config/database";
 import { createActivityLog } from "./activity.service";
+import { getUserEmail, sendWorkflowEmail } from "./email.service";
 import type {
   CreateWorkOrderTaskInput,
   UpdateWorkOrderTaskInput,
@@ -100,7 +101,7 @@ export async function createWorkOrderTask(
 
   await validateTaskAssignee(workshopId, input.assignedToId);
 
-  return prisma.$transaction(async (tx) => {
+  const task = await prisma.$transaction(async (tx) => {
     const task = await tx.workOrderTask.create({
     data: {
       workOrderId,
@@ -114,6 +115,20 @@ export async function createWorkOrderTask(
     await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "WORK_ORDER_TASK", entityId: task.id, summary: `Created work order task: ${task.title}`, metadata: { workOrderId } }, tx);
     return task;
   });
+
+  if (task.assignedTo?.id) {
+    const technicianEmail = await getUserEmail(task.assignedTo.id);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Task assigned: ${task.title}`,
+        heading: "A work order task has been assigned to you",
+        message: "A task has been assigned to you. Sign in to WorkshopOS to review the instructions.",
+        details: [{ label: "Task", value: task.title }],
+      });
+    }
+  }
+  return task;
 }
 
 export async function getWorkOrderTasks(
@@ -202,6 +217,7 @@ export async function updateWorkOrderTask(
     },
     select: {
       id: true,
+      assignedToId: true,
     },
   });
 
@@ -218,11 +234,25 @@ export async function updateWorkOrderTask(
   if (input.assignedToId !== undefined) data.assignedToId = input.assignedToId;
   if (input.dueDate !== undefined) data.dueDate = input.dueDate;
 
-  return prisma.$transaction(async (tx) => {
+  const task = await prisma.$transaction(async (tx) => {
     const task = await tx.workOrderTask.update({ where: { id: taskId }, data, include: taskInclude });
     await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "WORK_ORDER_TASK", entityId: task.id, summary: `Updated work order task: ${task.title}`, metadata: { workOrderId } }, tx);
     return task;
   });
+
+  if (input.assignedToId && input.assignedToId !== existingTask.assignedToId) {
+    const technicianEmail = await getUserEmail(input.assignedToId);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Task assigned: ${task.title}`,
+        heading: "A work order task has been assigned to you",
+        message: "A task has been assigned to you. Sign in to WorkshopOS to review the instructions.",
+        details: [{ label: "Task", value: task.title }],
+      });
+    }
+  }
+  return task;
 }
 
 export async function updateWorkOrderTaskStatus(
