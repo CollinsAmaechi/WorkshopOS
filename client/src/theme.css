@@ -1418,3 +1418,25 @@ body {
     overflow: visible !important;
   }
 }
+
+/* Unified deep-green primary action color across all WorkshopOS screens. */
+.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit,.gateway-submit,.public-home-signin,.public-home-actions button,
+.public-home-workflow button {
+  background: linear-gradient(135deg,#36834b 0%,#176332 100%) !important;
+  color: #fff !important;
+  border: 1px solid #14582d !important;
+  box-shadow: 0 9px 22px rgba(25,91,48,.28),inset 0 1px 0 rgba(255,255,255,.2) !important;
+}
+.primary-button:hover:not(:disabled),.module-primary:hover:not(:disabled),
+.ops-primary:hover:not(:disabled),.sr-accept:hover:not(:disabled),
+.supply-primary:hover:not(:disabled),.supply-actions .supply-issue:hover:not(:disabled),
+.tasks-primary:hover:not(:disabled),.customer-primary:hover:not(:disabled),
+.wo-primary-btn:hover:not(:disabled),.setup-submit:hover:not(:disabled),
+.gateway-submit:hover:not(:disabled),.public-home-signin:hover:not(:disabled),
+.public-home-actions button:hover:not(:disabled),.public-home-workflow button:hover:not(:disabled) {
+  background: linear-gradient(135deg,#287641 0%,#105327 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 11px 25px rgba(20,82,42,.34),inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
