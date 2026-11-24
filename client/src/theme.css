@@ -1448,3 +1448,87 @@ body {
 .gateway *::after {
   font-family: 'Rubik', sans-serif !important;
 }
+
+
+/* Final interface corrections: Rubik everywhere, neutral service-request canvas,
+   and no animated shine on action buttons. */
+html,
+body,
+#root,
+#root *,
+#root *::before,
+#root *::after {
+  font-family: 'Rubik', sans-serif !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+select::placeholder,
+input::-webkit-input-placeholder,
+textarea::-webkit-input-placeholder {
+  font-family: 'Rubik', sans-serif !important;
+}
+
+.main-content:has(.sr-page),
+.page-container:has(.sr-page) {
+  background: #f7f9f7 !important;
+}
+
+.sr-page {
+  background: transparent !important;
+  color: #34443a !important;
+}
+
+.sr-heading h1,
+.sr-card h2,
+.sr-summary strong {
+  color: #263a2e !important;
+}
+
+.sr-heading p,
+.sr-description {
+  color: #66756b !important;
+}
+
+.sr-summary article,
+.sr-card,
+.sr-empty {
+  background: #ffffff !important;
+  border-color: #e1e8e2 !important;
+  box-shadow: 0 3px 12px rgba(35, 57, 42, .045) !important;
+}
+
+.sr-summary span,
+.sr-meta,
+.sr-customer {
+  color: #68796d !important;
+}
+
+.sr-actions select {
+  background: #ffffff !important;
+  color: #34443a !important;
+  border-color: #d5dfd7 !important;
+}
+
+:where(.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit,.gateway-submit,.public-home-signin,.public-home-actions button,
+.public-home-workflow button)::before,
+:where(.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit,.gateway-submit,.public-home-signin,.public-home-actions button,
+.public-home-workflow button)::after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+
+:where(.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit,.gateway-submit,.public-home-signin,.public-home-actions button,
+.public-home-workflow button) {
+  overflow: visible !important;
+  box-shadow: 0 2px 5px rgba(25, 91, 48, .12) !important;
+  transition: background-color .16s ease, color .16s ease, border-color .16s ease !important;
+}
