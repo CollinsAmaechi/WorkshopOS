@@ -18,22 +18,32 @@ export default function CustomerPortal({user,onLogout}:{user:CustomerUser;onLogo
 
  const load=useCallback(async()=>{
   setLoading(true);setError('')
-  try{
-   const [workshopRows,requestRows]=await Promise.all([
-    apiRequest<Workshop[]>('/api/public/workshops'),
-    apiRequest<ServiceRequest[]>('/api/customer/service-requests')
-   ])
-   setWorkshops(workshopRows);setRequests(requestRows)
+  const [workshopResult,requestResult]=await Promise.allSettled([
+   apiRequest<Workshop[]>('/api/public/workshops'),
+   apiRequest<ServiceRequest[]>('/api/customer/service-requests')
+  ])
+  if(workshopResult.status==='fulfilled'){
+   const workshopRows=workshopResult.value
+   setWorkshops(workshopRows)
    setForm(current=>({...current,workshopId:current.workshopId||workshopRows[0]?.id||''}))
-  }catch(err){setError(err instanceof Error?err.message:'Unable to load your customer portal.')}
-  finally{setLoading(false)}
+  }else{
+   setError(workshopResult.reason instanceof Error?workshopResult.reason.message:'Unable to load available workshops.')
+  }
+  if(requestResult.status==='fulfilled'){
+   setRequests(requestResult.value)
+  }else{
+   setError(requestResult.reason instanceof Error?requestResult.reason.message:'Unable to load your service requests.')
+  }
+  setLoading(false)
  },[])
  useEffect(()=>{void load()},[load])
 
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setSaving(true);setError('');setNotice('')
   try{
-   await apiRequest(`/api/customer/workshops/${form.workshopId}/service-requests`,{method:'POST',body:JSON.stringify({title:form.title,description:form.description||undefined,phone:form.phone||undefined,address:form.address||undefined})})
+   const submitted=await apiRequest<Omit<ServiceRequest,'workOrder'>>(`/api/customer/workshops/${form.workshopId}/service-requests`,{method:'POST',body:JSON.stringify({title:form.title,description:form.description||undefined,phone:form.phone||undefined,address:form.address||undefined})})
+   const visibleRequest:ServiceRequest={...submitted,workOrder:null}
+   setRequests(current=>[visibleRequest,...current.filter(request=>request.id!==visibleRequest.id)])
    setForm(v=>({...v,title:'',description:''}));setShowForm(false);setNotice('Your service request has been sent to the workshop.');await load()
   }catch(err){setError(err instanceof Error?err.message:'Unable to submit your service request.')}
   finally{setSaving(false)}
