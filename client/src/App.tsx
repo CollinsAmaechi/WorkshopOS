@@ -323,6 +323,24 @@ function App() {
     setSelectedWorkshop(null)
   }
 
+  async function handleStaffAuthenticated() {
+    setAuthLoading(true)
+    try {
+      await loadSession()
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  async function handleCustomerAuthenticated() {
+    setAuthLoading(true)
+    try {
+      await loadCustomerSession()
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
   async function handleCustomerLogout() {
     await apiRequest('/api/customer/auth/logout', { method: 'POST' })
     setCustomerUser(null)
@@ -503,7 +521,7 @@ function App() {
 
   if (!user) {
     if (showLanding) return <LandingPage onContinue={() => { const savedTheme = window.localStorage.getItem('workshopos-theme'); if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme); setShowLanding(false) }} />
-    return <AuthGateway onAuthenticated={loadSession} onCustomerAuthenticated={loadCustomerSession} onViewHome={() => setShowLanding(true)} />
+    return <AuthGateway onAuthenticated={handleStaffAuthenticated} onCustomerAuthenticated={handleCustomerAuthenticated} onViewHome={() => setShowLanding(true)} />
   }
 
   if (workshops.length === 0) {
