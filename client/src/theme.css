@@ -2370,3 +2370,18 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
 }
 .workspace-switcher:has(.workspace-select) { cursor:pointer; }
 .switcher-arrow { margin-left:auto; pointer-events:none; }
+
+
+/* Modal overlays must never blur or dim the workspace behind them. */
+html[data-theme] .customer-modal-bg,
+html[data-theme] .ops-modal-backdrop,
+html[data-theme] .supply-modal-bg,
+html[data-theme] .tasks-modal-bg,
+html[data-theme] .wo-overlay,
+html[data-theme] .wo-modal-backdrop,
+html[data-theme] .ops-modal-bg {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  filter: none !important;
+}
