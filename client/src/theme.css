@@ -1125,11 +1125,79 @@ button:disabled { opacity: .62; }
 .setup-feature-icon { background: #d6ead5 !important; color: #4f8959 !important; }
 .footer { color: #849084 !important; border-color: #e2e7dc !important; }
 
-/* Prevent mobile viewport overscroll/layout changes from pulling the page back. */
-html { min-height: 100%; height: auto; overflow-x: hidden; overscroll-behavior-y: none; }
-body,#root,.app-shell,.main-content { height: auto !important; }
+/* Keep normal document scrolling on touch devices. */
+html { min-height: 100%; height: auto; overflow-x: clip; overflow-y: auto; overscroll-behavior-y: auto; }
+body { min-height: 100%; height: auto !important; overflow-x: clip; overflow-y: auto; overscroll-behavior-y: auto; touch-action: pan-y; }
+#root,.app-shell,.main-content { height: auto !important; }
+.app-shell { min-height: 100vh; }
+.main-content { min-height: 100vh; }
 @media (max-width: 800px) {
-  .app-shell { min-height: 100dvh !important; }
-  .main-content { min-height: 100dvh !important; }
-  .sidebar { overscroll-behavior: contain; }
+  html,body { overflow-y: auto !important; }
+  .app-shell,.main-content { min-height: 100dvh !important; }
+  .sidebar { overscroll-behavior: auto; }
 }
+
+/* Apply the selected cream-and-green product skin to the public landing page too.
+   The landing page has its own dark-mode selectors, so explicitly neutralise them. */
+.public-home,
+html[data-theme="dark"] .public-home,
+.public-home-header,
+.public-home-capabilities,
+.public-home-footer {
+  background: #f5f2e9 !important;
+  color: #303a33 !important;
+}
+.public-home { overflow: visible !important; }
+.public-home-brand,
+html[data-theme="dark"] .public-home-brand,
+.public-home-copy h1,
+html[data-theme="dark"] .public-home-copy h1,
+.public-home-section-heading h2,
+html[data-theme="dark"] .public-home-section-heading h2,
+.public-home-workflow h2,
+html[data-theme="dark"] .public-home-workflow h2 {
+  color: #303a33 !important;
+}
+.public-home-copy h1 em,
+html[data-theme="dark"] .public-home-copy h1 em,
+.public-home-eyebrow,
+.public-home-section-heading>span,
+.public-home-workflow>div>span { color: #5d9869 !important; }
+.public-home-copy>p,
+.public-home-section-heading p,
+.public-home-workflow>p,
+.public-home-header nav a,
+.public-home-actions>a { color: #788278 !important; }
+.public-home-theme-toggle,
+html[data-theme="dark"] .public-home-theme-toggle {
+  background: #fffefa !important; color: #526052 !important; border-color: #dfe6dc !important;
+}
+.public-home-signin,
+.public-home-actions button,
+.public-home-workflow button {
+  background: linear-gradient(145deg,#a9d9ad,#82bf8c) !important;
+  color: #24452b !important; border-color: #8fc597 !important;
+}
+.public-home-window,
+.public-home-float,
+html[data-theme="dark"] .public-home-window,
+html[data-theme="dark"] .public-home-float {
+  background: #fffefa !important; border-color: #e2e7dc !important;
+}
+.public-home-windowbar,
+html[data-theme="dark"] .public-home-windowbar { background: #f0f4ec !important; border-color: #e2e7dc !important; }
+.public-home-windowbody>aside,
+html[data-theme="dark"] .public-home-windowbody>aside { background: #e9f3e7 !important; border-color: #dce8d9 !important; }
+.public-home-windowbody>aside>i { background: #dcebd9 !important; border-color: #c8ddc7 !important; }
+.public-home-preview,
+html[data-theme="dark"] .public-home-preview { background: #fffefa !important; }
+.public-home-preview>strong,
+html[data-theme="dark"] .public-home-preview>strong,
+.public-home-float strong,
+html[data-theme="dark"] .public-home-float strong { color: #303a33 !important; }
+.public-home-capability-grid article,
+html[data-theme="dark"] .public-home-capability-grid article { background: #fffefa !important; border-color: #e2e7dc !important; }
+.public-home-capability-grid h3,
+html[data-theme="dark"] .public-home-capability-grid h3 { color: #303a33 !important; }
+.public-home-workflow,
+html[data-theme="dark"] .public-home-workflow { background: #eaf1e7 !important; border-color: #dfe8dc !important; }
