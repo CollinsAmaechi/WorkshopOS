@@ -5,6 +5,7 @@ import type {
 } from "../validations/supply-request.validation";
 import { prisma } from "../config/database";
 import { createActivityLog } from "./activity.service";
+import { getUserEmail, sendWorkflowEmail, sendWorkshopRoleEmail } from "./email.service";
 
 export class SupplyRequestServiceError extends Error {
   constructor(message: string, public statusCode: number) {
@@ -68,7 +69,7 @@ export async function createSupplyRequest(
     if (!item) throw new SupplyRequestServiceError("Inventory item not found in this workshop", 400);
   }
 
-  return prisma.$transaction(async (tx) => {
+  const created = await prisma.$transaction(async (tx) => {
     const created = await tx.supplyRequest.create({
     data: {
       workshopId,
@@ -84,6 +85,19 @@ export async function createSupplyRequest(
     await createActivityLog({ workshopId, actorId: userId, action: "CREATED", entityType: "SUPPLY_REQUEST", entityId: created.id, summary: `Submitted supply request for ${created.itemName}` }, tx);
     return created;
   });
+
+  await sendWorkshopRoleEmail(workshopId, [Role.STOREKEEPER], {
+    subject: `Supply request needs attention: ${created.itemName}`,
+    heading: "A technician needs equipment",
+    message: `${created.requestedBy.name} submitted a supply request for a work order. Please review the request in WorkshopOS.`,
+    details: [
+      { label: "Item", value: created.itemName },
+      { label: "Quantity", value: String(created.quantityRequested) },
+      { label: "Work order", value: created.workOrder.title },
+      { label: "Status", value: "Pending" },
+    ],
+  });
+  return created;
 }
 
 export async function getSupplyRequests(
@@ -125,7 +139,7 @@ export async function reviewSupplyRequest(
 ) {
   requireRole(role, [Role.OWNER, Role.MANAGER], "Only owners and managers can review supply requests");
 
-  return prisma.$transaction(async (tx) => {
+  const reviewed = await prisma.$transaction(async (tx) => {
     const request = await tx.supplyRequest.findFirst({
       where: { id: requestId, workshopId },
       select: {
@@ -133,6 +147,8 @@ export async function reviewSupplyRequest(
         status: true,
         quantityRequested: true,
         inventoryItemId: true,
+        requestedById: true,
+        itemName: true,
       },
     });
     if (!request) throw new SupplyRequestServiceError("Supply request not found", 404);
@@ -174,8 +190,26 @@ export async function reviewSupplyRequest(
 
     const reviewed = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
     await createActivityLog({ workshopId, actorId: userId, action: input.decision, entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `${input.decision === "APPROVED" ? "Approved" : "Rejected"} supply request`, metadata: { quantityApproved, inventoryItemId } }, tx);
-    return reviewed;
+    return { request: reviewed, requestedById: request.requestedById, itemName: request.itemName };
   });
+
+  const technicianEmail = await getUserEmail(reviewed.requestedById);
+  if (technicianEmail) {
+    await sendWorkflowEmail({
+      to: technicianEmail,
+      subject: `Supply request ${input.decision.toLowerCase()}: ${reviewed.itemName}`,
+      heading: input.decision === "APPROVED" ? "Your supply request was approved" : "Your supply request was rejected",
+      message: input.decision === "APPROVED"
+        ? "Your requested equipment has been approved. The storekeeper will notify you when it has been issued."
+        : "Your supply request was not approved. Contact the workshop manager if you need clarification.",
+      details: [
+        { label: "Item", value: reviewed.itemName },
+        { label: "Decision", value: input.decision },
+        ...(reviewed.request?.quantityApproved ? [{ label: "Approved quantity", value: String(reviewed.request.quantityApproved) }] : []),
+      ],
+    });
+  }
+  return reviewed.request;
 }
 
 export async function issueSupplyRequest(
@@ -190,7 +224,7 @@ export async function issueSupplyRequest(
     "Only storekeepers, owners and managers can issue supplies"
   );
 
-  return prisma.$transaction(async (tx) => {
+  const issued = await prisma.$transaction(async (tx) => {
     const request = await tx.supplyRequest.findFirst({
       where: { id: requestId, workshopId },
       select: {
@@ -199,6 +233,8 @@ export async function issueSupplyRequest(
         inventoryItemId: true,
         quantityApproved: true,
         quantityIssued: true,
+        requestedById: true,
+        itemName: true,
       },
     });
     if (!request) throw new SupplyRequestServiceError("Supply request not found", 404);
@@ -258,6 +294,22 @@ export async function issueSupplyRequest(
     const issued = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
     await createActivityLog({ workshopId, actorId: userId, action: "ISSUED", entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `Issued ${request.quantityApproved} units for supply request`, metadata: { inventoryItemId: request.inventoryItemId, quantityIssued: request.quantityApproved, stockMovementId: movement.id } }, tx);
     await createActivityLog({ workshopId, actorId: userId, action: "STOCK_MOVEMENT", entityType: "STOCK_MOVEMENT", entityId: movement.id, summary: `OUT stock movement for supply request ${requestId}: ${request.quantityApproved}`, metadata: { inventoryItemId: request.inventoryItemId, movementType: "OUT", quantity: request.quantityApproved, supplyRequestId: requestId } }, tx);
-    return issued;
+    return { request: issued, requestedById: request.requestedById, itemName: request.itemName, quantityIssued: request.quantityApproved };
   });
+
+  const technicianEmail = await getUserEmail(issued.requestedById);
+  if (technicianEmail) {
+    await sendWorkflowEmail({
+      to: technicianEmail,
+      subject: `Equipment issued: ${issued.itemName}`,
+      heading: "Your equipment has been issued",
+      message: "The storekeeper has issued the approved equipment for your work order. You can continue the job.",
+      details: [
+        { label: "Item", value: issued.itemName },
+        { label: "Quantity issued", value: String(issued.quantityIssued) },
+        { label: "Status", value: "Issued" },
+      ],
+    });
+  }
+  return issued.request;
 }
