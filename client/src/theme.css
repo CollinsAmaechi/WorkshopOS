@@ -1997,3 +1997,361 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
   color: #FFFFFF !important;
   border-color: #1D463B !important;
 }
+
+/* =========================================================
+   WORKSHOPOS FRONTEND REDESIGN — unified product-wide system
+   Surfaces: warm cream. Type: charcoal. Green: actions only.
+========================================================= */
+:root, html, html[data-theme], html[data-theme="light"], html[data-theme="dark"] {
+  color-scheme: light !important;
+  --ws-bg:#F7F3EA !important;
+  --ws-bg-deep:#F7F3EA !important;
+  --ws-sidebar:#F7F3EA !important;
+  --ws-surface:#F7F3EA !important;
+  --ws-surface-raised:#F7F3EA !important;
+  --ws-surface-soft:#EEE8DC !important;
+  --ws-border:#DED8CC !important;
+  --ws-border-strong:#CFC7B9 !important;
+  --ws-text:#292D2B !important;
+  --ws-text-soft:#292D2B !important;
+  --ws-muted:#625F58 !important;
+  --ws-accent:#28594C !important;
+  --ws-accent-strong:#28594C !important;
+  --ws-accent-wash:#EEE8DC !important;
+}
+html,body,#root,#root>*,.app-shell,.main-content,.page-container,
+.setup-screen,.setup-main,.setup-form-wrapper,.customer-portal,
+.public-home,.app-loading {
+  background:#F7F3EA !important;
+  color:#292D2B !important;
+  color-scheme:light !important;
+}
+body { font-family:Rubik,Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important; }
+#root button {
+  font-family:inherit !important;
+  font-size:12.5px !important;
+  font-weight:500 !important;
+  letter-spacing:0 !important;
+  box-shadow:none !important;
+  text-shadow:none !important;
+}
+button:not(:disabled),a { transition:background-color .16s ease,color .16s ease,border-color .16s ease; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid #625F58 !important;
+  outline-offset:2px !important;
+}
+button:disabled { opacity:.55; cursor:not-allowed; }
+
+/* Shared app shell and navigation */
+.app-shell,.main-content,.page-container { background:#F7F3EA !important; color:#292D2B !important; }
+.sidebar,html[data-theme] .sidebar {
+  background:#F7F3EA !important;
+  color:#292D2B !important;
+  border-right:1px solid #DED8CC !important;
+  box-shadow:none !important;
+}
+.sidebar::after,.topbar::after,.metric-card::before,.panel::before,.quick-card::before { display:none !important; content:none !important; }
+.brand-copy strong,.workspace-info strong,.profile-info strong,.breadcrumb strong,.topbar-user,
+.page-heading h1,.module-placeholder h1,.wo-header h1,.ops-heading h1,.sr-heading h1,
+.supply-heading h1,.tasks-heading h1,.module-page-heading h1,.extra-heading h1,
+.customer-welcome h1,.gateway-heading h2,.gateway-form-heading h3 {
+  color:#292D2B !important;
+}
+.brand-copy span,.workspace-info span,.profile-info span,.nav-label,
+.breadcrumb span:first-child,.breadcrumb-divider,.user-chevron,.page-description,
+.eyebrow,.wo-header p,.ops-heading p,.sr-heading p,.supply-heading p,
+.tasks-heading p,.module-page-heading p,.extra-heading p,.customer-welcome p,
+.customer-eyebrow,.metric-top,.metric-note,.panel-heading p,.section-heading p {
+  color:#625F58 !important;
+}
+.brand-mark,.brand-mark--custom,.workspace-avatar,.profile-avatar,.customer-mark {
+  background:#EEE8DC !important; color:#292D2B !important;
+  border:1px solid #DED8CC !important; box-shadow:none !important;
+}
+.workspace-switcher,.search-box,.search-box kbd,.account-menu,.profile-menu,
+.help-card,.help-page-grid article,.help-contact-note,.sidebar-toggle,
+.theme-switch {
+  background:#F7F3EA !important; color:#292D2B !important;
+  border:1px solid #DED8CC !important; box-shadow:none !important;
+}
+.help-card strong,.help-card span,.help-icon { color:#625F58 !important; }
+.nav-item,.nav-item:hover,.nav-item.active {
+  color:#292D2B !important; background:#F7F3EA !important;
+  border-color:#DED8CC !important; box-shadow:none !important;
+}
+.nav-item.active { border-left:3px solid #28594C !important; }
+.topbar,html[data-theme] .topbar,.customer-topbar,html[data-theme] .customer-topbar {
+  background:#F7F3EA !important; color:#292D2B !important;
+  border-color:#DED8CC !important; box-shadow:none !important; backdrop-filter:none !important;
+}
+.main-content,.page-container { min-width:0; }
+.search-box input,.topbar input { background:transparent !important; color:#292D2B !important; }
+.search-box input::placeholder,input::placeholder,textarea::placeholder { color:#89847A !important; }
+
+/* All cards, tables, drawers and workspace panels */
+.panel,.metric-card,.quick-card,.dashboard-grid>*,.module-placeholder,
+.wo-stat-card,.ops-table-wrap,.sr-summary article,.sr-card,
+.supply-summary article,.supply-card,.tasks-summary>div,.tasks-card,
+.module-card,.extra-card,.extra-report-grid article,.customer-stats article,
+.customer-card,.customer-request,.customer-workshops,.customer-workshop-grid article,
+.wo-drawer,.wo-detail-panel,.wo-modal,.ops-modal,.supply-modal,.tasks-modal,
+.customer-modal,.setup-container,.setup-sidebar,.gateway-main,.gateway-path,
+.gateway-path:hover,.gateway-path.is-active,.gateway-proof>span {
+  background:#F7F3EA !important;
+  background-image:none !important;
+  color:#292D2B !important;
+  border-color:#DED8CC !important;
+  box-shadow:none !important;
+}
+.panel,.metric-card,.quick-card,.wo-stat-card,.sr-summary article,.sr-card,
+.supply-summary article,.supply-card,.tasks-card,.module-card,.extra-card,
+.customer-stats article,.customer-card,.customer-request,.customer-workshops,
+.customer-workshop-grid article,.setup-container,.gateway-path {
+  border:1px solid #DED8CC !important;
+  border-radius:10px !important;
+}
+.metric-value,.metric-card strong,.panel-heading h2,.section-heading h2,
+.quick-card strong,.wo-stat-card strong,.sr-summary strong,.supply-summary strong,
+.tasks-summary strong,.module-card-heading h2,.extra-card-head h2,
+.extra-report-grid strong,.customer-stats strong,.customer-card-head h2,
+.customer-workshops h2,.customer-request h3,.customer-workshop-grid strong {
+  color:#292D2B !important;
+}
+.metric-icon,.quick-icon,.module-icon,.empty-icon,.customer-workshop-icon,
+.gateway-path-icon,.gateway-step,.setup-feature-icon {
+  background:#EEE8DC !important; color:#292D2B !important;
+  border:1px solid #DED8CC !important; box-shadow:none !important;
+}
+.metric-note,.activity-line,.empty-state,.wo-stat-card span,.sr-summary span,
+.supply-summary span,.tasks-summary span,.module-card-heading p,
+.extra-card-head p,.extra-report-grid span,.customer-stats span,
+.customer-card-head p,.customer-workshops p,.customer-request-meta,
+.customer-empty,.customer-request-description,.wo-muted,.ops-total {
+  color:#625F58 !important;
+}
+.table-wrap,.wo-table-wrap,.ops-table-wrap,.wo-table,.ops-table { background:#F7F3EA !important; border-color:#DED8CC !important; }
+table,thead,th,.wo-table-heading,.wo-table th,.ops-table th {
+  background:#EEE8DC !important; color:#292D2B !important; border-color:#DED8CC !important;
+}
+td,.wo-table td,.ops-table td { color:#292D2B !important; border-color:#DED8CC !important; }
+tbody tr:hover,.wo-table tbody tr:hover,.ops-table tbody tr:hover { background:#F1EBE0 !important; }
+.wo-detail-grid>div,.wo-task-item,.member-row,.activity-row,.supply-row,.task-row,.extra-row,
+.customer-request-footer { border-color:#DED8CC !important; }
+.wo-detail-grid strong,.wo-task-item strong,.member-main strong,.activity-row strong,
+.supply-main strong,.task-main strong,.extra-main strong { color:#292D2B !important; }
+.wo-detail-grid span,.wo-task-item span,.member-main span,.activity-row p,
+.activity-row time,.supply-main span,.supply-main small,.task-main span,.extra-main span { color:#625F58 !important; }
+
+/* Consistent forms and field states */
+input,select,textarea,.wo-toolbar select,.wo-search,.wo-form select,.wo-form input,
+.wo-form textarea,.ops-search,.ops-form input,.ops-form select,.sr-actions select,
+.supply-form input,.supply-form select,.tasks-form input,.tasks-form select,
+.tasks-form textarea,.module-form select,.customer-form input,.customer-form select,
+.customer-form textarea,.gateway-form input,.setup-form input,.setup-form select {
+  background:#F7F3EA !important;
+  color:#292D2B !important;
+  border:1px solid #CFC7B9 !important;
+  border-radius:6px !important;
+  box-shadow:none !important;
+  caret-color:#292D2B !important;
+}
+input:hover,select:hover,textarea:hover { border-color:#AFA697 !important; }
+input:focus,select:focus,textarea:focus {
+  border-color:#625F58 !important; outline:2px solid rgba(98,95,88,.16) !important;
+  outline-offset:1px !important;
+}
+select option { background:#F7F3EA !important; color:#292D2B !important; }
+label,.customer-form label,.ops-form label,.supply-form label,.tasks-form label,
+.module-form label,.gateway-form label { color:#292D2B !important; }
+.form-error,.dashboard-error,.wo-error {
+  background:#F7EAE6 !important; color:#8E4038 !important; border:1px solid #E8C9C2 !important;
+}
+.wo-notice,.sr-notice,.supply-notice,.tasks-notice,.module-notice,.customer-notice {
+  background:#EEE8DC !important; color:#292D2B !important; border:1px solid #DED8CC !important;
+}
+
+/* Button hierarchy: green only for primary actions and CTAs */
+.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit,.gateway-submit,.auth-submit,.gateway-cta,.landing-cta,
+.public-home-signin,.public-home-actions button,.public-home-workflow button {
+  background:#28594C !important;
+  background-image:none !important;
+  color:#FFFFFF !important;
+  border:1px solid #28594C !important;
+  border-radius:7px !important;
+  box-shadow:none !important;
+  font-size:12.5px !important;
+  font-weight:600 !important;
+  min-height:38px;
+}
+.primary-button:hover,.module-primary:hover,.ops-primary:hover,.sr-accept:hover,
+.supply-primary:hover,.supply-actions .supply-issue:hover,.tasks-primary:hover,
+.customer-primary:hover,.wo-primary-btn:hover,.setup-submit:hover,
+.gateway-submit:hover:not(:disabled),.auth-submit:hover,.gateway-cta:hover,
+.landing-cta:hover,.public-home-signin:hover,.public-home-actions button:hover,
+.public-home-workflow button:hover {
+  background:#1D463B !important; color:#FFFFFF !important; border-color:#1D463B !important;
+  transform:translateY(-1px);
+}
+button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accept)
+:not(.supply-primary):not(.supply-issue):not(.tasks-primary):not(.customer-primary)
+:not(.wo-primary-btn):not(.setup-submit):not(.gateway-submit):not(.auth-submit)
+:not(.gateway-cta):not(.landing-cta):not(.public-home-signin)
+:not(.public-home-actions button):not(.public-home-workflow button) {
+  background:#F7F3EA;
+  color:#292D2B;
+  border-color:#DED8CC;
+  box-shadow:none;
+}
+.secondary-button,.wo-secondary-btn,.wo-refresh-btn,.ops-refresh,.sr-refresh,
+.supply-refresh,.tasks-refresh,.module-refresh,.extra-heading>button,
+.customer-card-head>button,.wo-view-btn,.ops-actions button,.supply-actions button,
+.wo-close-btn,.ops-modal-heading>button,.gateway-theme-toggle,.auth-outline-button {
+  background:#F7F3EA !important; color:#292D2B !important;
+  border:1px solid #CFC7B9 !important; box-shadow:none !important;
+}
+.secondary-button:hover,.wo-secondary-btn:hover,.wo-refresh-btn:hover,
+.ops-refresh:hover,.sr-refresh:hover,.supply-refresh:hover,.tasks-refresh:hover,
+.module-refresh:hover,.extra-heading>button:hover,.customer-card-head>button:hover,
+.wo-view-btn:hover,.ops-actions button:hover,.supply-actions button:hover {
+  background:#EEE8DC !important; color:#292D2B !important; border-color:#AFA697 !important;
+}
+
+/* Statuses use neutral surfaces; green is not a status/background color. */
+.wo-badge,.ops-status,.sr-status,.supply-status,.extra-tag,.module-count,.role-pill,
+.status-open,.status-completed,.status-in_progress,.status-cancelled,
+.priority-medium,.priority-high,.priority-urgent,.sr-pending,.sr-accepted,
+.sr-rejected,.supply-issued,.supply-approved,.supply-pending,.supply-rejected,
+.role-manager,.role-owner,.role-technician,.customer-status {
+  background:#EEE8DC !important; color:#49463F !important;
+  border:1px solid #DED8CC !important; border-radius:5px !important;
+}
+.status-rejected,.status-cancelled,.priority-urgent,.sr-rejected,.supply-rejected {
+  background:#F7EAE6 !important; color:#8E4038 !important; border-color:#E8C9C2 !important;
+}
+
+/* Customer portal and request modal */
+.customer-portal,.customer-topbar,.customer-stats article,.customer-card,
+.customer-request,.customer-workshops,.customer-workshop-grid article,.customer-modal {
+  background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important;
+}
+.customer-modal-bg,.ops-modal-backdrop,.supply-modal-bg,.tasks-modal-bg,.wo-overlay {
+  background:rgba(41,45,43,.38) !important; backdrop-filter:blur(4px);
+}
+.customer-request-description { background:#EEE8DC !important; color:#49463F !important; }
+.customer-workshops { padding:clamp(18px,3vw,28px) !important; }
+.customer-workshops-heading h2,.customer-workshops-heading p,
+.customer-workshops-eyebrow,.customer-workshops-empty,
+.customer-workshops-empty strong { color:#292D2B !important; }
+.customer-notice { background:#EEE8DC !important; color:#292D2B !important; }
+.customer-primary { background:#28594C !important; color:#FFFFFF !important; }
+
+/* Public landing page */
+.public-home,.public-home-header,.public-home-capabilities,.public-home-footer {
+  background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important;
+}
+.public-home-brand,.public-home-copy h1,.public-home-section-heading h2,
+.public-home-workflow h2,.public-home-capability-grid h3,
+.public-home-capability-grid p,.public-home-footer>span { color:#292D2B !important; }
+.public-home-copy h1 em,.public-home-eyebrow,.public-home-section-heading>span,
+.public-home-workflow>div>span,.public-home-capability-grid article>span,
+.public-home-capability-grid article>b { color:#625F58 !important; }
+.public-home-copy>p,.public-home-section-heading p,.public-home-workflow>p,
+.public-home-header nav a,.public-home-actions>a { color:#625F58 !important; }
+.public-home-window,.public-home-float,.public-home-capability-grid article,
+.public-home-workflow,.public-home-preview,.public-home-windowbar,
+.public-home-windowbody>aside,.public-home-preview-metrics i,
+.public-home-preview-panels i,.public-home-preview-lines i {
+  background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important;
+  box-shadow:none !important;
+}
+.public-home-windowbody>aside>i,.public-home-float b { background:#EEE8DC !important; color:#292D2B !important; border-color:#DED8CC !important; }
+.public-home-theme-toggle { background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important; }
+
+/* Authentication: restore the workshop photograph and the split-screen composition.
+   The image is an intentional visual asset, not a green UI surface. */
+.gateway { background:#F7F3EA !important; color:#292D2B !important; }
+.gateway-main,.gateway-main-inner { background:#F7F3EA !important; color:#292D2B !important; }
+.gateway-visual {
+  position:relative !important;
+  display:flex !important;
+  min-height:100vh;
+  overflow:hidden !important;
+  isolation:isolate;
+  background:#1C2925 !important;
+  color:#FFFFFF !important;
+}
+.gateway-visual-image {
+  display:block !important; position:absolute !important; inset:0 !important;
+  z-index:-2 !important; background-position:center !important;
+  background-size:cover !important; background-repeat:no-repeat !important;
+  opacity:1 !important;
+}
+.gateway-visual-shade {
+  display:block !important; position:absolute !important; inset:0 !important;
+  z-index:-1 !important;
+  background:linear-gradient(180deg,rgba(18,29,25,.48),rgba(18,29,25,.72)) !important;
+}
+.gateway-depth-scene { display:block !important; opacity:.12 !important; }
+.gateway-depth-object { opacity:.35 !important; }
+.gateway-brand,.gateway-story,.gateway-visual-caption,.gateway-photo-credit {
+  position:relative; z-index:1; color:#FFFFFF !important;
+}
+.gateway-brand span,.gateway-story h1,.gateway-story p,
+.gateway-kicker,.gateway-proof,.gateway-proof span,.gateway-visual-caption,
+.gateway-photo-credit { color:#FFFFFF !important; }
+.gateway-kicker { opacity:.82; }
+.gateway-proof>span>b {
+  background:rgba(247,243,234,.16) !important; color:#FFFFFF !important;
+  border:1px solid rgba(247,243,234,.32) !important;
+}
+.gateway-path { display:flex; background:#F7F3EA !important; color:#292D2B !important; }
+.gateway-path strong,.gateway-path small,.gateway-path-arrow { color:#292D2B !important; }
+.gateway-path.is-active { border-color:#AFA697 !important; box-shadow:inset 0 0 0 1px #AFA697 !important; }
+.gateway-path-icon { background:#EEE8DC !important; color:#292D2B !important; }
+.gateway-heading h2,.gateway-form-heading h3 { color:#292D2B !important; }
+.gateway-heading p,.gateway-form-heading p,.gateway-switch,.gateway-security { color:#625F58 !important; }
+.gateway-form label { color:#292D2B !important; }
+.gateway-password button { background:#EEE8DC !important; color:#292D2B !important; border:1px solid #DED8CC !important; }
+.gateway-switch button { background:transparent !important; color:#28594C !important; border:0 !important; }
+.gateway-submit { width:100%; }
+.gateway-mobile-brand { color:#292D2B !important; }
+
+/* Setup and workspace-creation screens */
+.setup-screen,.setup-container,.setup-sidebar,.setup-main,.setup-form-wrapper {
+  background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important; box-shadow:none !important;
+}
+.setup-sidebar h1,.setup-main h1,.setup-form-wrapper h2,
+.setup-sidebar p,.setup-description,.setup-security-note,.setup-bottom,
+.setup-step,.setup-eyebrow { color:#292D2B !important; }
+.setup-feature-icon { background:#EEE8DC !important; color:#292D2B !important; }
+.setup-submit { background:#28594C !important; color:#FFFFFF !important; }
+
+/* Responsive refinements: preserve reading order and prevent overflow. */
+@media(max-width:900px) {
+  .page-container { min-width:0; }
+  .gateway { grid-template-columns:minmax(0,1fr) !important; }
+  .gateway-visual { min-height:360px !important; }
+}
+@media(max-width:700px) {
+  .sidebar { background:#F7F3EA !important; }
+  .topbar { min-width:0; }
+  .page-container { padding-inline:14px !important; }
+  .gateway-visual { min-height:310px !important; padding:24px !important; }
+  .gateway-story h1 { font-size:clamp(28px,7vw,42px) !important; }
+  .gateway-proof { flex-wrap:wrap; gap:10px; }
+  .gateway-main-inner { width:100% !important; max-width:520px; padding:26px 18px !important; }
+  .gateway-path { min-width:0; }
+  .gateway-path strong,.gateway-path small { overflow-wrap:anywhere; }
+  .customer-content { width:calc(100% - 28px) !important; }
+  .customer-stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+  .customer-workshop-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media(max-width:420px) {
+  .gateway-visual { min-height:280px !important; padding:20px !important; }
+  .gateway-proof { display:none !important; }
+  .customer-workshop-grid { grid-template-columns:1fr !important; }
+  .customer-stats article { min-width:0; padding:10px 7px !important; }
+  .customer-stats strong { font-size:19px !important; }
+}
