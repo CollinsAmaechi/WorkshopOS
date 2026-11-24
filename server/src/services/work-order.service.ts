@@ -94,7 +94,7 @@ export async function createWorkOrder(
   await validateCustomer(workshopId, input.customerId);
   await validateAssignee(workshopId, input.assignedToId);
 
-  return prisma.$transaction(async (tx) => {
+  const workOrder = await prisma.$transaction(async (tx) => {
     const workOrder = await tx.workOrder.create({
       data: {
         workshopId,
@@ -122,6 +122,23 @@ export async function createWorkOrder(
 
     return workOrder;
   });
+
+  if (workOrder.assignedToId) {
+    const technicianEmail = await getUserEmail(workOrder.assignedToId);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Work order assigned: ${workOrder.title}`,
+        heading: "A work order has been assigned to you",
+        message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
+        details: [
+          { label: "Work order", value: workOrder.title },
+          { label: "Status", value: workOrder.status },
+        ],
+      });
+    }
+  }
+  return workOrder;
 }
 
 export async function getWorkOrders(
@@ -188,7 +205,7 @@ export async function updateWorkOrder(
     await validateCustomer(workshopId, input.customerId);
   }
 
-  return prisma.$transaction(async (tx) => {
+  const workOrder = await prisma.$transaction(async (tx) => {
     const existing = await tx.workOrder.findFirst({
       where: {
         id: workOrderId,
@@ -228,24 +245,25 @@ export async function updateWorkOrder(
       tx
     );
 
-    if (input.assignedToId !== undefined && input.assignedToId !== existing.assignedToId && input.assignedToId) {
-      const technicianEmail = await getUserEmail(input.assignedToId);
-      if (technicianEmail) {
-        await sendWorkflowEmail({
-          to: technicianEmail,
-          subject: `Work order assigned: ${workOrder.title}`,
-          heading: "A work order has been assigned to you",
-          message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
-          details: [
-            { label: "Work order", value: workOrder.title },
-            { label: "Status", value: workOrder.status },
-          ],
-        });
-      }
-    }
-
-    return workOrder;
+    return { workOrder, previousAssigneeId: existing.assignedToId };
   });
+
+  if (input.assignedToId !== undefined && input.assignedToId !== workOrder.previousAssigneeId && input.assignedToId) {
+    const technicianEmail = await getUserEmail(input.assignedToId);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Work order assigned: ${workOrder.workOrder.title}`,
+        heading: "A work order has been assigned to you",
+        message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
+        details: [
+          { label: "Work order", value: workOrder.workOrder.title },
+          { label: "Status", value: workOrder.workOrder.status },
+        ],
+      });
+    }
+  }
+  return workOrder.workOrder;
 }
 
 export async function updateWorkOrderStatus(
@@ -260,148 +278,97 @@ export async function updateWorkOrderStatus(
     case WorkOrderStatus.IN_PROGRESS:
       allowedCurrentStatuses = [WorkOrderStatus.OPEN];
       break;
-
     case WorkOrderStatus.COMPLETED:
       allowedCurrentStatuses = [WorkOrderStatus.IN_PROGRESS];
       break;
-
     case WorkOrderStatus.CANCELLED:
-      allowedCurrentStatuses = [
-        WorkOrderStatus.OPEN,
-        WorkOrderStatus.IN_PROGRESS,
-      ];
+      allowedCurrentStatuses = [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS];
       break;
-
     case WorkOrderStatus.OPEN:
-      throw new WorkOrderServiceError(
-        "A work order cannot be reopened through this operation",
-        409
-      );
+      throw new WorkOrderServiceError("A work order cannot be reopened through this operation", 409);
   }
 
-  return prisma.$transaction(async (tx) => {
+  const workOrder = await prisma.$transaction(async (tx) => {
     const result = await tx.workOrder.updateMany({
-      where: {
-        id: workOrderId,
-        workshopId,
-        status: {
-          in: allowedCurrentStatuses,
-        },
-      },
+      where: { id: workOrderId, workshopId, status: { in: allowedCurrentStatuses } },
       data: { status },
     });
 
     if (result.count === 0) {
       const existing = await tx.workOrder.findFirst({
-        where: {
-          id: workOrderId,
-          workshopId,
-        },
-        select: {
-          id: true,
-        },
+        where: { id: workOrderId, workshopId },
+        select: { id: true },
       });
-
-      if (!existing) {
-        throw new WorkOrderServiceError(
-          "Work order not found",
-          404
-        );
-      }
-
-      throw new WorkOrderServiceError(
-        "This status transition is not allowed",
-        409
-      );
+      if (!existing) throw new WorkOrderServiceError("Work order not found", 404);
+      throw new WorkOrderServiceError("This status transition is not allowed", 409);
     }
 
-    const workOrder = await tx.workOrder.findFirst({
-      where: {
-        id: workOrderId,
-        workshopId,
-      },
+    const updated = await tx.workOrder.findFirst({
+      where: { id: workOrderId, workshopId },
       include: {
         ...workOrderInclude,
         tasks: {
-          include: {
-            assignedTo: {
-              select: {
-                id: true,
-                name: true,
-              },
-            },
-          },
-          orderBy: {
-            createdAt: "asc",
-          },
+          include: { assignedTo: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "asc" },
         },
       },
     });
+    if (!updated) throw new WorkOrderServiceError("Work order not found", 404);
 
-    if (!workOrder) {
-      throw new WorkOrderServiceError(
-        "Work order not found",
-        404
-      );
-    }
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "STATUS_CHANGED",
+      entityType: "WORK_ORDER",
+      entityId: updated.id,
+      summary: `Changed work order "${updated.title}" status to ${status}`,
+      metadata: { newStatus: status },
+    }, tx);
 
-    await createActivityLog(
-      {
-        workshopId,
-        actorId,
-        action: "STATUS_CHANGED",
-        entityType: "WORK_ORDER",
-        entityId: workOrder.id,
-        summary: `Changed work order "${workOrder.title}" status to ${status}`,
-        metadata: {
-          newStatus: status,
-        },
-      },
-      tx
-    );
-
-    const customerProfile = workOrder.customerId
-      ? await tx.customer.findUnique({
-          where: { id: workOrder.customerId },
-          select: { userId: true },
-        })
-      : null;
-    const customerEmail = customerProfile?.userId
-      ? await getUserEmail(customerProfile.userId)
-      : null;
-    const roleEmails = status === WorkOrderStatus.COMPLETED
-      ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER])
-      : [];
-    const technicianEmail = workOrder.assignedToId
-      ? await getUserEmail(workOrder.assignedToId)
-      : null;
-    const recipients = [...new Set([
-      customerEmail,
-      ...(status === WorkOrderStatus.COMPLETED ? roleEmails : []),
-      ...(status === WorkOrderStatus.COMPLETED ? [technicianEmail] : []),
-    ].filter((email): email is string => Boolean(email)))];
-
-    if (recipients.length > 0) {
-      await sendWorkflowEmail({
-        to: recipients,
-        subject: status === WorkOrderStatus.COMPLETED
-          ? `Work completed: ${workOrder.title}`
-          : `Work order update: ${workOrder.title}`,
-        heading: status === WorkOrderStatus.COMPLETED
-          ? "The work order has been completed"
-          : "Your work order status has changed",
-        message: status === WorkOrderStatus.COMPLETED
-          ? "The technician has marked this work order as completed."
-          : `The work order status is now ${status.replace("_", " ").toLowerCase()}.`,
-        details: [
-          { label: "Work order", value: workOrder.title },
-          { label: "Status", value: status.replace("_", " ") },
-        ],
-      });
-    }
-
-    return workOrder;
+    return updated;
   });
+
+  const customerProfile = workOrder.customerId
+    ? await prisma.customer.findUnique({
+        where: { id: workOrder.customerId },
+        select: { userId: true },
+      })
+    : null;
+  const customerEmail = customerProfile?.userId
+    ? await getUserEmail(customerProfile.userId)
+    : null;
+  const roleEmails = status === WorkOrderStatus.COMPLETED
+    ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER])
+    : [];
+  const technicianEmail = status === WorkOrderStatus.COMPLETED && workOrder.assignedToId
+    ? await getUserEmail(workOrder.assignedToId)
+    : null;
+  const recipients = [...new Set([
+    customerEmail,
+    ...(status === WorkOrderStatus.COMPLETED ? roleEmails : []),
+    technicianEmail,
+  ].filter((email): email is string => Boolean(email)))];
+
+  if (recipients.length > 0) {
+    await sendWorkflowEmail({
+      to: recipients,
+      subject: status === WorkOrderStatus.COMPLETED
+        ? `Work completed: ${workOrder.title}`
+        : `Work order update: ${workOrder.title}`,
+      heading: status === WorkOrderStatus.COMPLETED
+        ? "The work order has been completed"
+        : "Your work order status has changed",
+      message: status === WorkOrderStatus.COMPLETED
+        ? "The technician has marked this work order as completed."
+        : `The work order status is now ${status.replace("_", " ").toLowerCase()}.`,
+      details: [
+        { label: "Work order", value: workOrder.title },
+        { label: "Status", value: status.replace("_", " ") },
+      ],
+    });
+  }
+
+  return workOrder;
 }
 
 export async function deleteWorkOrder(
