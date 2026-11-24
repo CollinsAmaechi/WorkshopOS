@@ -32,7 +32,7 @@ export default function LandingPage({ onContinue }: { onContinue: () => void }) 
           <a href="#capabilities">Platform</a>
           <a href="#workflow">How it works</a>
         </nav>
-        <div className="public-home-header-actions"><button type="button" className="public-home-theme-toggle" onClick={() => { const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = next; document.documentElement.style.colorScheme = next; window.localStorage.setItem('workshopos-theme', next); window.dispatchEvent(new CustomEvent('workshopos-theme-change', { detail: next })) }} aria-label="Toggle colour theme" title="Toggle colour theme"><span aria-hidden="true">◐</span><small>Theme</small></button><button type="button" className="public-home-signin" onClick={onContinue}>Sign in <span>→</span></button></div>
+        <div className="public-home-header-actions"><button type="button" className="public-home-signin" onClick={onContinue}>Sign in <span>→</span></button></div>
       </header>
 
       <section className="public-home-hero" id="home">
