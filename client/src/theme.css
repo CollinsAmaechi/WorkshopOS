@@ -852,3 +852,284 @@ html[data-theme="dark"] .footer {
     display: none !important;
   }
 }
+
+
+/* =========================================================
+   WORKSHOPOS — warm cream / fresh green product skin
+   Applied globally to staff, setup and customer experiences.
+========================================================= */
+:root {
+  color-scheme: light !important;
+  --ws-bg: #f5f2e9;
+  --ws-bg-deep: #eeeade;
+  --ws-sidebar: #fbfaf5;
+  --ws-surface: #fffefa;
+  --ws-surface-raised: #ffffff;
+  --ws-surface-soft: #f1f5ee;
+  --ws-border: #e2e7dc;
+  --ws-border-strong: #cbd8c8;
+  --ws-text: #303a33;
+  --ws-text-soft: #4c594f;
+  --ws-muted: #788278;
+  --ws-accent: #8fc69a;
+  --ws-accent-strong: #6fae7d;
+  --ws-accent-wash: #e8f2e7;
+  --ws-success: #6fae7d;
+  --ws-warning: #c69b52;
+  --ws-danger: #c8756e;
+  --ws-shadow: 0 14px 36px rgba(56, 69, 53, .09);
+  --ws-shadow-hover: 0 18px 42px rgba(56, 69, 53, .14);
+}
+html,
+html[data-theme="dark"],
+html[data-theme="light"] {
+  color-scheme: light !important;
+  background: #f5f2e9 !important;
+}
+html body,
+html[data-theme="dark"] body,
+html[data-theme="light"] body,
+html #root,
+html[data-theme="dark"] #root,
+html[data-theme="light"] #root {
+  background: #f5f2e9 !important;
+  color: #303a33 !important;
+}
+#root { min-height: 100dvh; isolation: isolate; }
+body {
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+.app-shell,
+html[data-theme] .app-shell,
+.main-content,
+html[data-theme] .main-content,
+.page-container,
+html[data-theme] .page-container,
+.customer-portal,
+html[data-theme] .customer-portal {
+  background: #f5f2e9 !important;
+  color: #303a33 !important;
+}
+.app-shell { min-height: 100dvh; height: auto; overflow: visible; }
+.main-content { min-width: 0; min-height: 100dvh; height: auto; overflow: visible; }
+.page-container { max-width: 1540px; overflow: visible; }
+
+/* Warm, light navigation */
+.sidebar,
+html[data-theme] .sidebar {
+  background: linear-gradient(160deg,#fffefa 0%,#f8f7ef 100%) !important;
+  color: #4c594f !important;
+  border-right: 1px solid #e2e7dc !important;
+  box-shadow: 8px 0 28px rgba(56,69,53,.06) !important;
+}
+.sidebar::after { background: linear-gradient(90deg,transparent,rgba(111,174,125,.24),transparent) !important; }
+.brand-copy strong,.workspace-info strong,.profile-info strong { color: #303a33 !important; }
+.brand-copy span,.workspace-info span,.profile-info span,.nav-label { color: #7b887b !important; }
+.brand-mark,.workspace-avatar,.profile-avatar {
+  background: linear-gradient(145deg,#d9edda,#a9d5ae) !important;
+  color: #315d3a !important;
+  border: 1px solid #c6dfc7 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(73,111,76,.10) !important;
+}
+.workspace-switcher { background: #fffefa !important; border-color: #e0e7dc !important; }
+.nav-item { color: #59675b !important; }
+.nav-item:hover { background: #edf4eb !important; color: #315d3a !important; }
+.nav-item.active {
+  color: #315d3a !important;
+  background: linear-gradient(100deg,#e4f1e3,#f2f7ef) !important;
+  box-shadow: inset 3px 0 #83bd8d,inset 0 0 0 1px rgba(111,174,125,.10) !important;
+}
+.sidebar-bottom { border-color: #e2e7dc !important; }
+.help-card { background: #f0f5ed !important; border-color: #dce8d9 !important; }
+.help-card strong { color: #3e5942 !important; }
+.help-card span,.help-icon { color: #718a73 !important; }
+.main-content { background: #f5f2e9 !important; }
+.topbar,
+html[data-theme] .topbar,
+.customer-topbar,
+html[data-theme] .customer-topbar {
+  background: rgba(255,254,250,.94) !important;
+  color: #303a33 !important;
+  border-color: #e2e7dc !important;
+  box-shadow: 0 5px 20px rgba(56,69,53,.05) !important;
+  backdrop-filter: blur(14px);
+}
+.topbar::after { background: linear-gradient(90deg,transparent,rgba(111,174,125,.22),transparent) !important; }
+.breadcrumb span:first-child,.breadcrumb-divider,.user-chevron { color: #89958a !important; }
+.breadcrumb strong,.topbar-user { color: #303a33 !important; }
+.search-box { background: #fffefa !important; border-color: #e0e7dc !important; color: #7b887b !important; }
+.search-box input { color: #303a33 !important; }
+.search-box input::placeholder { color: #9aa397 !important; }
+.search-box kbd { background: #f0f3ed !important; color: #788278 !important; }
+.icon-button { color: #647365 !important; }
+.icon-button:hover { color: #315d3a !important; }
+.topbar-divider { background: #e0e7dc !important; }
+
+/* Headings and dashboard surfaces */
+.page-container,
+:where(.wo-page,.ops-page,.sr-page,.supply-page,.tasks-page,.module-page,.extra-page) {
+  color: #4c594f !important;
+}
+.page-heading h1,.module-placeholder h1,
+.wo-header h1,.ops-heading h1,.sr-heading h1,.supply-heading h1,.tasks-heading h1,
+.module-page-heading h1,.extra-heading h1,
+.customer-welcome h1 {
+  color: #303a33 !important;
+}
+.page-heading h1 span { color: #6fae7d !important; }
+.page-description,.eyebrow,
+.wo-header p,.ops-heading p,.sr-heading p,.supply-heading p,.tasks-heading p,
+.module-page-heading p,.extra-heading p,.customer-welcome p,.customer-eyebrow {
+  color: #788278 !important;
+}
+.panel,.metric-card,.quick-card,.dashboard-grid > *, .module-placeholder,
+.wo-stat-card,.ops-table-wrap,.sr-summary article,.sr-card,.supply-summary article,.supply-card,
+.tasks-summary>div,.tasks-card,.module-card,.extra-card,.extra-report-grid article,
+.customer-stats article,.customer-card,.customer-workshop-grid article {
+  background: linear-gradient(155deg,#fffefa 0%,#fbfcf7 100%) !important;
+  border: 1px solid #e2e7dc !important;
+  color: #4c594f !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95),0 10px 28px rgba(56,69,53,.07) !important;
+}
+.metric-card,.panel,.quick-card { border-radius: 15px; }
+.metric-card::before,.panel::before,.quick-card::before {
+  background: linear-gradient(90deg,transparent,rgba(111,174,125,.24),transparent) !important;
+}
+.metric-top,.metric-note,.panel-heading p,.activity-line,.empty-state,
+.wo-stat-card span,.ops-total,.sr-summary span,.supply-summary span,.tasks-summary span,
+.module-card-heading p,.extra-card-head p,.extra-report-grid span,
+.customer-stats span,.customer-card-head p,.customer-workshops p {
+  color: #788278 !important;
+}
+.metric-value,.metric-card strong,.panel-heading h2,.section-heading h2,.quick-card strong,
+.wo-stat-card strong,.sr-summary strong,.supply-summary strong,.tasks-summary strong,
+.module-card-heading h2,.extra-card-head h2,.extra-report-grid strong,
+.customer-stats strong,.customer-card-head h2,.customer-workshops h2 {
+  color: #303a33 !important;
+}
+.metric-icon,.quick-icon,.module-icon,.empty-icon,.customer-workshop-icon {
+  background: #e8f2e7 !important;
+  color: #5d9869 !important;
+  border: 1px solid #d8e8d6 !important;
+}
+.text-button,.quick-arrow,.customer-user button,.customer-workshop-grid button { color: #5d9869 !important; }
+.text-button:hover,.quick-card:hover .quick-arrow { color: #315d3a !important; }
+
+/* Tables, form controls and dialogs */
+.table-wrap,.wo-table-wrap,.ops-table-wrap { border-color: #e2e7dc !important; }
+table,.wo-table,.ops-table { color: #4c594f !important; }
+thead,th,.wo-table-heading,.wo-table th,.ops-table th {
+  background: #f0f4ec !important;
+  color: #637263 !important;
+  border-color: #e2e7dc !important;
+}
+td,.wo-table td,.ops-table td { color: #4c594f !important; border-color: #e8ece4 !important; }
+tbody tr:hover,.wo-table tbody tr:hover,.ops-table tbody tr:hover { background: #f3f7f0 !important; }
+:where(.wo-toolbar select,.wo-search,.wo-form select,.wo-form input,.wo-form textarea,
+.ops-search,.ops-form input,.ops-form select,.sr-actions select,.supply-form input,.supply-form select,
+.tasks-form input,.tasks-form select,.tasks-form textarea,.module-form select,
+.customer-form input,.customer-form select,.customer-form textarea,
+input,select,textarea,.search-box,.setup-form input,.setup-form select) {
+  background: #fffefa !important;
+  color: #303a33 !important;
+  border-color: #dfe6dc !important;
+}
+:where(input,textarea,select)::placeholder { color: #9aa397 !important; }
+select option { background: #fffefa; color: #303a33; }
+:where(.wo-drawer,.wo-overlay,.ops-modal,.supply-modal,.tasks-modal,.customer-modal) {
+  background: #fffefa !important;
+  color: #303a33 !important;
+  border-color: #e2e7dc !important;
+  box-shadow: 0 22px 60px rgba(43,59,43,.18) !important;
+}
+:where(.wo-drawer-header,.ops-modal-heading,.customer-card-head) { border-color: #e2e7dc !important; }
+:where(.wo-close-btn,.ops-modal-heading>button) { background: #f0f4ec !important; color: #4c594f !important; }
+:where(.wo-detail-grid > div,.wo-task-item,.member-row,.activity-row,.supply-row,.task-row,.extra-row,
+.customer-request) { border-color: #e5eae1 !important; }
+:where(.wo-detail-grid strong,.wo-task-item strong,.member-main strong,.activity-row strong,
+.supply-main strong,.task-main strong,.extra-main strong,.customer-request h3) { color: #303a33 !important; }
+:where(.wo-detail-grid span,.wo-task-item span,.member-main span,.activity-row p,.activity-row time,
+.supply-main span,.supply-main small,.task-main span,.extra-main span,.customer-request>p,
+.customer-request-meta) { color: #788278 !important; }
+:where(.wo-view-btn,.ops-actions button,.supply-actions button,.secondary-button,.wo-secondary-btn,
+.wo-refresh-btn,.ops-refresh,.sr-refresh,.supply-refresh,.tasks-refresh,.module-refresh,
+.extra-heading>button,.customer-card-head>button) {
+  background: #f0f4ec !important;
+  color: #526b55 !important;
+  border: 1px solid #dfe8dc !important;
+}
+:where(.wo-view-btn:hover,.ops-actions button:hover,.supply-actions button:hover) { background: #e5f0e3 !important; }
+:where(.wo-badge,.ops-status,.sr-status,.supply-status,.extra-tag,.module-count,.role-pill) {
+  background: #edf4eb !important; color: #527b5a !important; border-color: #dce9d9 !important;
+}
+:where(.status-open,.supply-issued,.role-manager) { background: #edf2f8 !important; color: #58718b !important; }
+:where(.status-completed,.supply-approved,.role-owner,.sr-accepted) { background: #e6f3e5 !important; color: #4f8959 !important; }
+:where(.status-in_progress,.priority-medium,.priority-high,.sr-pending,.supply-pending,.role-technician) { background: #fbf2df !important; color: #9a7435 !important; }
+:where(.status-cancelled,.priority-urgent,.sr-rejected,.supply-rejected) { background: #faeae7 !important; color: #ad5c55 !important; }
+
+/* Green action buttons with a restrained polished highlight */
+.primary-button,.module-primary,.ops-primary,.sr-accept,.supply-primary,
+.supply-actions .supply-issue,.tasks-primary,.customer-primary,.wo-primary-btn,
+.setup-submit {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg,#a9d9ad 0%,#82bf8c 100%) !important;
+  color: #24452b !important;
+  border: 1px solid #8fc597 !important;
+  border-radius: 9px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.78),0 5px 14px rgba(91,145,99,.16) !important;
+}
+.primary-button::after,.module-primary::after,.ops-primary::after,.sr-accept::after,
+.supply-primary::after,.tasks-primary::after,.customer-primary::after,.wo-primary-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg,transparent 20%,rgba(255,255,255,.26) 48%,transparent 72%);
+  pointer-events: none;
+}
+.primary-button:hover,.module-primary:hover,.ops-primary:hover,.sr-accept:hover,
+.supply-primary:hover,.supply-actions .supply-issue:hover,.tasks-primary:hover,
+.customer-primary:hover,.wo-primary-btn:hover,.setup-submit:hover {
+  background: linear-gradient(145deg,#b8e2bb 0%,#8dca97 100%) !important;
+  color: #24452b !important;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85),0 8px 18px rgba(91,145,99,.20) !important;
+}
+button:disabled { opacity: .62; }
+
+/* Customer portal and first-run setup */
+.customer-portal { background: #f5f2e9 !important; color: #303a33 !important; }
+.customer-brand strong,.customer-user { color: #303a33 !important; }
+.customer-brand small { color: #718071 !important; border-color: #e2e7dc !important; }
+.customer-mark { background: linear-gradient(145deg,#d9edda,#a9d5ae) !important; color: #315d3a !important; }
+.customer-welcome h1,.customer-card-head h2,.customer-workshops h2,.customer-request h3 { color: #303a33 !important; }
+.customer-welcome p,.customer-card-head p,.customer-workshops p,.customer-request-meta { color: #788278 !important; }
+.customer-request { border-color: #e5eae1 !important; }
+.customer-modal-bg,.ops-modal-backdrop,.supply-modal-bg,.tasks-modal-bg,.wo-overlay {
+  background: rgba(39,55,41,.34) !important;
+  backdrop-filter: blur(8px);
+}
+.customer-form label,.ops-form label,.supply-form label,.tasks-form label,.module-form label { color: #526052 !important; }
+.customer-form-actions>button:first-child { background: #f0f4ec !important; color: #526052 !important; border-color: #dfe8dc !important; }
+.setup-screen {
+  background: radial-gradient(ellipse at 12% 8%,rgba(143,198,154,.18),transparent 38%),#f5f2e9 !important;
+  color: #303a33 !important;
+}
+.setup-container { background: #fffefa !important; border: 1px solid #e2e7dc !important; box-shadow: 0 18px 50px rgba(56,69,53,.10) !important; }
+.setup-sidebar { background: linear-gradient(155deg,#e9f3e7,#dcebd9) !important; color: #38543d !important; }
+.setup-sidebar h1,.setup-main h1,.setup-form-wrapper h2 { color: #303a33 !important; }
+.setup-sidebar p,.setup-description,.setup-security-note,.setup-bottom { color: #68776a !important; }
+.setup-step,.setup-eyebrow { color: #638d69 !important; }
+.setup-feature-icon { background: #d6ead5 !important; color: #4f8959 !important; }
+.footer { color: #849084 !important; border-color: #e2e7dc !important; }
+
+/* Prevent mobile viewport overscroll/layout changes from pulling the page back. */
+html { min-height: 100%; height: auto; overflow-x: hidden; overscroll-behavior-y: none; }
+body,#root,.app-shell,.main-content { height: auto !important; }
+@media (max-width: 800px) {
+  .app-shell { min-height: 100dvh !important; }
+  .main-content { min-height: 100dvh !important; }
+  .sidebar { overscroll-behavior: contain; }
+}
