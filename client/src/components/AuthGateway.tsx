@@ -58,7 +58,6 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
 
   function choosePath(path: EntryPath) {
     setEntryPath(path)
-    setMode('register')
     setError('')
   }
 
