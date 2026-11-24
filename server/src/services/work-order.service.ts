@@ -205,48 +205,33 @@ export async function updateWorkOrder(
     await validateCustomer(workshopId, input.customerId);
   }
 
-  const workOrder = await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
     const existing = await tx.workOrder.findFirst({
-      where: {
-        id: workOrderId,
-        workshopId,
-      },
-      select: {
-        id: true,
-        title: true,
-      },
+      where: { id: workOrderId, workshopId },
+      select: { id: true },
     });
 
     if (!existing) {
-      throw new WorkOrderServiceError(
-        "Work order not found",
-        404
-      );
+      throw new WorkOrderServiceError("Work order not found", 404);
     }
 
     const workOrder = await tx.workOrder.update({
-      where: {
-        id: workOrderId,
-      },
+      where: { id: workOrderId },
       data: input,
       include: workOrderInclude,
     });
 
-    await createActivityLog(
-      {
-        workshopId,
-        actorId,
-        action: "UPDATED",
-        entityType: "WORK_ORDER",
-        entityId: workOrder.id,
-        summary: `Updated work order: ${workOrder.title}`,
-      },
-      tx
-    );
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "UPDATED",
+      entityType: "WORK_ORDER",
+      entityId: workOrder.id,
+      summary: `Updated work order: ${workOrder.title}`,
+    }, tx);
 
     return workOrder;
   });
-}
 }
 
 export async function updateWorkOrderStatus(
