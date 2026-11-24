@@ -2967,3 +2967,15 @@ td {
   .gateway-proof > span,
   .gateway-theme-toggle { transition: none !important; }
 }
+
+
+/* Keep dashboard content from forcing the mobile viewport wider than the screen. */
+@media (max-width: 800px) {
+  .app-shell, .main-content, .page-container { min-width: 0; max-width: 100%; }
+  .page-container { overflow-x: clip; }
+  .topbar-left, .topbar-actions { min-width: 0; }
+  .topbar-actions { flex-wrap: nowrap; }
+  .page-heading { flex-wrap: wrap; }
+  .page-heading > * { min-width: 0; }
+  .dashboard-grid, .metrics-grid, .quick-grid { min-width: 0; }
+}
