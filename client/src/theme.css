@@ -1760,3 +1760,11 @@ html[data-theme] .customer-portal .customer-request-meta {
     animation: none !important;
   }
 }
+
+
+/* Keep button labels compact and medium-weight throughout WorkshopOS. */
+#root button {
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
