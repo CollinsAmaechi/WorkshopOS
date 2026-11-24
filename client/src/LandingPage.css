@@ -160,3 +160,37 @@ html[data-theme="dark"] .public-home-footer{color:#8793a0}
   .public-home-hero { padding-inline: 14px !important; }
   .public-home-copy h1 { font-size: 36px !important; letter-spacing: -1.8px !important; }
 }
+
+
+/* Keep the rotating headline in a fixed grid footprint so copy changes never
+   resize the hero or move the content below it. */
+.public-home-copy h1 .public-home-rotating-line {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2em;
+  margin: 0;
+  vertical-align: top;
+  font-style: normal;
+  line-height: .99;
+}
+.public-home-copy h1 .public-home-rotating-line > span {
+  grid-area: 1 / 1;
+  align-self: start;
+  visibility: hidden;
+  overflow-wrap: normal;
+}
+.public-home-copy h1 .public-home-rotating-line > span.is-active {
+  visibility: visible;
+  animation: public-home-phrase-enter .72s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes public-home-phrase-enter {
+  from { opacity: 0; transform: translate3d(0, .28em, 0); filter: blur(7px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@media (max-width: 600px) {
+  .public-home-copy h1 .public-home-rotating-line { min-height: 2.08em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-home-copy h1 .public-home-rotating-line > span.is-active { animation: none; }
+}
