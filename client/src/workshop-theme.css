@@ -135,7 +135,7 @@ button:disabled { opacity:.52; cursor:not-allowed; transform:none!important; }
 }
 .wo-table,.ops-table { background:transparent; }
 .wo-table tbody tr,.ops-table tbody tr { cursor:default; }
-.wo-modal-bg,.ops-modal-bg,.supply-modal-bg,.customer-modal-bg { background:rgba(0,0,0,.74)!important; backdrop-filter:blur(8px); }
+.wo-modal-bg,.ops-modal-bg,.supply-modal-bg,.customer-modal-bg { background:transparent!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; filter:none!important; }
 .wo-modal,.ops-modal,.supply-modal,.customer-modal { background:#202428!important; border:1px solid #414a54!important; color:var(--ws-text)!important; border-radius:16px!important; box-shadow:0 28px 80px rgba(0,0,0,.5)!important; }
 .wo-modal h2,.ops-modal h2,.supply-modal h2,.customer-modal h2,.module-card h2 { color:var(--ws-text)!important; }
 .wo-modal label,.ops-modal label,.supply-form label,.customer-form label { color:#c2cbd4!important; }
@@ -207,7 +207,7 @@ button:disabled { opacity:.52; cursor:not-allowed; transform:none!important; }
 }
 /* Module-specific overlays, badges and remaining shared primitives */
 .brand-mark--custom { background:#28323c!important; color:#b8d1e8!important; border-color:#465767!important; }
-.ops-modal-backdrop,.tasks-modal-bg,.wo-modal-backdrop,.wo-overlay,.customer-modal-bg,.supply-modal-bg { background:rgba(0,0,0,.76)!important; backdrop-filter:blur(9px); }
+.ops-modal-backdrop,.tasks-modal-bg,.wo-modal-backdrop,.wo-overlay,.customer-modal-bg,.supply-modal-bg { background:transparent!important; backdrop-filter:none!important; -webkit-backdrop-filter:none!important; filter:none!important; }
 .ops-modal,.tasks-modal,.wo-modal,.wo-detail-panel { background:#202428!important; color:var(--ws-text)!important; border:1px solid #414a54!important; border-radius:15px!important; box-shadow:0 28px 80px rgba(0,0,0,.52)!important; }
 .ops-modal-heading h2,.tasks-modal h2,.wo-modal h2,.wo-detail-panel h2 { color:var(--ws-text)!important; }
 .ops-form,.tasks-form,.wo-form { color:var(--ws-text-secondary); }
