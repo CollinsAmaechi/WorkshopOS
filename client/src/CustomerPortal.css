@@ -31,3 +31,30 @@
   .customer-stats span { font-size: 9px; }
   .customer-stats strong { font-size: 19px; }
 }
+
+/* Keep customer service-request cards readable at every viewport width. */
+.customer-request-list { width: 100%; min-width: 0; }
+.customer-request {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 20px 0;
+  border-top: 1px solid #e8eee8;
+}
+.customer-request-top { width: 100%; min-width: 0; align-items: flex-start; }
+.customer-request-top > div { flex: 1 1 auto; min-width: 0; }
+.customer-request h3 { overflow-wrap: anywhere; line-height: 1.4; }
+.customer-request > p { max-width: 100%; overflow-wrap: anywhere; white-space: pre-wrap; }
+.customer-status { flex: 0 0 auto; white-space: nowrap; }
+.customer-request-meta { min-width: 0; line-height: 1.5; }
+.customer-request-meta span { overflow-wrap: anywhere; }
+.customer-cancel { display: inline-flex; align-items: center; min-height: 32px; }
+@media (max-width: 700px) {
+  .customer-request { padding: 17px 0; }
+  .customer-request-top { flex-direction: row; gap: 10px; }
+  .customer-request-top > div { flex: 1 1 0; }
+  .customer-status { align-self: flex-start; }
+}
+@media (max-width: 420px) {
+  .customer-request-top { flex-direction: column; gap: 8px; }
+}
