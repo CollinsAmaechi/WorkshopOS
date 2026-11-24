@@ -226,23 +226,13 @@ function App() {
   const [showLanding, setShowLanding] = useState(() => window.sessionStorage.getItem('workshopos-show-landing') !== 'false')
   const [profileOpen, setProfileOpen] = useState(false)
   const [profilePinned, setProfilePinned] = useState(false)
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
-  const [searchQuery, setSearchQuery] = useState('')
+    const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
-    const syncTheme = (event: Event) => {
-      const next = (event as CustomEvent<'light' | 'dark'>).detail
-      if (next === 'light' || next === 'dark') setTheme(next)
-    }
-    window.addEventListener('workshopos-theme-change', syncTheme)
-    return () => window.removeEventListener('workshopos-theme-change', syncTheme)
+    document.documentElement.dataset.theme = 'light'
+    document.documentElement.style.colorScheme = 'light'
+    window.localStorage.setItem('workshopos-theme', 'light')
   }, [])
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
-    window.localStorage.setItem('workshopos-theme', theme)
-  }, [theme])
 
   useEffect(() => {
     setProfileOpen(false)
@@ -520,7 +510,7 @@ function App() {
   }
 
   if (!user) {
-    if (showLanding) return <LandingPage onContinue={() => { const savedTheme = window.localStorage.getItem('workshopos-theme'); if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme); setShowLanding(false) }} />
+    if (showLanding) return <LandingPage onContinue={() => setShowLanding(false)} />
     return <AuthGateway onAuthenticated={handleStaffAuthenticated} onCustomerAuthenticated={handleCustomerAuthenticated} onViewHome={() => setShowLanding(true)} />
   }
 
@@ -770,7 +760,7 @@ function App() {
   const firstName = user.name.trim().split(/\s+/)[0]
 
   return (
-    <div className={`app-shell theme-${theme}`}>
+    <div className="app-shell theme-light">
       {sidebarOpen && (
         <button
           className="sidebar-overlay"
@@ -827,7 +817,7 @@ function App() {
             </select>
           )}
 
-          <span className="switcher-arrow">⌄</span>
+          {workshops.length > 1 && <span className="switcher-arrow" aria-hidden="true">⌄</span>}
         </label>
 
         <nav className="navigation">
@@ -916,8 +906,6 @@ function App() {
               />
               <kbd>↵</kbd>
             </label>
-
-            <button type="button" className="theme-switch" onClick={() => setTheme(value => value === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}><span aria-hidden="true">{theme === 'light' ? '◐' : '☼'}</span><small>{theme === 'light' ? 'Dark' : 'Light'} mode</small></button>
 
             <button
               type="button"
