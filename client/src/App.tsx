@@ -890,7 +890,7 @@ function App() {
             </button>
 
             <div className="breadcrumb">
-              <button type="button" className="breadcrumb-home" onClick={() => setActivePage('home')}>WorkshopOS</button>
+              <button type="button" className="breadcrumb-home" onClick={() => setActivePage('overview')}>WorkshopOS</button>
               <span className="breadcrumb-divider">/</span>
               <strong>{titles[activePage] ?? 'Workspace'}</strong>
             </div>
