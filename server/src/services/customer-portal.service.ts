@@ -1,6 +1,7 @@
 import { AccountType, Role, ServiceRequestStatus } from "@prisma/client";
 import { prisma } from "../config/database";
 import { createActivityLog } from "./activity.service";
+import { getUserEmail, sendWorkflowEmail, sendWorkshopRoleEmail } from "./email.service";
 import type {
   CreateServiceRequestInput,
   ReviewServiceRequestInput,
@@ -104,7 +105,7 @@ export async function createCustomerServiceRequest(
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  const serviceRequest = await prisma.$transaction(async (tx) => {
   const customer = await tx.customer.upsert({
     where: {
       workshopId_userId: { workshopId, userId },
@@ -152,6 +153,18 @@ export async function createCustomerServiceRequest(
   await createActivityLog({ workshopId, actorId: userId, action: "CREATED", entityType: "SERVICE_REQUEST", entityId: serviceRequest.id, summary: `Submitted service request: ${serviceRequest.title}` }, tx);
   return serviceRequest;
   });
+
+  await sendWorkshopRoleEmail(workshopId, [Role.OWNER, Role.MANAGER], {
+    subject: `New customer request: ${serviceRequest.title}`,
+    heading: "A new service request needs review",
+    message: `${user.name} submitted a service request to ${workshop.name}.`,
+    details: [
+      { label: "Customer", value: user.name },
+      { label: "Request", value: serviceRequest.title },
+      { label: "Status", value: "Pending review" },
+    ],
+  });
+  return serviceRequest;
 }
 
 export async function getCustomerServiceRequests(userId: string) {
@@ -301,6 +314,7 @@ export async function reviewWorkshopServiceRequest(
     select: {
       id: true,
       customerId: true,
+      requestedById: true,
       title: true,
       description: true,
       status: true,
@@ -320,7 +334,7 @@ export async function reviewWorkshopServiceRequest(
   }
 
   if (input.decision === "REJECTED") {
-    return prisma.$transaction(async (tx) => {
+    const rejectedRequest = await prisma.$transaction(async (tx) => {
     const rejected = await tx.serviceRequest.updateMany({
       where: {
         id: requestId,
@@ -341,6 +355,21 @@ export async function reviewWorkshopServiceRequest(
     await createActivityLog({ workshopId, actorId, action: "REJECTED", entityType: "SERVICE_REQUEST", entityId: requestId, summary: `Rejected service request: ${request.title}` }, tx);
     return rejectedRequest;
     });
+
+    const customerEmail = await getUserEmail(request.requestedById);
+    if (customerEmail) {
+      await sendWorkflowEmail({
+        to: customerEmail,
+        subject: `Service request update: ${request.title}`,
+        heading: "Your service request was not accepted",
+        message: `The workshop has reviewed your request and declined it. You can contact the workshop if you need clarification.`,
+        details: [
+          { label: "Request", value: request.title },
+          { label: "Status", value: "Rejected" },
+        ],
+      });
+    }
+    return rejectedRequest;
   }
 
   const assignedTechnicianId =
@@ -366,7 +395,7 @@ export async function reviewWorkshopServiceRequest(
     }
   }
 
-  return prisma.$transaction(async (tx) => {
+  const acceptedResult = await prisma.$transaction(async (tx) => {
     const accepted = await tx.serviceRequest.updateMany({
       where: {
         id: requestId,
@@ -409,6 +438,39 @@ export async function reviewWorkshopServiceRequest(
       workOrder,
     };
   });
+
+  const customerEmail = await getUserEmail(request.requestedById);
+  if (customerEmail) {
+    await sendWorkflowEmail({
+      to: customerEmail,
+      subject: `Your request was accepted: ${request.title}`,
+      heading: "Your service request has been accepted",
+      message: "The workshop has accepted your request and created a work order.",
+      details: [
+        { label: "Request", value: request.title },
+        { label: "Status", value: "Accepted" },
+        { label: "Work order", value: acceptedResult.workOrder.id },
+      ],
+    });
+  }
+
+  if (assignedTechnicianId) {
+    const technicianEmail = await getUserEmail(assignedTechnicianId);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `New work order assigned: ${request.title}`,
+        heading: "A work order has been assigned to you",
+        message: "A customer service request was accepted and assigned to you. Open WorkshopOS to review the work order and next steps.",
+        details: [
+          { label: "Work order", value: request.title },
+          { label: "Status", value: "Open" },
+        ],
+      });
+    }
+  }
+
+  return acceptedResult;
 }
 
 
