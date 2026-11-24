@@ -1768,3 +1768,189 @@ html[data-theme] .customer-portal .customer-request-meta {
   font-weight: 500 !important;
   letter-spacing: 0 !important;
 }
+
+/* =========================================================
+   WORKSHOPOS — locked warm-cream / charcoal surface system
+   Green is reserved exclusively for primary actions and CTAs.
+========================================================= */
+:root {
+  color-scheme: light !important;
+  --ws-bg: #F7F3EA !important;
+  --ws-bg-deep: #F7F3EA !important;
+  --ws-sidebar: #F7F3EA !important;
+  --ws-surface: #F7F3EA !important;
+  --ws-surface-raised: #F7F3EA !important;
+  --ws-surface-soft: #F7F3EA !important;
+  --ws-border: #DED8CC !important;
+  --ws-border-strong: #CFC7B9 !important;
+  --ws-text: #292D2B !important;
+  --ws-text-soft: #292D2B !important;
+  --ws-muted: #625F58 !important;
+  --ws-accent: #28594C !important;
+  --ws-accent-strong: #28594C !important;
+  --ws-accent-wash: #EEE8DC !important;
+}
+html, html[data-theme], html[data-theme="dark"], html[data-theme="light"],
+body, #root, #root > *, .app-shell, .main-content, .page-container,
+.customer-portal, .setup-screen, .app-loading {
+  color-scheme: light !important;
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+}
+.sidebar, html[data-theme] .sidebar,
+.topbar, html[data-theme] .topbar,
+.customer-topbar, html[data-theme] .customer-topbar,
+.setup-container, .setup-sidebar, .setup-main, .setup-form-wrapper,
+.account-menu, .help-page-grid article, .help-contact-note,
+.panel, .metric-card, .quick-card, .dashboard-grid > *, .module-placeholder,
+.wo-stat-card, .ops-table-wrap, .sr-summary article, .sr-card,
+.supply-summary article, .supply-card, .tasks-summary > div, .tasks-card,
+.module-card, .extra-card, .extra-report-grid article,
+.customer-stats article, .customer-card, .customer-workshop-grid article,
+.wo-drawer, .wo-overlay, .wo-modal, .wo-detail-panel,
+.ops-modal, .supply-modal, .tasks-modal, .customer-modal,
+.gateway, .gateway-main, .gateway-path, .gateway-path.is-active,
+.gateway-proof > span, .gateway-proof > span > b {
+  background: #F7F3EA !important;
+  background-image: none !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+.sidebar::after, .topbar::after, .metric-card::before, .panel::before,
+.quick-card::before, .gateway-main::after {
+  display: none !important;
+  background: none !important;
+}
+.brand-mark, .workspace-avatar, .profile-avatar, .customer-mark,
+.metric-icon, .quick-icon, .module-icon, .empty-icon,
+.customer-workshop-icon, .gateway-path-icon, .gateway-step,
+.help-icon {
+  background: #EEE8DC !important;
+  background-image: none !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+.nav-item, .nav-item:hover, .nav-item.active,
+.workspace-switcher, .help-card, .profile-menu,
+.search-box, .search-box kbd, .account-menu,
+thead, th, .wo-table-heading, .wo-table th, .ops-table th,
+tbody tr:hover, .wo-table tbody tr:hover, .ops-table tbody tr:hover,
+.wo-close-btn, .ops-modal-heading > button,
+.wo-view-btn, .ops-actions button, .supply-actions button,
+.secondary-button, .wo-secondary-btn, .wo-refresh-btn, .ops-refresh,
+.sr-refresh, .supply-refresh, .tasks-refresh, .module-refresh,
+.extra-heading > button, .customer-card-head > button,
+.customer-form-actions > button:first-child {
+  background: #F7F3EA !important;
+  background-image: none !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+input, select, textarea,
+.wo-toolbar select, .wo-search, .wo-form select, .wo-form input, .wo-form textarea,
+.ops-search, .ops-form input, .ops-form select, .sr-actions select,
+.supply-form input, .supply-form select, .tasks-form input, .tasks-form select,
+.tasks-form textarea, .module-form select, .customer-form input,
+.customer-form select, .customer-form textarea, .gateway-form input,
+.setup-form input, .setup-form select {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+select option { background: #F7F3EA !important; color: #292D2B !important; }
+h1, h2, h3, h4, strong, .brand-copy strong, .workspace-info strong,
+.profile-info strong, .breadcrumb strong, .topbar-user,
+.page-heading h1, .module-placeholder h1, .wo-header h1,
+.ops-heading h1, .sr-heading h1, .supply-heading h1, .tasks-heading h1,
+.module-page-heading h1, .extra-heading h1, .customer-welcome h1,
+.customer-card-head h2, .customer-workshops h2, .customer-request h3,
+.gateway-heading h2, .gateway-form-heading h3, .gateway-story h1,
+.gateway-brand span, .gateway-mobile-brand strong {
+  color: #292D2B !important;
+}
+p, small, label, .page-description, .eyebrow, .nav-label,
+.metric-top, .metric-note, .panel-heading p, .section-heading p,
+.wo-header p, .ops-heading p, .sr-heading p, .supply-heading p,
+.tasks-heading p, .module-page-heading p, .extra-heading p,
+.customer-welcome p, .customer-eyebrow, .customer-card-head p,
+.customer-request-meta, .gateway-heading > p, .gateway-form-heading p,
+.gateway-switch, .gateway-security, .gateway-form label {
+  color: #625F58 !important;
+}
+:where(.wo-badge,.ops-status,.sr-status,.supply-status,.extra-tag,
+.module-count,.role-pill,.status-open,.status-completed,.status-in_progress,
+.status-cancelled,.priority-medium,.priority-high,.priority-urgent,
+.sr-pending,.sr-accepted,.sr-rejected,.supply-issued,.supply-approved,
+.supply-pending,.supply-rejected,.role-manager,.role-owner,.role-technician,
+.customer-status) {
+  background: #EEE8DC !important;
+  color: #625F58 !important;
+  border-color: #DED8CC !important;
+}
+.wo-notice, .sr-notice, .supply-notice, .tasks-notice,
+.module-notice, .customer-notice {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+}
+.customer-request-description { background: #EEE8DC !important; color: #292D2B !important; }
+.customer-modal-bg, .ops-modal-backdrop, .supply-modal-bg,
+.tasks-modal-bg, .wo-overlay {
+  background: rgba(41,45,43,.34) !important;
+}
+
+/* Green is used only for primary action buttons and calls to action. */
+.primary-button, .module-primary, .ops-primary, .sr-accept,
+.supply-primary, .supply-actions .supply-issue, .tasks-primary,
+.customer-primary, .wo-primary-btn, .setup-submit, .gateway-submit,
+.auth-submit, .gateway-cta, .landing-cta {
+  background: #28594C !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  border: 1px solid #28594C !important;
+  box-shadow: none !important;
+}
+.primary-button:hover, .module-primary:hover, .ops-primary:hover,
+.sr-accept:hover, .supply-primary:hover, .supply-actions .supply-issue:hover,
+.tasks-primary:hover, .customer-primary:hover, .wo-primary-btn:hover,
+.setup-submit:hover, .gateway-submit:hover:not(:disabled),
+.auth-submit:hover, .gateway-cta:hover, .landing-cta:hover {
+  background: #1D463B !important;
+  color: #FFFFFF !important;
+  border-color: #1D463B !important;
+}
+button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accept)
+:not(.supply-primary):not(.supply-issue):not(.tasks-primary):not(.customer-primary)
+:not(.wo-primary-btn):not(.setup-submit):not(.gateway-submit):not(.auth-submit)
+:not(.gateway-cta):not(.landing-cta) {
+  color: #292D2B;
+}
+.gateway-visual {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+}
+.gateway-visual-image, .gateway-visual-shade, .gateway-depth-scene,
+.gateway-depth-object, .gateway-proof, .gateway-visual-caption,
+.gateway-photo-credit { display: none !important; }
+.gateway-brand span, .gateway-story h1, .gateway-story > p,
+.gateway-proof span, .gateway-visual-caption { color: #292D2B !important; }
+.gateway .brand-mark { background: #EEE8DC !important; color: #292D2B !important; }
+.gateway-theme-toggle, .auth-outline-button {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+.gateway-path:hover, .gateway-path.is-active,
+.nav-item:hover, .nav-item.active,
+.help-card:hover, .account-menu > button:hover,
+.profile-menu:hover, .customer-card-head > button:hover {
+  background: #EEE8DC !important;
+  color: #292D2B !important;
+  border-color: #CFC7B9 !important;
+  box-shadow: none !important;
+}
