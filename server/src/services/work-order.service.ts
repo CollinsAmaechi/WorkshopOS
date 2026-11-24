@@ -214,7 +214,6 @@ export async function updateWorkOrder(
       select: {
         id: true,
         title: true,
-        assignedToId: true,
       },
     });
 
@@ -245,25 +244,9 @@ export async function updateWorkOrder(
       tx
     );
 
-    return { workOrder, previousAssigneeId: existing.assignedToId };
+    return workOrder;
   });
-
-  if (input.assignedToId !== undefined && input.assignedToId !== workOrder.previousAssigneeId && input.assignedToId) {
-    const technicianEmail = await getUserEmail(input.assignedToId);
-    if (technicianEmail) {
-      await sendWorkflowEmail({
-        to: technicianEmail,
-        subject: `Work order assigned: ${workOrder.workOrder.title}`,
-        heading: "A work order has been assigned to you",
-        message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
-        details: [
-          { label: "Work order", value: workOrder.workOrder.title },
-          { label: "Status", value: workOrder.workOrder.status },
-        ],
-      });
-    }
-  }
-  return workOrder.workOrder;
+}
 }
 
 export async function updateWorkOrderStatus(
