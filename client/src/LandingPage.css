@@ -88,3 +88,75 @@ html[data-theme="dark"] .public-home-capability-grid h3{color:#e9eef3}
 html[data-theme="dark"] .public-home-workflow{background:#1b222a;border-color:#303b47}
 html[data-theme="dark"] .public-home-footer{color:#8793a0}
 @media(prefers-reduced-motion:reduce){.public-home-window,.public-home-float{animation:none}}
+
+
+/* Mobile-first refinements for the public landing page. */
+@media (max-width: 600px) {
+  .public-home { width: 100%; overflow-x: clip !important; }
+  .public-home-header {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 14px !important;
+    gap: 10px;
+  }
+  .public-home-brand { gap: 8px; font-size: 16px; white-space: nowrap; }
+  .public-home-brand .brand-mark--custom { width: 30px; height: 30px; border-radius: 8px; }
+  .public-home-header-actions { gap: 7px; flex: 0 0 auto; }
+  .public-home-theme-toggle { min-height: 38px; padding: 7px 9px; }
+  .public-home-signin { min-height: 38px; padding: 9px 12px; font-size: 13px; }
+  .public-home-hero {
+    width: 100%;
+    grid-template-columns: minmax(0,1fr);
+    gap: 34px;
+    padding: 46px 18px 48px !important;
+  }
+  .public-home-copy h1 {
+    margin: 18px 0 16px;
+    font-size: clamp(37px, 10.2vw, 48px) !important;
+    line-height: 1.04;
+    letter-spacing: -2.3px !important;
+    overflow-wrap: normal;
+  }
+  .public-home-copy h1 em { white-space: normal; }
+  .public-home-copy > p { font-size: 15px; line-height: 1.7; }
+  .public-home-actions { align-items: stretch; flex-wrap: wrap; gap: 14px; margin-top: 25px; }
+  .public-home-actions button { min-height: 46px; }
+  .public-home-proof { gap: 8px 10px; margin-top: 30px; font-size: 9px; letter-spacing: .7px; }
+  .public-home-visual { width: 100%; max-width: 100%; min-width: 0; padding: 0 5px 24px; }
+  .public-home-window { width: 100%; transform: none; animation: none; border-radius: 12px; }
+  .public-home-windowbody { grid-template-columns: 42px minmax(0,1fr); min-height: 220px; }
+  .public-home-windowbody > aside { gap: 15px; padding: 14px 0; }
+  .public-home-windowbody > aside > i { width: 17px; height: 17px; }
+  .public-home-preview { min-width: 0; padding: 15px 11px; gap: 10px; }
+  .public-home-preview > strong { font-size: 15px; }
+  .public-home-preview-metrics { gap: 5px; }
+  .public-home-preview-metrics i { height: 48px; }
+  .public-home-preview-panels { gap: 5px; }
+  .public-home-preview-panels i { height: 72px; }
+  .public-home-float { padding: 9px 10px; grid-template-columns: 28px minmax(0,1fr); column-gap: 7px; animation: none; }
+  .public-home-float b { width: 27px; height: 27px; }
+  .public-home-float span { font-size: 9px; }
+  .public-home-float strong { font-size: 11px; }
+  .public-home-float-one { left: 0; top: -12px; }
+  .public-home-float-two { right: 0; bottom: -2px; }
+  .public-home-capabilities { padding: 54px 18px 60px !important; }
+  .public-home-section-heading h2 { font-size: clamp(29px, 8vw, 36px); letter-spacing: -1.3px; }
+  .public-home-section-heading h2 br { display: none; }
+  .public-home-capability-grid { grid-template-columns: minmax(0,1fr); gap: 10px; margin-top: 28px; }
+  .public-home-capability-grid article { min-height: 0; padding: 19px; }
+  .public-home-capability-grid h3 { margin: 22px 0 8px; }
+  .public-home-workflow { padding: 42px 18px !important; grid-template-columns: minmax(0,1fr); gap: 15px; }
+  .public-home-workflow h2 { font-size: clamp(28px, 8vw, 35px); letter-spacing: -1.2px; }
+  .public-home-workflow h2 br { display: none; }
+  .public-home-workflow button { justify-self: stretch !important; min-height: 46px; }
+  .public-home-footer { gap: 12px; padding: 22px 18px !important; }
+}
+@media (max-width: 360px) {
+  .public-home-header { padding-inline: 10px !important; }
+  .public-home-brand { font-size: 14px; }
+  .public-home-brand .brand-mark--custom { width: 27px; height: 27px; }
+  .public-home-theme-toggle { padding-inline: 7px; }
+  .public-home-signin { padding-inline: 9px; }
+  .public-home-hero { padding-inline: 14px !important; }
+  .public-home-copy h1 { font-size: 36px !important; letter-spacing: -1.8px !important; }
+}
