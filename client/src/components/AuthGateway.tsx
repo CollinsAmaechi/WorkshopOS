@@ -13,7 +13,6 @@ type EntryPath = 'owner' | 'team' | 'customer'
 export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
-  const theme = 'light' as const
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
