@@ -234,7 +234,7 @@ tbody tr:hover { background: rgba(139,169,200,.07); }
 .customer-request>p,.customer-empty { color: #9aa6b3; }
 .customer-workshop-icon { background: var(--ws-accent-wash); color: var(--ws-accent-strong); }
 .customer-modal-bg,.ops-modal-backdrop,.supply-modal-bg,.tasks-modal-bg,.wo-overlay {
-  background: rgba(4,7,10,.76); backdrop-filter: blur(7px);
+  background: rgba(4,7,10,.76); backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
 .customer-form label,.ops-form label,.supply-form label,.tasks-form label,.module-form label { color: #c0cad4; }
 .customer-form-actions>button:first-child { background: #252e38; color: #d4dde6; border-color: #414c59; }
@@ -1108,8 +1108,7 @@ button:disabled { opacity: .62; }
 .customer-welcome p,.customer-card-head p,.customer-workshops p,.customer-request-meta { color: #788278 !important; }
 .customer-request { border-color: #e5eae1 !important; }
 .customer-modal-bg,.ops-modal-backdrop,.supply-modal-bg,.tasks-modal-bg,.wo-overlay {
-  background: rgba(39,55,41,.34) !important;
-  backdrop-filter: blur(8px);
+  background:rgba(41,45,43,.12) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
 .customer-form label,.ops-form label,.supply-form label,.tasks-form label,.module-form label { color: #526052 !important; }
 .customer-form-actions>button:first-child { background: #f0f4ec !important; color: #526052 !important; border-color: #dfe8dc !important; }
@@ -2237,7 +2236,7 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
   background:#F7F3EA !important; color:#292D2B !important; border-color:#DED8CC !important;
 }
 .customer-modal-bg,.ops-modal-backdrop,.supply-modal-bg,.tasks-modal-bg,.wo-overlay {
-  background:rgba(41,45,43,.38) !important; backdrop-filter:blur(4px);
+  background:rgba(41,45,43,.12) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
 }
 .customer-request-description { background:#EEE8DC !important; color:#49463F !important; }
 .customer-workshops { padding:clamp(18px,3vw,28px) !important; }
