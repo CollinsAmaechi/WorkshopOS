@@ -8,6 +8,7 @@ import {
 
 import { prisma } from "../config/database";
 import { createActivityLog } from "./activity.service";
+import { getUserEmail, sendWorkflowEmail, sendWorkshopRoleEmail } from "./email.service";
 
 export class AssignmentRequestError extends Error {
   constructor(
@@ -48,6 +49,7 @@ export async function requestWorkOrder(
     },
     select: {
       id: true,
+      title: true,
       assignedToId: true,
       status: true,
     },
@@ -68,7 +70,7 @@ export async function requestWorkOrder(
   }
 
   // Reuse a previous rejected request instead of creating a duplicate.
-  return prisma.$transaction(async (tx) => {
+  const request = await prisma.$transaction(async (tx) => {
   const request = await tx.workOrderAssignmentRequest.upsert({
     where: {
       workOrderId_userId: {
@@ -95,6 +97,17 @@ export async function requestWorkOrder(
   await createActivityLog({ workshopId, actorId: userId, action: "REQUESTED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Requested an unassigned work order", metadata: { workOrderId } }, tx);
   return request;
   });
+
+  await sendWorkshopRoleEmail(workshopId, [Role.OWNER, Role.MANAGER], {
+    subject: `Technician requested work: ${workOrder.title}`,
+    heading: "A technician requested an open work order",
+    message: "A technician has requested to take an unassigned work order. Review the request in WorkshopOS.",
+    details: [
+      { label: "Work order", value: workOrder.title },
+      { label: "Status", value: "Awaiting approval" },
+    ],
+  });
+  return request;
 }
 
 // Technicians can see only their own requests.
@@ -169,7 +182,7 @@ export async function approveAssignmentRequest(
   requestId: string,
   actorId: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const assignedWorkOrder = await prisma.$transaction(async (tx) => {
     const request = await tx.workOrderAssignmentRequest.findFirst({
       where: {
         id: requestId,
@@ -275,8 +288,25 @@ export async function approveAssignmentRequest(
 
     await createActivityLog({ workshopId, actorId, action: "APPROVED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Approved technician work order assignment request", metadata: { workOrderId: request.workOrderId, assignedToId: request.userId } }, tx);
     await createActivityLog({ workshopId, actorId, action: "ASSIGNED", entityType: "WORK_ORDER", entityId: request.workOrderId, summary: "Assigned work order to technician", metadata: { assignedToId: request.userId, assignmentRequestId: request.id } }, tx);
-    return tx.workOrder.findFirst({ where: { id: request.workOrderId, workshopId }, include: { assignedTo: { select: { id: true, name: true } } } });
+    return tx.workOrder.findFirst({ where: { id: request.workOrderId, workshopId }, select: { id: true, title: true, assignedTo: { select: { id: true, name: true } } } });
   });
+
+  if (assignedWorkOrder?.assignedTo) {
+    const technicianEmail = await getUserEmail(assignedWorkOrder.assignedTo.id);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Work order assigned: ${assignedWorkOrder.title}`,
+        heading: "Your work order assignment was approved",
+        message: "You have been assigned this work order. Sign in to WorkshopOS to review the details and begin work.",
+        details: [
+          { label: "Work order", value: assignedWorkOrder.title },
+          { label: "Status", value: "Open" },
+        ],
+      });
+    }
+  }
+  return assignedWorkOrder;
 }
 
 
@@ -287,7 +317,7 @@ export async function rejectAssignmentRequest(
   requestId: string,
   actorId: string
 ) {
-  return prisma.$transaction(async (tx) => {
+  const rejectedRequest = await prisma.$transaction(async (tx) => {
   const request = await tx.workOrderAssignmentRequest.findFirst({
     where: {
       id: requestId,
@@ -297,7 +327,9 @@ export async function rejectAssignmentRequest(
     },
     select: {
       id: true,
+      userId: true,
       status: true,
+      workOrder: { select: { title: true } },
     },
   });
 
@@ -336,6 +368,21 @@ export async function rejectAssignmentRequest(
   }
 
   await createActivityLog({ workshopId, actorId, action: "REJECTED", entityType: "WORK_ORDER_ASSIGNMENT_REQUEST", entityId: request.id, summary: "Rejected technician work order assignment request" }, tx);
-  return result;
+  return { result, userId: request.userId, title: request.workOrder.title };
   });
+
+  const technicianEmail = await getUserEmail(rejectedRequest.userId);
+  if (technicianEmail) {
+    await sendWorkflowEmail({
+      to: technicianEmail,
+      subject: `Work order request declined: ${rejectedRequest.title}`,
+      heading: "Your work order request was declined",
+      message: "Your request to take this work order was not approved. You can check WorkshopOS for other available work.",
+      details: [
+        { label: "Work order", value: rejectedRequest.title },
+        { label: "Decision", value: "Rejected" },
+      ],
+    });
+  }
+  return rejectedRequest.result;
 }
