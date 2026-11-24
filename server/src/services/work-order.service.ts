@@ -336,9 +336,9 @@ export async function updateWorkOrderStatus(
     : null;
   const customerEmail = customerProfile?.userId
     ? await getUserEmail(customerProfile.userId)
-    : null;
+    : workOrder.customer?.email ?? null;
   const roleEmails = status === WorkOrderStatus.COMPLETED
-    ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER])
+    ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER, Role.TECHNICIAN, Role.STOREKEEPER])
     : [];
   const technicianEmail = status === WorkOrderStatus.COMPLETED && workOrder.assignedToId
     ? await getUserEmail(workOrder.assignedToId)
