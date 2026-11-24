@@ -210,6 +210,19 @@ export async function reviewSupplyRequest(
       ],
     });
   }
+
+  if (input.decision === "APPROVED") {
+    await sendWorkshopRoleEmail(workshopId, [Role.STOREKEEPER], {
+      subject: `Approved supply request ready to issue: ${reviewed.itemName}`,
+      heading: "A supply request was approved",
+      message: "The manager approved this equipment request. Please issue the approved quantity to the technician in WorkshopOS.",
+      details: [
+        { label: "Item", value: reviewed.itemName },
+        { label: "Approved quantity", value: String(reviewed.request.quantityApproved ?? 0) },
+        { label: "Status", value: "Approved — awaiting issue" },
+      ],
+    });
+  }
   return reviewed.request;
 }
 
