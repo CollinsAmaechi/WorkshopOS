@@ -216,9 +216,9 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState('overview')
+  const [activePage, setActivePage] = useState(() => window.sessionStorage.getItem('workshopos-active-page') || 'overview')
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [showLanding, setShowLanding] = useState(true)
+  const [showLanding, setShowLanding] = useState(() => window.sessionStorage.getItem('workshopos-show-landing') !== 'false')
   const [profileOpen, setProfileOpen] = useState(false)
   const [profilePinned, setProfilePinned] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
@@ -243,6 +243,14 @@ function App() {
     setProfileOpen(false)
     setProfilePinned(false)
   }, [activePage])
+
+  useEffect(() => {
+    window.sessionStorage.setItem('workshopos-active-page', activePage)
+  }, [activePage])
+
+  useEffect(() => {
+    window.sessionStorage.setItem('workshopos-show-landing', String(showLanding))
+  }, [showLanding])
 
   const [user, setUser] = useState<User | null>(null)
   const [customerUser, setCustomerUser] = useState<User | null>(null)
