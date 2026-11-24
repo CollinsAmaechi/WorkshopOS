@@ -272,3 +272,121 @@
   .customer-workshop-grid { grid-template-columns: 1fr; }
   .customer-workshop-grid article { min-height: 0; }
 }
+
+
+/* Customer portal: enforce the agreed warm-cream and charcoal visual system. */
+html[data-theme] .customer-portal,
+html[data-theme] .customer-topbar,
+html[data-theme] .customer-stats article,
+html[data-theme] .customer-card,
+html[data-theme] .customer-request,
+html[data-theme] .customer-workshop-grid article,
+html[data-theme] .customer-modal {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+}
+html[data-theme] .customer-topbar,
+html[data-theme] .customer-stats article,
+html[data-theme] .customer-card,
+html[data-theme] .customer-request,
+html[data-theme] .customer-workshop-grid article,
+html[data-theme] .customer-modal {
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+html[data-theme] .customer-brand strong,
+html[data-theme] .customer-user,
+html[data-theme] .customer-welcome h1,
+html[data-theme] .customer-card-head h2,
+html[data-theme] .customer-workshops h2,
+html[data-theme] .customer-request h3,
+html[data-theme] .customer-stats strong,
+html[data-theme] .customer-workshop-grid strong,
+html[data-theme] .customer-form label {
+  color: #292D2B !important;
+}
+html[data-theme] .customer-brand small,
+html[data-theme] .customer-welcome p,
+html[data-theme] .customer-eyebrow,
+html[data-theme] .customer-stats span,
+html[data-theme] .customer-card-head p,
+html[data-theme] .customer-workshops p,
+html[data-theme] .customer-request-meta,
+html[data-theme] .customer-request-description,
+html[data-theme] .customer-empty {
+  color: #625F58 !important;
+}
+html[data-theme] .customer-mark,
+html[data-theme] .customer-workshop-icon {
+  background: #EAE3D6 !important;
+  color: #292D2B !important;
+  border: 1px solid #D8D0C2 !important;
+}
+html[data-theme] .customer-primary,
+html[data-theme] .customer-user button,
+html[data-theme] .customer-card-head > button,
+html[data-theme] .customer-workshop-grid button,
+html[data-theme] .customer-form-actions > button,
+html[data-theme] .customer-cancel {
+  min-height: 34px;
+  padding: 0 12px !important;
+  border: 1px solid #CFC7B9 !important;
+  border-radius: 6px !important;
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+  box-shadow: none !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+html[data-theme] .customer-primary:hover,
+html[data-theme] .customer-card-head > button:hover,
+html[data-theme] .customer-form-actions > button:hover {
+  background: #EEE8DC !important;
+  border-color: #BDB4A5 !important;
+}
+html[data-theme] .customer-form input,
+html[data-theme] .customer-form select,
+html[data-theme] .customer-form textarea {
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+  border: 1px solid #D4CCBF !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+}
+html[data-theme] .customer-form input::placeholder,
+html[data-theme] .customer-form textarea::placeholder {
+  color: #89847A !important;
+}
+html[data-theme] .customer-form input:focus,
+html[data-theme] .customer-form select:focus,
+html[data-theme] .customer-form textarea:focus {
+  outline: 2px solid #BDB4A5 !important;
+  outline-offset: 1px;
+  border-color: #A79D8D !important;
+}
+html[data-theme] .customer-modal-bg {
+  background: rgba(41, 45, 43, .34) !important;
+  backdrop-filter: blur(5px);
+}
+html[data-theme] .customer-notice {
+  background: #F7F3EA !important;
+  border-color: #D4CCBF !important;
+  color: #292D2B !important;
+}
+html[data-theme] .customer-request-description {
+  background: #F1EBE0 !important;
+  color: #4D4A44 !important;
+}
+html[data-theme] .customer-status {
+  background: #EEE8DC !important;
+  border-color: #D8D0C2 !important;
+  color: #49463F !important;
+}
+html[data-theme] .customer-request-footer,
+html[data-theme] .customer-request {
+  border-color: #DED8CC !important;
+}
+html[data-theme] .customer-meta-label {
+  color: #777167 !important;
+}
