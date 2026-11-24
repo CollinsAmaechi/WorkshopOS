@@ -112,11 +112,25 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
           </div>
 
           <div className="gateway-heading">
-            <span className="gateway-kicker">YOUR WORKSPACE STARTS HERE</span>
-            <h2>{mode === 'login' ? 'Welcome back.' : 'How will you use WorkshopOS?'}</h2>
+            <span className="gateway-kicker">{mode === 'login' ? 'YOUR WORKSPACE IS READY' : 'GET STARTED WITH WORKSHOPOS'}</span>
+            <h2>{mode === 'login'
+              ? 'Welcome back.'
+              : entryPath === 'owner'
+                ? 'Set up your workshop.'
+                : entryPath === 'team'
+                  ? 'Join your team.'
+                  : 'Create your customer account.'}</h2>
             <p>{mode === 'login'
-              ? 'Sign in to continue to your workshop workspace.'
-              : 'Start with the account that fits your role. Your workspace and permissions follow from there.'}</p>
+              ? entryPath === 'owner'
+                ? 'Sign in to manage your workshop, team and daily operations.'
+                : entryPath === 'team'
+                  ? 'Sign in to continue to the workshop you were invited to join.'
+                  : 'Sign in to view your service requests and follow repair progress.'
+              : entryPath === 'owner'
+                ? 'Create an owner account, then set up your workshop workspace.'
+                : entryPath === 'team'
+                  ? 'Create your account with the invitation code provided by your workshop.'
+                  : 'Create an account to request services and keep track of your repairs.'}</p>
           </div>
 
           <div className="gateway-paths" role="group" aria-label="Choose how to join WorkshopOS">
@@ -139,8 +153,20 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
 
           <div className="gateway-form-heading">
             <div>
-              <h3>{mode === 'login' ? (entryPath === 'customer' ? 'Customer sign in' : 'Sign in to your account') : entryPath === 'owner' ? 'Create your owner account' : entryPath === 'customer' ? 'Create your customer account' : 'Join your workshop'}</h3>
-              <p>{entryPath === 'team' ? 'Your workshop owner assigns your role through the invitation.' : entryPath === 'customer' ? 'Find your workshop, request a service and follow its progress.' : 'You can create your workshop after your account is ready.'}</p>
+              <h3>{mode === 'login'
+                ? entryPath === 'owner' ? 'Owner sign in' : entryPath === 'team' ? 'Team member sign in' : 'Customer sign in'
+                : entryPath === 'owner' ? 'Create owner account' : entryPath === 'team' ? 'Create team account' : 'Create customer account'}</h3>
+              <p>{mode === 'login'
+                ? entryPath === 'owner'
+                  ? 'Use your owner credentials to open your workshop.'
+                  : entryPath === 'team'
+                    ? 'Use the account linked to your workshop invitation.'
+                    : 'Access your customer dashboard with your registered email.'
+                : entryPath === 'owner'
+                  ? 'Your account will be ready to create a workshop.'
+                  : entryPath === 'team'
+                    ? 'Enter your details and the invitation code from your workshop owner.'
+                    : 'Use your details to create a customer profile.'}</p>
             </div>
             <span className="gateway-step">01 / 02</span>
           </div>
