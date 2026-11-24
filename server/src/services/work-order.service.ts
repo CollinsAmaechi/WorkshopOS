@@ -5,6 +5,7 @@ import type {
 } from "../validations/work-order.validation";
 import { prisma } from "../config/database";
 import { createActivityLog } from "./activity.service";
+import { getUserEmail, getWorkshopRoleEmails, sendWorkflowEmail } from "./email.service";
 
 export class WorkOrderServiceError extends Error {
   constructor(
@@ -196,6 +197,7 @@ export async function updateWorkOrder(
       select: {
         id: true,
         title: true,
+        assignedToId: true,
       },
     });
 
@@ -225,6 +227,22 @@ export async function updateWorkOrder(
       },
       tx
     );
+
+    if (input.assignedToId !== undefined && input.assignedToId !== existing.assignedToId && input.assignedToId) {
+      const technicianEmail = await getUserEmail(input.assignedToId);
+      if (technicianEmail) {
+        await sendWorkflowEmail({
+          to: technicianEmail,
+          subject: `Work order assigned: ${workOrder.title}`,
+          heading: "A work order has been assigned to you",
+          message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
+          details: [
+            { label: "Work order", value: workOrder.title },
+            { label: "Status", value: workOrder.status },
+          ],
+        });
+      }
+    }
 
     return workOrder;
   });
@@ -341,6 +359,46 @@ export async function updateWorkOrderStatus(
       },
       tx
     );
+
+    const customerProfile = workOrder.customerId
+      ? await tx.customer.findUnique({
+          where: { id: workOrder.customerId },
+          select: { userId: true },
+        })
+      : null;
+    const customerEmail = customerProfile?.userId
+      ? await getUserEmail(customerProfile.userId)
+      : null;
+    const roleEmails = status === WorkOrderStatus.COMPLETED
+      ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER])
+      : [];
+    const technicianEmail = workOrder.assignedToId
+      ? await getUserEmail(workOrder.assignedToId)
+      : null;
+    const recipients = [...new Set([
+      customerEmail,
+      ...(status === WorkOrderStatus.COMPLETED ? roleEmails : []),
+      ...(status === WorkOrderStatus.COMPLETED ? [technicianEmail] : []),
+    ].filter((email): email is string => Boolean(email)))];
+
+    if (recipients.length > 0) {
+      await sendWorkflowEmail({
+        to: recipients,
+        subject: status === WorkOrderStatus.COMPLETED
+          ? `Work completed: ${workOrder.title}`
+          : `Work order update: ${workOrder.title}`,
+        heading: status === WorkOrderStatus.COMPLETED
+          ? "The work order has been completed"
+          : "Your work order status has changed",
+        message: status === WorkOrderStatus.COMPLETED
+          ? "The technician has marked this work order as completed."
+          : `The work order status is now ${status.replace("_", " ").toLowerCase()}.`,
+        details: [
+          { label: "Work order", value: workOrder.title },
+          { label: "Status", value: status.replace("_", " ") },
+        ],
+      });
+    }
 
     return workOrder;
   });
