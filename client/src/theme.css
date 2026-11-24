@@ -2388,8 +2388,13 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
 }
 
 /* Keep every modal backdrop fully transparent: no dim layer, blur, or filter. */
-.customer-modal-bg,.ops-modal-backdrop,.ops-modal-bg,.supply-modal-bg,
-.tasks-modal-bg,.wo-overlay,.wo-modal-backdrop {
+html[data-theme] .customer-modal-bg,
+html[data-theme] .ops-modal-backdrop,
+html[data-theme] .ops-modal-bg,
+html[data-theme] .supply-modal-bg,
+html[data-theme] .tasks-modal-bg,
+html[data-theme] .wo-overlay,
+html[data-theme] .wo-modal-backdrop {
   background:transparent!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
