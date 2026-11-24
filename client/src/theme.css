@@ -1954,3 +1954,46 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
   border-color: #CFC7B9 !important;
   box-shadow: none !important;
 }
+
+/* Final coverage for legacy green panels and public/auth surfaces. */
+.customer-workshops, .customer-workshops-heading, .customer-workshops-empty,
+.auth-overlay, .auth-overlay-panel, .setup-feature-icon,
+.public-home, .public-home-hero, .public-home-capabilities, .public-home-footer,
+.public-home-window, .public-home-windowbar, .public-home-windowbody,
+.public-home-windowbody > aside, .public-home-windowbody > aside > i,
+.public-home-float, .public-home-preview, .public-home-capability-grid article,
+.public-home-workflow, .gateway.theme-light .gateway-path.is-active,
+.gateway.theme-light .gateway-path-icon, .gateway.theme-light .gateway-step,
+.gateway.theme-light .gateway-proof > span > b {
+  background: #F7F3EA !important;
+  background-image: none !important;
+  color: #292D2B !important;
+  border-color: #DED8CC !important;
+  box-shadow: none !important;
+}
+.customer-workshops .customer-workshops-eyebrow,
+.customer-workshops .customer-workshops-heading h2,
+.customer-workshops .customer-workshops-heading p,
+.customer-workshops-empty strong,
+.customer-workshops-empty span,
+.public-home h1, .public-home h2, .public-home h3,
+.public-home p, .public-home span, .public-home strong,
+.auth-overlay-panel h2, .auth-overlay-panel p,
+.auth-overlay-brand strong {
+  color: #292D2B !important;
+}
+.customer-workshops-empty { border-style: dashed !important; }
+.public-home-signin, .public-home-actions button, .public-home-workflow button {
+  background: #28594C !important;
+  color: #FFFFFF !important;
+  border-color: #28594C !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.public-home-signin:hover:not(:disabled),
+.public-home-actions button:hover:not(:disabled),
+.public-home-workflow button:hover:not(:disabled) {
+  background: #1D463B !important;
+  color: #FFFFFF !important;
+  border-color: #1D463B !important;
+}
