@@ -2079,7 +2079,7 @@ button:disabled { opacity:.55; cursor:not-allowed; }
   color:#292D2B !important; background:#F7F3EA !important;
   border-color:#DED8CC !important; box-shadow:none !important;
 }
-.nav-item.active { border-left:3px solid #28594C !important; }
+.nav-item.active { border-left:3px solid #292D2B !important; }
 .topbar,html[data-theme] .topbar,.customer-topbar,html[data-theme] .customer-topbar {
   background:#F7F3EA !important; color:#292D2B !important;
   border-color:#DED8CC !important; box-shadow:none !important; backdrop-filter:none !important;
@@ -2279,7 +2279,7 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
   min-height:100vh;
   overflow:hidden !important;
   isolation:isolate;
-  background:#1C2925 !important;
+  background:#292D2B !important;
   color:#FFFFFF !important;
 }
 .gateway-visual-image {
@@ -2291,9 +2291,9 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
 .gateway-visual-shade {
   display:block !important; position:absolute !important; inset:0 !important;
   z-index:-1 !important;
-  background:linear-gradient(180deg,rgba(18,29,25,.48),rgba(18,29,25,.72)) !important;
+  background:linear-gradient(180deg,rgba(41,45,43,.42),rgba(41,45,43,.72)) !important;
 }
-.gateway-depth-scene { display:block !important; opacity:.12 !important; }
+.gateway-depth-scene { display:none !important; }
 .gateway-depth-object { opacity:.35 !important; }
 .gateway-brand,.gateway-story,.gateway-visual-caption,.gateway-photo-credit {
   position:relative; z-index:1; color:#FFFFFF !important;
@@ -2314,7 +2314,7 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
 .gateway-heading p,.gateway-form-heading p,.gateway-switch,.gateway-security { color:#625F58 !important; }
 .gateway-form label { color:#292D2B !important; }
 .gateway-password button { background:#EEE8DC !important; color:#292D2B !important; border:1px solid #DED8CC !important; }
-.gateway-switch button { background:transparent !important; color:#28594C !important; border:0 !important; }
+.gateway-switch button { background:transparent !important; color:#292D2B !important; border:0 !important; text-decoration:underline; }
 .gateway-submit { width:100%; }
 .gateway-mobile-brand { color:#292D2B !important; }
 
