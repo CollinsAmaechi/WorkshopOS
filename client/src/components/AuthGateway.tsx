@@ -59,6 +59,10 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
   function choosePath(path: EntryPath) {
     setEntryPath(path)
     setError('')
+    document.getElementById('gateway-form-heading')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
   }
 
   return (
@@ -151,7 +155,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
             </button>
           </div>
 
-          <div className="gateway-form-heading">
+          <div id="gateway-form-heading" className="gateway-form-heading" tabIndex={-1}>
             <div>
               <h3>{mode === 'login'
                 ? entryPath === 'owner' ? 'Owner sign in' : entryPath === 'team' ? 'Team member sign in' : 'Customer sign in'
