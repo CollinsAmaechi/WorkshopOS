@@ -15,9 +15,21 @@ export default function ServiceRequestsWorkspace({workshopId,role}:{workshopId:s
  const canReview=role==='OWNER'||role==='MANAGER'
  const load=useCallback(async()=>{
   setLoading(true);setError('')
-  try{const [rows,members]=await Promise.all([apiRequest<Request[]>(`/api/staff/workshops/${workshopId}/service-requests`),apiRequest<Member[]>(`/api/staff/workshops/${workshopId}/members`)]);setRequests(rows);setTechnicians(members.filter(m=>m.role==='TECHNICIAN'))}
-  catch(err){setError(err instanceof Error?err.message:'Unable to load service requests.')}
-  finally{setLoading(false)}
+  const [requestResult,memberResult]=await Promise.allSettled([
+   apiRequest<Request[]>(`/api/staff/workshops/${workshopId}/service-requests`),
+   apiRequest<Member[]>(`/api/staff/workshops/${workshopId}/members`)
+  ])
+  if(requestResult.status==='fulfilled'){
+   setRequests(requestResult.value)
+  }else{
+   setError(requestResult.reason instanceof Error?requestResult.reason.message:'Unable to load service requests.')
+  }
+  if(memberResult.status==='fulfilled'){
+   setTechnicians(memberResult.value.filter(member=>member.role==='TECHNICIAN'))
+  }else{
+   setTechnicians([])
+  }
+  setLoading(false)
  },[workshopId])
  useEffect(()=>{void load()},[load])
  async function review(item:Request,decision:'ACCEPTED'|'REJECTED'){
