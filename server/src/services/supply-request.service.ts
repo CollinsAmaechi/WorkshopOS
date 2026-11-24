@@ -189,6 +189,7 @@ export async function reviewSupplyRequest(
     }
 
     const reviewed = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
+    if (!reviewed) throw new SupplyRequestServiceError("Supply request not found after review", 404);
     await createActivityLog({ workshopId, actorId: userId, action: input.decision, entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `${input.decision === "APPROVED" ? "Approved" : "Rejected"} supply request`, metadata: { quantityApproved, inventoryItemId } }, tx);
     return { request: reviewed, requestedById: request.requestedById, itemName: request.itemName };
   });
@@ -292,6 +293,7 @@ export async function issueSupplyRequest(
     });
 
     const issued = await tx.supplyRequest.findFirst({ where: { id: requestId, workshopId }, include: supplyRequestInclude });
+    if (!issued) throw new SupplyRequestServiceError("Supply request not found after issuing", 404);
     await createActivityLog({ workshopId, actorId: userId, action: "ISSUED", entityType: "SUPPLY_REQUEST", entityId: requestId, summary: `Issued ${request.quantityApproved} units for supply request`, metadata: { inventoryItemId: request.inventoryItemId, quantityIssued: request.quantityApproved, stockMovementId: movement.id } }, tx);
     await createActivityLog({ workshopId, actorId: userId, action: "STOCK_MOVEMENT", entityType: "STOCK_MOVEMENT", entityId: movement.id, summary: `OUT stock movement for supply request ${requestId}: ${request.quantityApproved}`, metadata: { inventoryItemId: request.inventoryItemId, movementType: "OUT", quantity: request.quantityApproved, supplyRequestId: requestId } }, tx);
     return { request: issued, requestedById: request.requestedById, itemName: request.itemName, quantityIssued: request.quantityApproved };
