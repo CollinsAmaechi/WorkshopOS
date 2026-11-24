@@ -13,7 +13,7 @@ type EntryPath = 'owner' | 'team' | 'customer'
 export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>('owner')
   const [mode, setMode] = useState<'login' | 'register'>('register')
-  const [theme, setTheme] = useState<'dark' | 'light'>(() => window.localStorage.getItem('workshopos-theme') === 'dark' ? 'dark' : 'light')
+  const theme = 'light' as const
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -57,17 +57,6 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
     }
   }
 
-  function toggleTheme() {
-    setTheme(current => {
-      const next = current === 'dark' ? 'light' : 'dark'
-      window.localStorage.setItem('workshopos-theme', next)
-      document.documentElement.dataset.theme = next
-      document.documentElement.style.colorScheme = next
-      window.dispatchEvent(new CustomEvent('workshopos-theme-change', { detail: next }))
-      return next
-    })
-  }
-
   function choosePath(path: EntryPath) {
     setEntryPath(path)
     setMode('register')
@@ -76,7 +65,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
 
   return (
     <main
-      className={`gateway theme-${theme} ${mode === 'login' ? 'is-login' : 'is-register'}`}
+      className={`gateway theme-light ${mode === 'login' ? 'is-login' : 'is-register'}`}
       onPointerMove={event => {
         const bounds = event.currentTarget.getBoundingClientRect()
         event.currentTarget.style.setProperty('--pointer-x', String((event.clientX - bounds.left) / bounds.width - 0.5))
@@ -101,10 +90,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
             <BrandMark />
             <span>WorkshopOS</span>
           </button>
-          <button className="gateway-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`} title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>
-            <span aria-hidden="true">{theme === 'dark' ? '☼' : '◐'}</span>
-            <small>{theme === 'dark' ? 'Light' : 'Dark'}</small>
-          </button>
+
         </div>
         <div className="gateway-story">
           <span className="gateway-kicker">WORKSHOP OPERATIONS, CONNECTED</span>
