@@ -2355,3 +2355,19 @@ button:not(.primary-button):not(.module-primary):not(.ops-primary):not(.sr-accep
   .customer-stats article { min-width:0; padding:10px 7px !important; }
   .customer-stats strong { font-size:19px !important; }
 }
+
+/* Workspace selector: keep the native select as the single click target,
+   but prevent its default control from rendering over the workspace label. */
+.workspace-switcher { position:relative; min-width:0; }
+.workspace-select {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  appearance:none;
+  cursor:pointer;
+  z-index:2;
+}
+.workspace-switcher:has(.workspace-select) { cursor:pointer; }
+.switcher-arrow { margin-left:auto; pointer-events:none; }
