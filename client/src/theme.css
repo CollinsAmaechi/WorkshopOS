@@ -1201,3 +1201,70 @@ html[data-theme="dark"] .public-home-capability-grid article { background: #fffe
 html[data-theme="dark"] .public-home-capability-grid h3 { color: #303a33 !important; }
 .public-home-workflow,
 html[data-theme="dark"] .public-home-workflow { background: #eaf1e7 !important; border-color: #dfe8dc !important; }
+
+
+/* Light-first authentication screen: override the legacy graphite auth skin. */
+.gateway.theme-light,
+.gateway.theme-light .gateway-main {
+  background: #f5f2e9 !important;
+  color: #303a33 !important;
+}
+.gateway.theme-light .gateway-main {
+  background: radial-gradient(ellipse at 82% 8%, rgba(111,164,119,.10), transparent 42%), linear-gradient(145deg,#fffefa 0%,#f5f2e9 68%,#edf1e8 100%) !important;
+}
+.gateway.theme-light .gateway-heading h2,
+.gateway.theme-light .gateway-form-heading h3 { color: #303a33 !important; }
+.gateway.theme-light .gateway-heading > p,
+.gateway.theme-light .gateway-form-heading p,
+.gateway.theme-light .gateway-switch,
+.gateway.theme-light .gateway-security { color: #727d73 !important; }
+.gateway.theme-light .gateway-kicker,
+.gateway.theme-light .gateway-step { color: #4f8959 !important; }
+.gateway.theme-light .gateway-path {
+  background: #fffefa !important; border-color: #e0e7dc !important; color: #303a33 !important;
+  box-shadow: 0 5px 18px rgba(44,67,47,.045) !important;
+}
+.gateway.theme-light .gateway-path:hover,
+.gateway.theme-light .gateway-path.is-active { background: #edf5eb !important; border-color: #83b58a !important; }
+.gateway.theme-light .gateway-path strong,
+.gateway.theme-light .gateway-form label { color: #35483a !important; }
+.gateway.theme-light .gateway-path small { color: #7d897e !important; }
+.gateway.theme-light .gateway-path-icon { background: #e7f1e5 !important; color: #4f8959 !important; }
+.gateway.theme-light .gateway-path-arrow,
+.gateway.theme-light .gateway-password button,
+.gateway.theme-light .gateway-switch button { color: #4f8959 !important; }
+.gateway.theme-light .gateway-form-heading { border-color: #e1e7dd !important; }
+.gateway.theme-light .gateway-form input {
+  background: #fffefa !important; color: #303a33 !important; border-color: #dce5d9 !important; caret-color: #4f8959 !important;
+}
+.gateway.theme-light .gateway-form input::placeholder { color: #9aa397 !important; }
+.gateway.theme-light .gateway-form input:focus {
+  border-color: #75a77c !important; box-shadow: 0 0 0 3px rgba(93,152,105,.14) !important;
+}
+.gateway.theme-light .gateway-submit {
+  background: linear-gradient(135deg,#70aa78,#4f925d) !important; color: #fff !important;
+  box-shadow: 0 8px 20px rgba(69,125,78,.18) !important;
+}
+.gateway.theme-light .gateway-submit:hover:not(:disabled) { background: linear-gradient(135deg,#619e6a,#427f50) !important; }
+.gateway.theme-light .gateway-security { border-color: #e1e7dd !important; }
+.gateway.theme-light .gateway-mobile-brand strong { color: #303a33 !important; }
+
+/* Stop mobile rubber-band bounce without disabling normal page scrolling. */
+html, body, .gateway { overscroll-behavior-y: none; }
+@media (max-width: 760px) {
+  .gateway { height: auto !important; min-height: 100vh; overflow: visible !important; }
+  .gateway-main { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+}
+
+/* Hero phrase rotation: restrained vertical motion, no layout shift. */
+.public-home-copy h1 em.public-home-rotating-line {
+  display: inline-block; min-height: 1.08em; color: #5d9869 !important;
+  animation: public-home-phrase-enter 560ms cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes public-home-phrase-enter {
+  from { opacity: 0; transform: translateY(13px); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-home-copy h1 em.public-home-rotating-line { animation: none !important; }
+}
