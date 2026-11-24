@@ -181,3 +181,94 @@
 @media (max-width: 380px) {
   .customer-request-heading { flex-direction: column; }
 }
+
+
+/* Clear separation and stronger contrast for the workshop discovery area. */
+.customer-workshops {
+  margin-top: 28px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid #244f43;
+  border-radius: 14px;
+  background: #173f35;
+  color: #f6f8f5;
+  box-shadow: 0 12px 28px rgba(23, 63, 53, .12);
+}
+.customer-workshops-heading { margin-bottom: 18px; }
+.customer-workshops-eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  color: #a9c8b4;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.customer-workshops .customer-workshops-heading h2 {
+  color: #fff;
+  font-size: clamp(19px, 2.2vw, 23px);
+  letter-spacing: -.35px;
+}
+.customer-workshops .customer-workshops-heading p {
+  margin-top: 7px;
+  color: #c1d3c8;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.customer-workshop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.customer-workshop-grid article {
+  min-width: 0;
+  min-height: 142px;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #f8faf7;
+  box-shadow: 0 3px 10px rgba(9, 28, 22, .08);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.customer-workshop-grid article:hover {
+  transform: translateY(-2px);
+  border-color: #a8c8b2;
+  box-shadow: 0 9px 20px rgba(9, 28, 22, .13);
+}
+.customer-workshop-grid strong {
+  color: #20392e;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.customer-workshop-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #e1eee4;
+  color: #285b45;
+}
+.customer-workshop-grid button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: auto;
+  color: #236341;
+  font-size: 12px;
+}
+.customer-workshop-grid button:hover { color: #123e28; text-decoration: underline; }
+.customer-workshops-empty {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding: 22px;
+  border: 1px dashed rgba(228, 240, 231, .45);
+  border-radius: 9px;
+  color: #d4e2d8;
+  font-size: 13px;
+}
+.customer-workshops-empty strong { color: #fff; font-size: 15px; }
+@media (max-width: 700px) {
+  .customer-workshops { padding: 18px; }
+  .customer-workshop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 440px) {
+  .customer-workshop-grid { grid-template-columns: 1fr; }
+  .customer-workshop-grid article { min-height: 0; }
+}
