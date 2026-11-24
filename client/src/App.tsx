@@ -294,10 +294,25 @@ function App() {
   }
 
   async function loadSession() {
-    const currentUser = await apiRequest<User>('/api/staff/auth/me')
+    // Resolve the account and its memberships before exposing the authenticated
+    // state. This prevents the empty-workspace setup screen flashing while the
+    // membership request is still in flight after sign-in or invitation accept.
+    const [currentUser, currentWorkshops] = await Promise.all([
+      apiRequest<User>('/api/staff/auth/me'),
+      apiRequest<Workshop[]>('/api/workshops'),
+    ])
+
     setCustomerUser(null)
     setUser(currentUser)
-    await loadWorkshops()
+    setWorkshops(currentWorkshops)
+    setSelectedWorkshop((current) => {
+      if (current) {
+        return currentWorkshops.find((workshop) => workshop.id === current.id)
+          ?? currentWorkshops[0]
+          ?? null
+      }
+      return currentWorkshops[0] ?? null
+    })
   }
 
   async function loadCustomerSession() {
