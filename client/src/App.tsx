@@ -120,7 +120,6 @@ const navigation = [
 
 const titles: Record<string, string> = {
   overview: 'Overview',
-  home: 'WorkshopOS',
   help: 'Help centre',
   'work-orders': 'Work Orders',
   tasks: 'Tasks',
@@ -219,7 +218,8 @@ function App() {
   const [activePage, setActivePage] = useState(() => {
     const urlPage = new URLSearchParams(window.location.search).get('page')
     const savedPage = window.sessionStorage.getItem('workshopos-active-page')
-    const initialPage = urlPage || savedPage || 'overview'
+    const requestedPage = urlPage || savedPage || 'overview'
+    const initialPage = requestedPage === 'home' ? 'overview' : requestedPage
     return Object.prototype.hasOwnProperty.call(titles, initialPage) ? initialPage : 'overview'
   })
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -757,7 +757,7 @@ function App() {
         >
           <span aria-hidden="true">{sidebarOpen ? '×' : '☰'}</span>
         </button>
-        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('home'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
+        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('overview'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
           <BrandMark />
           <span className="brand-copy">
             <strong>WorkshopOS</strong>
@@ -916,9 +916,7 @@ function App() {
         <div className="page-container">
           {error && <div className="dashboard-error">{error}</div>}
 
-          {activePage === 'home' ? (
-            <LandingPage onContinue={() => setActivePage('overview')} />
-          ) : activePage === 'help' ? (
+          {activePage === 'help' ? (
             <section className="help-page">
               <span className="eyebrow">WORKSHOPOS SUPPORT</span>
               <h1>Help centre</h1>
