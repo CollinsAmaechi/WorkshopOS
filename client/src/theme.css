@@ -1532,3 +1532,33 @@ textarea::-webkit-input-placeholder {
   box-shadow: 0 2px 5px rgba(25, 91, 48, .12) !important;
   transition: background-color .16s ease, color .16s ease, border-color .16s ease !important;
 }
+
+
+/* Customer portal: keep the "Your service requests" panel light in every theme. */
+html[data-theme] .customer-portal {
+  background: #f7f9f7 !important;
+  color: #34443a !important;
+}
+html[data-theme] .customer-portal .customer-card {
+  background: #ffffff !important;
+  border: 1px solid #e1e8e2 !important;
+  color: #34443a !important;
+  box-shadow: 0 3px 12px rgba(35,57,42,.045) !important;
+}
+html[data-theme] .customer-portal .customer-card-head h2 {
+  color: #263a2e !important;
+}
+html[data-theme] .customer-portal .customer-card-head p {
+  color: #66756b !important;
+}
+html[data-theme] .customer-portal .customer-request {
+  background: #ffffff !important;
+  border-color: #e5ebe5 !important;
+  color: #34443a !important;
+}
+html[data-theme] .customer-portal .customer-request h3 {
+  color: #263a2e !important;
+}
+html[data-theme] .customer-portal .customer-request-meta {
+  color: #526458 !important;
+}
