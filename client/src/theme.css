@@ -1242,10 +1242,15 @@ html[data-theme="dark"] .public-home-workflow { background: #eaf1e7 !important; 
   border-color: #75a77c !important; box-shadow: 0 0 0 3px rgba(93,152,105,.14) !important;
 }
 .gateway.theme-light .gateway-submit {
-  background: linear-gradient(135deg,#70aa78,#4f925d) !important; color: #fff !important;
-  box-shadow: 0 8px 20px rgba(69,125,78,.18) !important;
+  background: linear-gradient(135deg,#36834b 0%,#176332 100%) !important;
+  color: #fff !important;
+  border: 1px solid #14582d !important;
+  box-shadow: 0 9px 22px rgba(25,91,48,.28), inset 0 1px 0 rgba(255,255,255,.2) !important;
 }
-.gateway.theme-light .gateway-submit:hover:not(:disabled) { background: linear-gradient(135deg,#619e6a,#427f50) !important; }
+.gateway.theme-light .gateway-submit:hover:not(:disabled) {
+  background: linear-gradient(135deg,#287641 0%,#105327 100%) !important;
+  box-shadow: 0 11px 25px rgba(20,82,42,.34), inset 0 1px 0 rgba(255,255,255,.22) !important;
+}
 .gateway.theme-light .gateway-security { border-color: #e1e7dd !important; }
 .gateway.theme-light .gateway-mobile-brand strong { color: #303a33 !important; }
 
