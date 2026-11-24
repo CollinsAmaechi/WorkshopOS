@@ -38,7 +38,7 @@ export default function LandingPage({ onContinue }: { onContinue: () => void }) 
       <section className="public-home-hero" id="home">
         <div className="public-home-copy">
           <span className="public-home-eyebrow"><i /> WORKSHOP OPERATIONS, CONNECTED</span>
-          <h1>Run your workshop.<br /><em className="public-home-rotating-line" key={activeLine} aria-label={rotatingLines[activeLine]}>{rotatingLines[activeLine]}</em></h1>
+          <h1>Run your workshop.<br /><em className="public-home-rotating-line" aria-label={rotatingLines[activeLine]}>{rotatingLines.map((line, index) => <span key={line} className={index === activeLine ? 'is-active' : ''} aria-hidden="true">{line}</span>)}</em></h1>
           <p>WorkshopOS brings work orders, people, inventory, maintenance and customer requests into one organised workspace.</p>
           <div className="public-home-actions">
             <button type="button" onClick={onContinue}>Get started <span>→</span></button>
