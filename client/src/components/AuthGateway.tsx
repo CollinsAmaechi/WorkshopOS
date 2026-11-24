@@ -106,7 +106,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
       </section>
 
       <section className="gateway-main">
-        <div className="gateway-main-inner" key={`${mode}-${entryPath}`}>
+        <div className="gateway-main-inner">
           <div className="gateway-mobile-brand">
             <BrandMark />
             <strong>WorkshopOS</strong>
