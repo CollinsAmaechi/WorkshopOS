@@ -17,6 +17,8 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [inviteCode, setInviteCode] = useState('')
+  const [verificationPending, setVerificationPending] = useState(false)
+  const [verificationCode, setVerificationCode] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -27,19 +29,45 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
     setError('')
 
     try {
-      if (entryPath === 'team' && !inviteCode.trim()) {
+      const isCustomer = entryPath === 'customer'
+      const authBase = isCustomer ? '/api/customer/auth' : '/api/staff/auth'
+
+      if (verificationPending) {
+        await apiRequest(`${authBase}/verify-email`, {
+          method: 'POST',
+          body: JSON.stringify({ email, code: verificationCode }),
+        })
+        await apiRequest(`${authBase}/login`, {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        })
+        if (entryPath === 'team') {
+          await apiRequest('/api/staff/invitations/accept', {
+            method: 'POST',
+            body: JSON.stringify({ code: inviteCode.trim() }),
+          })
+        }
+        setVerificationPending(false)
+        if (isCustomer) await onCustomerAuthenticated()
+        else await onAuthenticated()
+        return
+      }
+
+      if (entryPath === 'team' && !inviteCode.trim() && mode === 'register') {
         throw new Error('Enter the invitation code supplied by your workshop owner.')
       }
 
-      const isCustomer = entryPath === 'customer'
-      const endpoint = isCustomer
-        ? (mode === 'register' ? '/api/customer/auth/register' : '/api/customer/auth/login')
-        : (mode === 'register' ? '/api/staff/auth/register' : '/api/staff/auth/login')
+      const endpoint = `${authBase}/${mode === 'register' ? 'register' : 'login'}`
       const credentials = mode === 'register' ? { name, email, password } : { email, password }
       await apiRequest(endpoint, { method: 'POST', body: JSON.stringify(credentials) })
-      if (!isCustomer && mode === 'register') {
-        await apiRequest('/api/staff/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) })
+
+      if (mode === 'register') {
+        setVerificationPending(true)
+        setVerificationCode('')
+        setError('A 6-digit verification code has been sent to your email. Enter it below to activate your account.')
+        return
       }
+
       if (entryPath === 'team') {
         await apiRequest('/api/staff/invitations/accept', {
           method: 'POST',
@@ -50,7 +78,30 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
       if (isCustomer) await onCustomerAuthenticated()
       else await onAuthenticated()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to continue. Please try again.')
+      const message = err instanceof Error ? err.message : 'Unable to continue. Please try again.'
+      if (message.toLowerCase().includes('verify your email')) {
+        setVerificationPending(true)
+        setError('Your email address is not verified. Request a code and enter it below.')
+      } else {
+        setError(message)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  async function resendVerificationCode() {
+    setLoading(true)
+    setError('')
+    try {
+      const authBase = entryPath === 'customer' ? '/api/customer/auth' : '/api/staff/auth'
+      await apiRequest(`${authBase}/resend-verification`, {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+      setError('If this account needs verification, a new code has been sent. Check your inbox and spam folder.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to resend the code.')
     } finally {
       setLoading(false)
     }
@@ -178,41 +229,54 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
           <form className="gateway-form" onSubmit={submit}>
             {error && <div className="form-error" role="alert">{error}</div>}
 
-            {mode === 'register' && (
+            {!verificationPending && mode === 'register' && (
               <label>Full name
                 <input value={name} onChange={event => setName(event.target.value)} placeholder="Your full name" autoComplete="name" minLength={2} maxLength={80} required />
               </label>
             )}
 
             <label>Email address
-              <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required />
+              <input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" readOnly={verificationPending} required />
             </label>
 
-            <label>Password
-              <div className="gateway-password">
-                <input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required />
-                <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
-              </div>
-            </label>
+            {!verificationPending && (
+              <label>Password
+                <div className="gateway-password">
+                  <input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required />
+                  <button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+                </div>
+              </label>
+            )}
 
-            {entryPath === 'team' && (
+            {verificationPending && (
+              <label>Email verification code
+                <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={event => setVerificationCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="Enter 6-digit code" minLength={6} maxLength={6} required />
+              </label>
+            )}
+
+            {!verificationPending && entryPath === 'team' && (
               <label>Workshop invitation code
                 <input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required />
               </label>
             )}
 
             <button className="gateway-submit" type="submit" disabled={loading}>
-              {loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}
+              {loading ? 'Please wait…' : verificationPending ? 'Verify email and continue' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}
               <span>→</span>
             </button>
+            {verificationPending && (
+              <button className="gateway-submit" type="button" disabled={loading} onClick={resendVerificationCode}>
+                Resend verification code
+              </button>
+            )}
           </form>
 
-          <div className="gateway-switch">
+          {!verificationPending && <div className="gateway-switch">
             {mode === 'login' ? "New to WorkshopOS?" : 'Already have an account?'}
             <button type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>
               {mode === 'login' ? 'Create an account' : 'Sign in'}
             </button>
-          </div>
+          </div>}
 
           <p className="gateway-security">Workshop access is protected. Team roles are assigned by the workshop owner.</p>
         </div>
