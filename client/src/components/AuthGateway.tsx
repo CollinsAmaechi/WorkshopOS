@@ -189,17 +189,17 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
           </div>
 
           <div className="gateway-paths" role="group" aria-label="Choose how to join WorkshopOS">
-            <button type="button" className={entryPath === 'owner' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('owner')}>
+            <button type="button" className={entryPath === 'owner' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('owner')} disabled={verificationPending}>
               <span className="gateway-path-icon">⌂</span>
               <span><strong>I'm setting up a workshop</strong><small>Create an owner account and workspace</small></span>
               <span className="gateway-path-arrow">→</span>
             </button>
-            <button type="button" className={entryPath === 'team' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('team')}>
+            <button type="button" className={entryPath === 'team' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('team')} disabled={verificationPending}>
               <span className="gateway-path-icon">↗</span>
               <span><strong>I'm joining a team</strong><small>Use an invitation from your workshop</small></span>
               <span className="gateway-path-arrow">→</span>
             </button>
-            <button type="button" className={entryPath === 'customer' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('customer')}>
+            <button type="button" className={entryPath === 'customer' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('customer')} disabled={verificationPending}>
               <span className="gateway-path-icon">♙</span>
               <span><strong>I'm a customer</strong><small>Request service and track repairs</small></span>
               <span className="gateway-path-arrow">→</span>
