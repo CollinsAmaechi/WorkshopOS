@@ -49,13 +49,15 @@ export async function sendEmailVerificationCode(userId: string) {
     },
   });
 
-  await sendWorkflowEmail({
+  const sent = await sendWorkflowEmail({
     to: user.email,
     subject: "Verify your WorkshopOS email address",
     heading: "Verify your email address",
     message: `Hello ${user.name}, use the verification code below to confirm your email address. This code expires in 10 minutes.`,
     details: [{ label: "Verification code", value: code }],
   });
+
+  if (!sent) throw new Error("EMAIL_DELIVERY_FAILED");
 }
 
 export async function verifyEmailAddress(email: string, code: string) {
