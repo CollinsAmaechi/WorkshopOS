@@ -62,6 +62,10 @@ async function authenticateAccount(input: LoginInput, accountType: AccountType) 
     throw new Error("INVALID_CREDENTIALS");
   }
 
+  if (!user.emailVerifiedAt) {
+    throw new Error("EMAIL_NOT_VERIFIED");
+  }
+
   return {
     id: user.id,
     name: user.name,
