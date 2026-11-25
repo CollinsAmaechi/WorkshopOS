@@ -5,6 +5,7 @@ import { loginCustomerUser, registerCustomerUser } from "../services/auth.servic
 import { loginSchema, registerSchema, verifyEmailSchema, resendVerificationSchema } from "../validations/auth.validation";
 import { sendEmailVerificationCode, verifyEmailAddress } from "../services/email-verification.service";
 import { generateCustomerToken } from "../utils/jwt";
+import { sendLoginAlert } from "../services/email.service";
 
 const COOKIE_NAME = "customerAccessToken";
 const COOKIE_OPTIONS = {
@@ -122,6 +123,11 @@ export async function loginCustomer(req: Request, res: Response) {
       ...input,
       email: input.email.toLowerCase(),
     });
+
+    void sendLoginAlert(
+      { email: user.email, name: user.name },
+      { ipAddress: req.ip, userAgent: req.get("user-agent") }
+    );
 
     res.cookie(COOKIE_NAME, generateCustomerToken(user.id), COOKIE_OPTIONS);
     return res.status(200).json({
