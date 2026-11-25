@@ -25,6 +25,9 @@ export const register = async (req: Request, res: Response) => {
       data: { email: user.email },
     });
   } catch (error) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({ success: false, message: "Invalid registration details." });
+    }
     if (error instanceof Error && error.message === "EMAIL_ALREADY_EXISTS") {
       return res.status(409).json({
         success: false,
