@@ -35,7 +35,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
   const authBase = isCustomer ? '/api/customer/auth' : '/api/staff/auth'
 
   async function finishAuthentication() {
-    if (entryPath === 'team') {
+    if (entryPath === 'team' && mode === 'register') {
       await apiRequest('/api/staff/invitations/accept', {
         method: 'POST',
         body: JSON.stringify({ code: inviteCode.trim() }),
