@@ -2,7 +2,8 @@ import { Request, Response } from "express";
 import { ZodError } from "zod";
 import { prisma } from "../config/database";
 import { loginCustomerUser, registerCustomerUser } from "../services/auth.service";
-import { loginSchema, registerSchema } from "../validations/auth.validation";
+import { loginSchema, registerSchema, verifyEmailSchema, resendVerificationSchema } from "../validations/auth.validation";
+import { sendEmailVerificationCode, verifyEmailAddress } from "../services/email-verification.service";
 import { generateCustomerToken } from "../utils/jwt";
 
 const COOKIE_NAME = "customerAccessToken";
