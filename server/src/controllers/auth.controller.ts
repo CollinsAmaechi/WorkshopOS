@@ -6,6 +6,7 @@ import { registerUser, loginUser, getCurrentUser as getCurrentUserService } from
 import { registerSchema, loginSchema, verifyEmailSchema, resendVerificationSchema } from "../validations/auth.validation";
 import { authenticate } from "../middleware/auth.middleware";
 import { generateStaffToken } from "../utils/jwt";
+import { sendLoginAlert } from "../services/email.service";
 
 // POST /api/auth/register
 // Register a new user
@@ -116,6 +117,11 @@ export const login = async (req: Request, res: Response) => {
     const token = generateStaffToken(id);
 
     // Set HTTP-only cookie
+    void sendLoginAlert(
+      { email: userData.email, name: userData.name },
+      { ipAddress: req.ip, userAgent: req.get("user-agent") }
+    );
+
     res.cookie("accessToken", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
