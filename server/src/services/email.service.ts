@@ -105,3 +105,20 @@ export async function sendWorkshopRoleEmail(
   const recipients = await getWorkshopRoleEmails(workshopId, roles);
   await sendWorkflowEmail({ ...email, to: recipients });
 }
+
+export async function sendLoginAlert(
+  user: { email: string; name: string },
+  context: { ipAddress?: string; userAgent?: string }
+) {
+  await sendWorkflowEmail({
+    to: user.email,
+    subject: "New sign-in to your WorkshopOS account",
+    heading: "A new sign-in was detected",
+    message: `Hello ${user.name}, your WorkshopOS account was just accessed. If this was you, no action is needed. If you do not recognise this activity, reset your password and contact your workshop owner if necessary.`,
+    details: [
+      { label: "Time (UTC)", value: new Date().toISOString() },
+      { label: "IP address", value: context.ipAddress || "Unavailable" },
+      { label: "Browser / device", value: context.userAgent || "Unavailable" },
+    ],
+  });
+}
