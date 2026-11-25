@@ -19,13 +19,13 @@ function escapeHtml(value: string) {
   })[character]!);
 }
 
-export async function sendWorkflowEmail(email: WorkflowEmail) {
+export async function sendWorkflowEmail(email: WorkflowEmail): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
 
   if (!apiKey || !from) {
     console.warn("Workflow email skipped: RESEND_API_KEY or EMAIL_FROM is not configured.");
-    return;
+    return false;
   }
 
   const recipients = [...new Set(
@@ -34,7 +34,7 @@ export async function sendWorkflowEmail(email: WorkflowEmail) {
       .filter(Boolean)
   )];
 
-  if (recipients.length === 0) return;
+  if (recipients.length === 0) return false;
 
   const details = (email.details ?? [])
     .map(({ label, value }) => `<tr><td style="padding:8px 12px;color:#6b706c;font-size:13px;">${escapeHtml(label)}</td><td style="padding:8px 12px;color:#292d2b;font-size:13px;font-weight:600;">${escapeHtml(value)}</td></tr>`)
@@ -68,9 +68,15 @@ export async function sendWorkflowEmail(email: WorkflowEmail) {
     if (!response.ok) {
       const errorBody = await response.text();
       console.error("WorkshopOS email delivery failed:", response.status, errorBody);
+      return false;
     }
+
+    const result = await response.json().catch(() => null) as { id?: string } | null;
+    console.info("WorkshopOS email accepted by Resend:", result?.id ?? "message id unavailable");
+    return true;
   } catch (error) {
     console.error("WorkshopOS email delivery error:", error);
+    return false;
   }
 }
 
