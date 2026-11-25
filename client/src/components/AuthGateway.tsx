@@ -250,7 +250,7 @@ export default function AuthGateway({ onAuthenticated, onCustomerAuthenticated, 
 
             {verificationPending && (
               <label>Email verification code
-                <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={event => setVerificationCode(event.target.value.replace(/\\D/g, '').slice(0, 6))} placeholder="Enter 6-digit code" minLength={6} maxLength={6} required />
+                <input inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={event => setVerificationCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="Enter 6-digit code" minLength={6} maxLength={6} required />
               </label>
             )}
 
