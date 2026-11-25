@@ -79,6 +79,12 @@ model User {
   name         String
   accountType  AccountType @default(STAFF)
 
+  emailVerifiedAt                 DateTime?
+  emailVerificationCodeHash        String?
+  emailVerificationCodeExpiresAt   DateTime?
+  emailVerificationCodeSentAt      DateTime?
+  emailVerificationAttempts        Int      @default(0)
+
   memberships                WorkshopMembership[]
   ownedWorkshops             Workshop[]                   @relation("WorkshopOwner")
   assignedWorkOrders         WorkOrder[]                  @relation("WorkOrderAssignee")
