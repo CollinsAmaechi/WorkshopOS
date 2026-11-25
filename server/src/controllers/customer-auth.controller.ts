@@ -34,11 +34,11 @@ export async function registerCustomerAccount(req: Request, res: Response) {
       email: input.email.toLowerCase(),
     });
 
-    res.cookie(COOKIE_NAME, generateCustomerToken(user.id), COOKIE_OPTIONS);
-    return res.status(201).json({
+    await sendEmailVerificationCode(user.id);
+    return res.status(202).json({
       success: true,
-      message: "Customer account created successfully",
-      data: user,
+      message: "Verification code sent. Check your email to activate your account.",
+      data: { email: user.email },
     });
   } catch (error) {
     if (error instanceof Error && error.message === "EMAIL_ALREADY_EXISTS") {
@@ -53,6 +53,64 @@ export async function registerCustomerAccount(req: Request, res: Response) {
       success: false,
       message: "Unable to create customer account",
     });
+  }
+}
+
+export async function verifyCustomerEmail(req: Request, res: Response) {
+  try {
+    const { email, code } = verifyEmailSchema.parse(req.body);
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { accountType: true },
+    });
+    if (!user || user.accountType !== "CUSTOMER") {
+      return res.status(400).json({ success: false, message: "Invalid verification code" });
+    }
+    await verifyEmailAddress(email, code);
+    return res.status(200).json({
+      success: true,
+      message: "Email verified. You can now sign in.",
+      data: { email: email.toLowerCase() },
+    });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({ success: false, message: "Enter a valid email and 6-digit code." });
+    }
+    const message = error instanceof Error ? error.message : "";
+    const status = message === "VERIFICATION_CODE_EXPIRED" ? 410
+      : message === "VERIFICATION_ATTEMPTS_EXCEEDED" ? 429 : 400;
+    return res.status(status).json({
+      success: false,
+      message: message === "VERIFICATION_CODE_EXPIRED" ? "The code has expired. Request a new one."
+        : message === "VERIFICATION_ATTEMPTS_EXCEEDED" ? "Too many attempts. Request a new code."
+        : "Invalid verification code.",
+    });
+  }
+}
+
+export async function resendCustomerVerification(req: Request, res: Response) {
+  try {
+    const { email } = resendVerificationSchema.parse(req.body);
+    const user = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { id: true, accountType: true, emailVerifiedAt: true },
+    });
+    if (user && user.accountType === "CUSTOMER" && !user.emailVerifiedAt) {
+      await sendEmailVerificationCode(user.id);
+    }
+    return res.status(200).json({
+      success: true,
+      message: "If the account needs verification, a code has been sent.",
+      data: null,
+    });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({ success: false, message: "Enter a valid email address." });
+    }
+    if (error instanceof Error && error.message === "VERIFICATION_RESEND_COOLDOWN") {
+      return res.status(429).json({ success: false, message: "Wait 60 seconds before requesting another code." });
+    }
+    return res.status(500).json({ success: false, message: "Unable to send a verification code." });
   }
 }
 
@@ -76,6 +134,10 @@ export async function loginCustomer(req: Request, res: Response) {
       },
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "EMAIL_NOT_VERIFIED") {
+      return res.status(403).json({ success: false, message: "Verify your email address before signing in." });
+    }
+
     if (error instanceof Error && error.message === "INVALID_CREDENTIALS") {
       return res.status(401).json({
         success: false,
