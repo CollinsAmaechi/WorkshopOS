@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { apiRequest } from '../lib/api'
-import BrandMark from './BrandMark'
 
 type EntryPath = 'owner' | 'team' | 'customer'
 type TeamRole = 'TECHNICIAN' | 'MANAGER' | 'STOREKEEPER'
@@ -120,15 +119,8 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
     <main className={`gateway theme-light ${mode === 'login' ? 'is-login' : 'is-register'}`}>
       <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
         <div className="gateway-visual-image" style={{ backgroundImage: "url('https://images.unsplash.com/photo-1747999359057-7b5bb6646a12?auto=format&fit=crop&fm=jpg&q=85&w=2200')" }} aria-hidden="true" />
-        <div className="gateway-visual-shade" />
-        <div className="gateway-depth-scene" aria-hidden="true">
-          <span className="gateway-depth-object gateway-depth-object-one"><span /></span>
-          <span className="gateway-depth-object gateway-depth-object-two"><span /></span>
-          <span className="gateway-depth-object gateway-depth-object-three"><span /></span>
-          <span className="gateway-depth-object gateway-depth-object-four"><span /></span>
-        </div>
-        <div className="gateway-brand">
-          <button type="button" className="gateway-home-link" onClick={onViewHome} aria-label="Explore WorkshopOS"><BrandMark /><span>WorkshopOS</span></button>
+        <div className="gateway-visual-shade" />        <div className="gateway-brand">
+          <button type="button" className="gateway-home-link gateway-wordmark" onClick={onViewHome} aria-label="Explore WorkshopOS"><span>WorkshopOS</span></button>
         </div>
         <div className="gateway-story">
           <span className="gateway-kicker">WORKSHOP OPERATIONS, CONNECTED</span>
@@ -146,7 +138,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
 
       <section className={`gateway-main ${verificationPending ? 'gateway-main--verification' : ''}`}>
         <div className="gateway-main-inner">
-          <div className="gateway-mobile-brand"><BrandMark /><strong>WorkshopOS</strong></div>
+          <div className="gateway-mobile-brand"><strong>WorkshopOS</strong></div>
 
           {!verificationPending ? (
             <>
