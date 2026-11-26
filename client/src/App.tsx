@@ -224,7 +224,7 @@ function App() {
   })
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showLanding, setShowLanding] = useState(() => window.sessionStorage.getItem('workshopos-show-landing') !== 'false')
-  const [authEntryPath, setAuthEntryPath] = useState<'owner' | 'team' | 'customer'>('owner')
+  const [authEntryPath, setAuthEntryPath] = useState<'owner' | 'team' | 'customer' | 'choose'>('choose')
   const [profileOpen, setProfileOpen] = useState(false)
   const [profilePinned, setProfilePinned] = useState(false)
     const [searchQuery, setSearchQuery] = useState('')
@@ -511,7 +511,7 @@ function App() {
   }
 
   if (!user) {
-    if (showLanding) return <LandingPage onContinue={(path = 'owner') => { setAuthEntryPath(path); setShowLanding(false) }} />
+    if (showLanding) return <LandingPage onContinue={(path = 'choose') => { setAuthEntryPath(path); setShowLanding(false) }} />
     return <AuthGateway key={authEntryPath} initialEntryPath={authEntryPath} onAuthenticated={handleStaffAuthenticated} onCustomerAuthenticated={handleCustomerAuthenticated} onViewHome={() => setShowLanding(true)} />
   }
 
