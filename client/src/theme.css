@@ -2613,3 +2613,227 @@ html[data-theme] .wo-modal-backdrop {
 .gateway-password .gateway-password-toggle svg { width:19px;height:19px; }
 .gateway-password input { padding-right:48px !important; }
 @media(max-width:600px) { .gateway-top-actions { margin-bottom:25px; }.gateway-account-chooser h2 { font-size:29px; }.gateway-chooser-options button { min-height:72px; } }
+
+/* Final auth layout correction: restore the visual and use a true desktop/mobile split. */
+html, body, #root {
+  min-height: 100%;
+  background: #F7F3EA !important;
+}
+.gateway.theme-light {
+  width: 100% !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr) !important;
+  gap: 0 !important;
+  overflow: clip;
+  background: #F7F3EA !important;
+  color: #292D2B !important;
+}
+.gateway.theme-light .gateway-visual {
+  position: relative !important;
+  display: flex !important;
+  min-width: 0 !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  overflow: hidden !important;
+  isolation: isolate;
+  padding: clamp(24px, 3.2vw, 48px) !important;
+  background: #26352D !important;
+}
+.gateway.theme-light .gateway-visual-image {
+  display: block !important;
+  position: absolute !important;
+  z-index: -2 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-position: center !important;
+  background-size: cover !important;
+  opacity: 1 !important;
+}
+.gateway.theme-light .gateway-visual-shade {
+  display: block !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(18,29,23,.18), rgba(18,29,23,.68)) !important;
+  pointer-events: none !important;
+}
+.gateway.theme-light .gateway-brand,
+.gateway.theme-light .gateway-story,
+.gateway.theme-light .gateway-visual-caption,
+.gateway.theme-light .gateway-photo-credit {
+  position: relative !important;
+  z-index: 1 !important;
+}
+.gateway.theme-light .gateway-main {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 0 !important;
+  min-height: 100vh !important;
+  min-height: 100svh !important;
+  padding: clamp(24px, 3.4vw, 52px) clamp(24px, 5vw, 72px) !important;
+  background: #F7F3EA !important;
+  background-image: none !important;
+  color: #292D2B !important;
+}
+.gateway.theme-light .gateway-main::before,
+.gateway.theme-light .gateway-main::after {
+  display: none !important;
+  content: none !important;
+}
+.gateway.theme-light .gateway-main-inner {
+  width: 100% !important;
+  max-width: 500px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.gateway.theme-light .gateway-account-chooser {
+  max-width: 500px !important;
+  margin: 0 !important;
+}
+.gateway.theme-light .gateway-top-actions {
+  margin: 0 0 22px !important;
+}
+.gateway.theme-light .gateway-heading {
+  margin: 0 0 18px !important;
+}
+.gateway.theme-light .gateway-heading h2 {
+  margin: 8px 0 !important;
+  font-size: clamp(29px, 2.5vw, 38px) !important;
+  line-height: 1.12 !important;
+}
+.gateway.theme-light .gateway-heading > p {
+  max-width: 440px !important;
+  line-height: 1.55 !important;
+}
+.gateway.theme-light .gateway-form-heading {
+  margin: 18px 0 12px !important;
+  padding-bottom: 10px !important;
+}
+.gateway.theme-light .gateway-form {
+  gap: 12px !important;
+}
+.gateway.theme-light .gateway-form input,
+.gateway.theme-light .gateway-form select {
+  min-height: 44px !important;
+}
+.gateway.theme-light .gateway-switch {
+  margin-top: 15px !important;
+}
+.gateway.theme-light .gateway-security {
+  margin-top: 14px !important;
+  padding-top: 11px !important;
+}
+.gateway.theme-light .gateway-chooser-options {
+  gap: 9px !important;
+}
+.gateway.theme-light .gateway-chooser-options button {
+  min-height: 70px !important;
+  padding-block: 12px !important;
+}
+.gateway.theme-light .gateway-password {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+}
+.gateway.theme-light .gateway-password input {
+  width: 100% !important;
+  padding-right: 48px !important;
+}
+.gateway.theme-light .gateway-password .gateway-password-toggle {
+  position: absolute !important;
+  top: 50% !important;
+  right: 7px !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #626A62 !important;
+}
+@media (max-width: 900px) {
+  .gateway.theme-light {
+    grid-template-columns: minmax(0, 1fr) !important;
+    overflow: visible !important;
+  }
+  .gateway.theme-light .gateway-visual {
+    min-height: 270px !important;
+    min-height: 30svh !important;
+    padding: 22px 24px !important;
+  }
+  .gateway.theme-light .gateway-story {
+    max-width: 620px !important;
+    padding: 24px 0 10px !important;
+  }
+  .gateway.theme-light .gateway-story h1 {
+    max-width: 560px !important;
+    font-size: clamp(28px, 5vw, 40px) !important;
+  }
+  .gateway.theme-light .gateway-proof {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 18px !important;
+  }
+  .gateway.theme-light .gateway-main {
+    min-height: 0 !important;
+    padding: 30px 24px 38px !important;
+  }
+  .gateway.theme-light .gateway-main-inner {
+    max-width: 560px !important;
+  }
+}
+@media (max-width: 600px) {
+  .gateway.theme-light .gateway-visual {
+    min-height: 210px !important;
+    min-height: 25svh !important;
+    padding: 18px 18px 14px !important;
+  }
+  .gateway.theme-light .gateway-story {
+    padding: 18px 0 6px !important;
+  }
+  .gateway.theme-light .gateway-story h1 {
+    margin: 10px 0 !important;
+    font-size: clamp(25px, 7vw, 32px) !important;
+  }
+  .gateway.theme-light .gateway-story > p {
+    max-width: 460px !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+  .gateway.theme-light .gateway-proof,
+  .gateway.theme-light .gateway-visual-caption,
+  .gateway.theme-light .gateway-photo-credit {
+    display: none !important;
+  }
+  .gateway.theme-light .gateway-main {
+    padding: 24px 18px 30px !important;
+  }
+  .gateway.theme-light .gateway-main-inner {
+    max-width: 100% !important;
+  }
+  .gateway.theme-light .gateway-top-actions {
+    margin-bottom: 18px !important;
+  }
+  .gateway.theme-light .gateway-heading h2,
+  .gateway.theme-light .gateway-account-chooser h2 {
+    font-size: 29px !important;
+  }
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .gateway.theme-light .gateway-main {
+    align-items: flex-start !important;
+    padding-block: 28px !important;
+  }
+}
