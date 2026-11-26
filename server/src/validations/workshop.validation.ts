@@ -22,6 +22,7 @@ export const acceptWorkshopInvitationSchema = z.object({
   code: z.string().trim().min(8).max(32).transform((value) =>
     value.toUpperCase()
   ),
+  role: z.enum(["MANAGER", "TECHNICIAN", "STOREKEEPER"]).optional(),
 });
 
 export type AcceptWorkshopInvitationInput = z.infer<
