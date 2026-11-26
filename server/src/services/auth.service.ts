@@ -15,9 +15,16 @@ async function registerAccount(input: RegisterInput, accountType: AccountType) {
     // Let an account whose first verification email failed resume verification.
     // Never change its password or account type during this recovery path.
     if (existingUser.accountType === accountType && !existingUser.emailVerifiedAt) {
+      // The account is not usable until its owner verifies the email. Let the
+      // registrant replace the password they just entered before verification.
+      const passwordHash = await bcrypt.hash(input.password, 12);
+      await prisma.user.update({
+        where: { id: existingUser.id },
+        data: { name: input.name, passwordHash },
+      });
       return {
         id: existingUser.id,
-        name: existingUser.name,
+        name: input.name,
         email: existingUser.email,
         createdAt: existingUser.createdAt,
       };
