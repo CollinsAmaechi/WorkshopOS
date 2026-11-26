@@ -29,7 +29,7 @@ export default function LandingPage({ onContinue }: { onContinue: (path?: EntryP
       <header className="public-home-header">
         <a className="public-home-brand" href="#home" aria-label="WorkshopOS home"><span>WorkshopOS</span></a>
         <nav aria-label="Main navigation"><a href="#capabilities">Platform</a><a href="#workflow">How it works</a></nav>
-        <div className="public-home-header-actions"><button type="button" className="public-home-signin" onClick={() => onContinue('owner')}>Sign in <span>→</span></button></div>
+        <div className="public-home-header-actions"><button type="button" className="public-home-signin" onClick={() => onContinue('choose')}>Sign in <span>→</span></button></div>
       </header>
 
       <section className="public-home-hero" id="home">
@@ -59,7 +59,7 @@ export default function LandingPage({ onContinue }: { onContinue: (path?: EntryP
       <section className="public-home-workflow" id="workflow">
         <div><span>BUILT AROUND YOUR WORKFLOW</span><h2>From the first request<br />to the work completed.</h2></div>
         <p>Bring requests into the workspace, turn approved work into assigned jobs, keep stock and maintenance visible, and give your team a shared view of what happens next.</p>
-        <button type="button" onClick={() => onContinue('owner')}>Enter WorkshopOS <span>→</span></button>
+        <button type="button" onClick={() => onContinue('choose')}>Enter WorkshopOS <span>→</span></button>
       </section>
 
       <footer className="public-home-footer"><a className="public-home-brand" href="#home"><span>WorkshopOS</span></a><span>Workshop management, made clearer.</span><span>© {new Date().getFullYear()} WorkshopOS</span></footer>
