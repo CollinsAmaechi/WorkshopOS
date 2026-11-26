@@ -8,10 +8,20 @@ async function registerAccount(input: RegisterInput, accountType: AccountType) {
 
   const existingUser = await prisma.user.findUnique({
     where: { email },
-    select: { id: true },
+    select: { id: true, name: true, email: true, accountType: true, emailVerifiedAt: true, createdAt: true },
   });
 
   if (existingUser) {
+    // Let an account whose first verification email failed resume verification.
+    // Never change its password or account type during this recovery path.
+    if (existingUser.accountType === accountType && !existingUser.emailVerifiedAt) {
+      return {
+        id: existingUser.id,
+        name: existingUser.name,
+        email: existingUser.email,
+        createdAt: existingUser.createdAt,
+      };
+    }
     throw new Error("EMAIL_ALREADY_EXISTS");
   }
 
