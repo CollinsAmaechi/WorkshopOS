@@ -2588,3 +2588,28 @@ html[data-theme] .wo-modal-backdrop {
 @media(max-width:600px) {
   .gateway-back-to-options { margin-bottom:18px; }
 }
+
+
+/* Unified account entry surface and account-type chooser. */
+.gateway,.gateway-main,.gateway-main-inner { background:#F7F3EA !important; }
+.gateway { background:#F7F3EA !important; }
+.gateway-visual-shade { background:linear-gradient(180deg,rgba(25,35,29,.22),rgba(25,35,29,.68)) !important; }
+.gateway-main-inner { border:0 !important;box-shadow:none !important;border-radius:0 !important; }
+.gateway-top-actions { width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 34px; }
+.gateway-top-back,.gateway-top-cancel { display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0;border:0;background:transparent;color:#39745E;font:inherit;font-size:13px;font-weight:650;cursor:pointer; }
+.gateway-top-cancel { margin-left:auto; }
+.gateway-top-back:hover,.gateway-top-cancel:hover { color:#2F644F;text-decoration:underline; }
+.gateway-account-chooser { width:100%;max-width:540px;margin:0 auto; }
+.gateway-account-chooser h2 { margin:12px 0 10px;color:#292D2B;font-size:clamp(30px,3vw,40px);letter-spacing:-1.3px; }
+.gateway-account-chooser>p { margin:0 0 25px;color:#625F58;font-size:14px;line-height:1.7; }
+.gateway-chooser-options { display:grid;gap:11px; }
+.gateway-chooser-options button { position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:78px;padding:15px 48px 15px 17px;border:1px solid #DED8CC;border-radius:9px;background:#FFFDFA;color:#292D2B;text-align:left;cursor:pointer;transition:border-color .15s,background .15s; }
+.gateway-chooser-options button:hover { border-color:#8BAE8E;background:#F1F5ED; }
+.gateway-chooser-options strong { font-size:14px;font-weight:700; }
+.gateway-chooser-options span { color:#77746D;font-size:12px;line-height:1.5; }
+.gateway-chooser-options b { position:absolute;right:17px;top:50%;transform:translateY(-50%);color:#39745E;font-size:19px;font-weight:500; }
+.gateway-password .gateway-password-toggle { width:36px !important;height:36px !important;min-height:36px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;color:#626A62 !important;gap:0 !important; }
+.gateway-password .gateway-password-toggle:hover { background:transparent !important;color:#39745E !important; }
+.gateway-password .gateway-password-toggle svg { width:19px;height:19px; }
+.gateway-password input { padding-right:48px !important; }
+@media(max-width:600px) { .gateway-top-actions { margin-bottom:25px; }.gateway-account-chooser h2 { font-size:29px; }.gateway-chooser-options button { min-height:72px; } }
