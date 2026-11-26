@@ -20,7 +20,6 @@ const roleLabels: Record<TeamRole, string> = {
 export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
   const [entryPath, setEntryPath] = useState<EntryPath>(initialEntryPath)
   const [mode, setMode] = useState<'login' | 'register'>('register')
-  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [inviteCode, setInviteCode] = useState('')
@@ -68,7 +67,8 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
       }
 
       const endpoint = `${authBase}/${mode === 'register' ? 'register' : 'login'}`
-      const credentials = mode === 'register' ? { name, email, password } : { email, password }
+      const accountName = email.split('@')[0].replace(/[._-]+/g, ' ').trim() || 'WorkshopOS User'
+      const credentials = mode === 'register' ? { name: accountName, email, password } : { email, password }
       await apiRequest(endpoint, { method: 'POST', body: JSON.stringify(credentials) })
 
       if (mode === 'register') {
@@ -108,13 +108,6 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
     }
   }
 
-  function choosePath(path: EntryPath) {
-    setEntryPath(path)
-    setMode('register')
-    setVerificationPending(false)
-    setError('')
-  }
-
   return (
     <main className={`gateway theme-light ${mode === 'login' ? 'is-login' : 'is-register'}`}>
       <section className="gateway-visual" aria-label="WorkshopOS workshop operations">
@@ -142,6 +135,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
 
           {!verificationPending ? (
             <>
+              <button type="button" className="gateway-back-to-options" onClick={onViewHome}>← Choose a different account type</button>
               <div className="gateway-heading">
                 <span className="gateway-kicker">{mode === 'login' ? 'YOUR WORKSPACE IS READY' : 'GET STARTED WITH WORKSHOPOS'}</span>
                 <h2>{mode === 'login' ? 'Welcome back.' : entryPath === 'owner' ? 'Set up your workshop.' : entryPath === 'team' ? 'Join your team.' : 'Create your customer account.'}</h2>
@@ -150,35 +144,21 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                   : entryPath === 'owner' ? 'Create an owner account, then set up your workshop workspace.' : entryPath === 'team' ? 'Create your account using the invitation supplied by your workshop.' : 'Create an account to request services and keep track of your repairs.'}</p>
               </div>
 
-              <div className="gateway-paths" role="group" aria-label="Choose your WorkshopOS access">
-                <button type="button" className={entryPath === 'owner' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('owner')}>
-                  <span className="gateway-path-icon">⌂</span><span><strong>I'm setting up a workshop</strong><small>Owner account and workspace</small></span><span className="gateway-path-arrow">→</span>
-                </button>
-                <button type="button" className={entryPath === 'team' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('team')}>
-                  <span className="gateway-path-icon">↗</span><span><strong>I'm joining a team</strong><small>Join with an owner invitation</small></span><span className="gateway-path-arrow">→</span>
-                </button>
-                <button type="button" className={entryPath === 'customer' ? 'gateway-path is-active' : 'gateway-path'} onClick={() => choosePath('customer')}>
-                  <span className="gateway-path-icon">♙</span><span><strong>I'm a customer</strong><small>Request service and track repairs</small></span><span className="gateway-path-arrow">→</span>
-                </button>
-              </div>
-
               <div id="gateway-form-heading" className="gateway-form-heading">
                 <div>
                   <h3>{mode === 'login' ? entryPath === 'owner' ? 'Owner sign in' : entryPath === 'team' ? 'Team member sign in' : 'Customer sign in' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'team' ? 'Create team account' : 'Create customer account'}</h3>
                   <p>{mode === 'login' ? 'Use your registered email and password to continue.' : entryPath === 'owner' ? 'Your account will be ready to create a workshop.' : entryPath === 'team' ? 'Enter the details and invitation code from your workshop owner.' : 'Use your details to create a customer profile.'}</p>
                 </div>
-                <span className="gateway-step">01 / 02</span>
               </div>
 
               <form className="gateway-form" onSubmit={submit}>
                 {error && <div className="form-error" role="alert">{error}</div>}
-                {mode === 'register' && <label>Full name<input value={name} onChange={event => setName(event.target.value)} placeholder="Your full name" autoComplete="name" minLength={2} maxLength={80} required /></label>}
                 <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required /></label>
-                <label>Password<div className="gateway-password"><input type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button></div></label>
+                <label>Password<div className="gateway-password"><input id="gateway-password-input" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button className="gateway-password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" />{showPassword && <path d="M4 4 20 20" />}</svg><span>{showPassword ? 'Hide' : 'Show'}</span></button></div></label>
                 {mode === 'register' && entryPath === 'team' && <>
                   <label>Workshop invitation code<input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required /></label>
                   <label>Role you were invited as<select value={selectedRole} onChange={event => setSelectedRole(event.target.value as TeamRole)}>{Object.entries(roleLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                  <p className="gateway-role-note">Your workshop owner's invitation determines your actual access role. Select the role shown in your invitation.</p>
+                  <p className="gateway-role-note">Choose the role you expect to join as. Your invitation code must be issued for that role; ask the workshop owner for a Manager invitation if you need manager access.</p>
                 </>}
                 <button className="gateway-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}<span>→</span></button>
               </form>
