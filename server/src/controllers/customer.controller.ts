@@ -47,7 +47,8 @@ export async function createCustomer(req: Request, res: Response) {
     const customer = await createCustomerService(
       req.workshop!.id,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -110,7 +111,8 @@ export async function updateCustomer(req: Request, res: Response) {
       req.workshop!.id,
       req.params.customerId,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -128,7 +130,8 @@ export async function deleteCustomer(req: Request, res: Response) {
     await deleteCustomerService(
       req.workshop!.id,
       req.params.customerId,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({

@@ -1,11 +1,15 @@
 # WorkshopOS — Project State
 
-**Last Updated:** November 19, 2026
-**Project Version:** 1.8.0
+**Last Updated:** November 21, 2026
+**Project Version:** 1.13.0-dev
 **Project Status:** Active Development
-**Current Focus:** Dashboard and Reporting (Milestone 10)
+**Current Focus:** Milestone 13 — Frontend Completion
+
+**Milestone 9 progress:** COMPLETED — customer account and workshop profile APIs, service-request submission/history/cancellation, customer-visible work-order tracking, and staff review endpoints are implemented. Live API checks passed for profile operations, request creation/listing, staff-only review authorization, approval with transactional work-order creation, customer visibility, pending cancellation, rejection, and cancellation rejection after acceptance. Backend authentication-context tests passed (7/7) and `tsc -b` completed successfully. This is focused verification, not production sign-off.
 
 ---
+
+> **Authoritative roadmap:** See [DEVELOPMENT_ROADMAP.md](DEVELOPMENT_ROADMAP.md) for the current 15-milestone plan, architecture decision and development rules. That roadmap supersedes the older milestone sequence and next-step references retained in this project-state snapshot. Milestone 8 — Backend Security Architecture is completed and focused verification passed; production readiness is not implied.
 
 ## 1. Project Overview
 
@@ -540,150 +544,48 @@ Supplier:
 
 ---
 
-## 7. Future Development Roadmap
+## 7. Current Roadmap Position
 
-The roadmap below records completed milestones and features still under development.
+The authoritative development sequence is maintained in DEVELOPMENT_ROADMAP.md.
 
-### Next Development Milestone: Milestone 10 — DASHBOARD AND REPORTING
+- **Milestones 1–7:** Implemented or established to varying degrees, as qualified in the roadmap.
+- **Milestone 8:** COMPLETED — Backend Security Architecture; build, seven automated auth-context tests, API boundary checks and three cross-token rejection checks passed.
+- **Milestones 9–15:** Remaining planned work.
 
-### Milestone 8: ASSET MANAGEMENT — COMPLETED
+The earlier milestone descriptions in this document are retained as implementation history. Where their sequencing or status labels conflict with DEVELOPMENT_ROADMAP.md, the authoritative roadmap takes precedence.
 
-- Asset registration.
-- Asset listing and retrieval.
-- Asset updates.
-- Asset status management.
-- Asset retirement.
-- Workshop-scoped asset ownership.
-- Role-based permissions.
-- Asset search by name, serial number, category and location.
-- Filtering by status and category.
-- Controlled status transitions, including terminal retirement.
-- OWNER/MANAGER write permissions; workshop-member read access.
-- Workshop tenant isolation.
-- Backend build and focused manual API verification completed.
+### Milestone 8 — Backend Security Architecture (Completed)
 
-### Milestone 9: MAINTENANCE MANAGEMENT — COMPLETED
+Implemented on branch `feature/customer-portal`:
 
-- Maintenance record creation, listing and retrieval.
-- Maintenance scheduling and history.
-- Maintenance status tracking and controlled transitions.
-- Technician assignment restricted to technicians in the same workshop.
-- Asset-maintenance relationship validation.
-- Retired assets cannot receive new maintenance records.
-- Completed and cancelled records cannot be edited or reopened.
-- Completion automatically records the completion date and performing user.
-- OWNER/MANAGER can create, edit, assign and cancel maintenance.
-- Assigned TECHNICIAN can update maintenance status; technicians cannot cancel or edit maintenance details.
-- STOREKEEPER and other workshop members have read-only access.
-- Maintenance queries and status updates enforce workshop tenant isolation.
-- No delete operation; maintenance history is preserved.
-- Added `assignedToId` and the `MaintenanceAssignee` relation to the Prisma schema.
-- Applied migration `20261119115526_add_maintenance_assignee`.
-- Backend TypeScript build and focused manual API verification completed.
+- Added explicit staff, customer and public route boundaries:
+  - `/api/staff/*`
+  - `/api/customer/*`
+  - `/api/public/*`
+- Added separate staff and customer JWT audiences, issuers and signing keys.
+- Added persisted `User.accountType` (`STAFF` or `CUSTOMER`) and a migration that defaults existing users to STAFF while safely classifying linked customer-only profiles.
+- Production startup requires explicit `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET`, each at least 32 characters.
+- Development/test can derive distinct keys from `JWT_SECRET` for compatibility with the existing local environment.
+- Added dedicated `authenticateStaff` and `authenticateCustomer` middleware.
+- Staff registration/login accepts STAFF accounts only; customer registration/login accepts CUSTOMER accounts only.
+- Added separate `req.staff` and `req.customer` request identities. Existing staff controllers retain the legacy staff-only `req.user` contract.
+- Customer controllers now use only `req.customer`.
+- Existing staff route URLs remain temporarily available as compatibility aliases; those aliases still require staff authentication and workshop authorization.
+- Existing customer auth path remains available as a compatibility alias.
+- Added automated JWT and middleware context-isolation tests in `server/src/security/auth-context.test.ts`.
 
-**Implementation files**
+**Verification completed (November 20, 2026):**
+- Prisma client generation and database migration deployment completed successfully.
+- Backend TypeScript build passed.
+- Automated authentication-context test suite passed: 7 tests, 0 failures.
+- API health endpoint returned success with database connected.
+- Public workshop discovery returned HTTP 200.
+- Unauthenticated customer and staff endpoints returned HTTP 401.
+- Staff JWT presented to customer API returned HTTP 401.
+- Customer JWT presented to canonical staff API returned HTTP 401.
+- Customer JWT presented to legacy staff API returned HTTP 401.
 
-- `server/src/validations/maintenance.validation.ts`
-- `server/src/services/maintenance.service.ts`
-- `server/src/controllers/maintenance.controller.ts`
-- `server/src/routes/maintenance.routes.ts`
-
-**API routes**
-
-- `POST /api/workshops/:workshopId/maintenance`
-- `GET /api/workshops/:workshopId/maintenance`
-- `GET /api/workshops/:workshopId/maintenance/:maintenanceId`
-- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId`
-- `PATCH /api/workshops/:workshopId/maintenance/:maintenanceId/status`
-
-**Verification**
-
-- [x] Create and retrieve maintenance records.
-- [x] Assign maintenance to a workshop technician.
-- [x] Verify technician listing is restricted to assigned records.
-- [x] Verify technician status progression from SCHEDULED to IN_PROGRESS to COMPLETED.
-- [x] Verify automatic completion date and performer recording.
-- [x] Verify completed maintenance cannot be reopened or edited.
-- [x] Verify technician cancellation and detail-edit restrictions.
-- [x] Verify manager cancellation and terminal cancellation behavior.
-- [x] Verify retired assets cannot receive maintenance.
-- [x] Verify invalid technician assignment is rejected.
-- [x] Verify outsider tenant isolation.
-- [x] Run backend TypeScript build successfully.
-
-**Verification note:** Workflows were checked manually through API requests. Automated unit and integration tests remain outstanding. Storekeeper-specific access was not manually tested because no STOREKEEPER membership was available in the test workshop.
-
-### Milestone 10: COMPLETED — DASHBOARD AND REPORTING
-
-**Implemented**
-
-- Added `GET /api/workshops/:workshopId/dashboard`.
-- Added role-specific dashboard responses.
-- OWNER/MANAGER: workshop-wide operational statistics.
-- TECHNICIAN: assigned work-order, task, and maintenance status counts.
-- STOREKEEPER: inventory summary.
-- Work-order status breakdown and overdue work-order count.
-- Task status breakdown.
-- Inventory item count, total quantity, low-stock count, out-of-stock count, and estimated inventory value.
-- Asset status breakdown.
-- Maintenance status breakdown and overdue maintenance count.
-- Customer, supplier, and technician counts.
-- Workshop-scoped dashboard queries using the authenticated membership.
-
-**Implementation files**
-
-- `server/src/services/dashboard.service.ts`
-- `server/src/controllers/dashboard.controller.ts`
-- `server/src/routes/dashboard.routes.ts`
-- `server/src/app.ts` — dashboard route registration.
-
-**API route**
-
-- `GET /api/workshops/:workshopId/dashboard`
-
-**Verification completed**
-
-- [x] Backend TypeScript build.
-- [x] OWNER dashboard response.
-- [x] TECHNICIAN dashboard response and assigned-record filtering.
-- [x] STOREKEEPER dashboard response.
-- [x] Outsider tenant-isolation check.
-
-**Reporting limitation:** The current database does not contain invoice or payment records. Revenue and profit reporting are therefore outside the implemented dashboard scope until financial modules exist. Inventory value is an estimate based on recorded quantity and unit price.
-
-**Verification note:** API checks are manual. Automated dashboard tests remain outstanding.
-
-### Milestone 11: FRONTEND INTEGRATION
-
-- Authentication interface.
-- Workshop selection and management.
-- Dashboard.
-- Work-order interface.
-- Task management interface.
-- Inventory interface.
-- Customer and supplier interfaces.
-- Asset and maintenance interfaces.
-- Role-based frontend navigation.
-
-### Milestone 12: PRODUCTION READINESS
-
-- Automated testing.
-- Security review.
-- Performance review.
-- Logging and monitoring.
-- API documentation.
-- Deployment configuration.
-- Backup and recovery procedures.
-- Production environment hardening.
-
-### Future Enhancements
-
-- AI-powered workshop assistant.
-- Predictive maintenance.
-- Inventory forecasting.
-- Advanced analytics.
-- Notifications and reminders.
-- Mobile-friendly operational interface.
+**Remaining operational notes:** Existing staff and customer sessions must be renewed because legacy JWTs are not accepted under the separated signing/audience configuration. Existing customer-only accounts with linked customer profiles and no staff membership/ownership are classified by the migration; legacy customer accounts without a linked customer profile require manual account-type review. Production must use independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values, each at least 32 characters. These focused checks do not replace the broader OWASP ZAP, IDOR, CSRF/CORS, rate-limit and cross-workshop security assessment scheduled for Milestone 14.
 
 ---
 
@@ -797,10 +699,144 @@ All future development should follow the existing project instructions and docum
 
 ## 12. Immediate Next Action
 
-**Begin Milestone 11: Frontend Integration.**
+**Begin Milestone 9 — Customer Backend.**
 
-Complete the remaining STOREKEEPER and outsider dashboard checks, then reconcile the project documentation.
+1. Inspect existing customer Prisma models and account/profile relationships.
+2. Audit customer profile creation and management services.
+3. Complete customer profile retrieval and updates with ownership enforcement.
+4. Complete service-request history, detail and repair-progress tracking.
+5. Verify preferred technician selection and cancellation rules.
+6. Add focused automated and API tests without weakening the Milestone 8 authentication boundaries.
 
-After dashboard verification, continue with frontend integration planning while preserving the existing backend architecture.
+Production must be configured with independent `STAFF_JWT_SECRET` and `CUSTOMER_JWT_SECRET` values.
 
-Reuse the existing Prisma model where possible. Introduce a migration only if a concrete schema change is required.
+
+## Current Status — 2026-11-20
+
+**Milestone 9 — Customer Backend: COMPLETED**
+
+Verified in the live Codespace:
+- Customer account registration/login and customer-only authentication context.
+- Account profile retrieval and workshop-specific profile create/update/retrieval.
+- Service-request creation and customer request history.
+- Customer cannot call staff review endpoints using a customer session.
+- Staff owner can list, accept and reject customer requests.
+- Acceptance creates a linked OPEN work order transactionally.
+- Customer history exposes the accepted request and linked work-order status.
+- Customer can cancel a PENDING request.
+- Cancellation of an ACCEPTED request is rejected with the expected conflict message.
+- Backend automated authentication-context suite: 7 passed, 0 failed.
+- Backend TypeScript build: `tsc -b` passed.
+
+**Known verification boundary:** The current automated suite covers authentication-context isolation. Broader customer IDOR/cross-account and cross-workshop integration coverage remains part of Milestone 14 security QA.
+
+**Milestone 10 — Service-Request Approval Workflow: COMPLETED (2026-11-20).** Staff request listing and detail retrieval, customer/request review data, approval/rejection, preferred-technician handling, technician assignment during approval, transactional work-order creation, and customer-facing work-order tracking are implemented. Backend build passed. The new staff detail endpoint was verified live and returned customer details plus the linked OPEN work order. The approval/rejection and transactional creation paths were also exercised during Milestone 9 verification. Broader automated workflow and security coverage remains scheduled for Milestone 14.
+
+**Next milestone:** Milestone 11 — Supply and Inventory Workflow.
+
+
+## Current Status Update — 2026-11-20
+
+Milestones 9 and 10 are completed. M10's staff service-request detail endpoint was verified live after rebuilding the Docker server container. The backend TypeScript build completed without errors. Existing local Docker configuration changes were committed and preserved during branch rebase. Continue with Milestone 11 — Supply and Inventory Workflow. Production readiness is not implied.
+
+## Current Status Update — 2026-11-20
+
+**Milestone 11 — Supply and Inventory Workflow: IMPLEMENTED AND FOCUSED LIVE WORKFLOW VERIFIED**
+
+Implemented backend components:
+- Zod validation for supply-request creation and review.
+- Supply-request service, controller and staff routes.
+- Technician supply-request creation for work orders assigned to that technician.
+- Workshop-scoped request listing and detail retrieval.
+- OWNER/MANAGER approval or rejection, including approved-quantity and inventory-item validation.
+- STOREKEEPER/OWNER/MANAGER stock issuance for approved requests.
+- Transactional inventory decrement, request status update and linked OUT stock movement.
+- Route registration under the canonical staff API boundary.
+
+**Live Codespace verification (2026-11-20):**
+- Backend TypeScript build completed successfully before live workflow verification.
+- Owner and technician login succeeded.
+- Created work order `0757466d-e4b7-474e-b941-b18cbdec4a97`, assigned to the M11 demo technician.
+- Technician created supply request `d61c9269-380c-49ef-a084-610ae801d07a` for 2 units of Demo Engine Oil.
+- Owner approved the request for 2 units.
+- Owner issued the approved quantity successfully.
+- Request transitioned PENDING → APPROVED → ISSUED.
+- Inventory quantity decreased from 10 to 8.
+- API response confirmed a linked OUT stock movement for quantity 2.
+
+**Verification boundary:** The end-to-end happy path and backend build are verified. Comprehensive negative-path, role-boundary, concurrency, IDOR and cross-workshop testing remains part of Milestone 14. This is not production sign-off.
+
+**Next milestone:** Milestone 12 — Complete Workshop Operations.
+
+### Milestone 12 progress update — Technician performance report (2026-11-20)
+
+**Implemented and live-verified:** `GET /api/staff/workshops/:workshopId/reports/technician-performance`.
+
+- Returns workshop technician identity and aggregated work-order, overdue, completion-rate, task and maintenance statistics.
+- Protected by authentication, workshop existence, workshop membership and MANAGER permission middleware.
+- Backend TypeScript build passed; Docker server image rebuilt and restarted successfully.
+- Live Codespace request authenticated as the demo owner and returned the technician report successfully. The demo technician had 2 OPEN work orders, 0 overdue, 0 completed, 0% completion rate, 0 tasks and 0 maintenance records.
+- This verifies the focused report endpoint only. Remaining M12 operational reporting, activity/notifications and broader M14 security testing are outstanding.
+
+**Current focus:** Continue Milestone 12 without duplicating existing task, asset or maintenance functionality.
+
+
+### Milestone 12 progress update — 2026-11-20
+
+**Maintenance assignment on creation and update — implemented and focused live-verified.**
+
+- Extended `createMaintenanceSchema` to accept optional nullable `assignedToId`.
+- Maintenance creation now validates that the assignee is a TECHNICIAN membership in the same workshop and persists `assignedToId`.
+- Existing maintenance update assignment validation remains in place.
+- Assignment responses include the related technician identity through the existing `maintenanceInclude`.
+
+**Verification:**
+- Backend TypeScript build passed after pulling the implementation.
+- Docker server was rebuilt with `docker compose up -d --build server`.
+- Live update of an existing maintenance record returned the expected technician ID and nested technician details.
+- Live creation of a new maintenance record returned the expected technician ID and nested technician details.
+- The initial create attempt against the stale running container returned a null assignment; rebuilding the container resolved the discrepancy. The rebuilt server passed the create and update checks.
+
+**M12 remains in progress.** Technician-performance reporting and maintenance assignment are implemented with focused verification. Remaining operational reporting and activity/notification scope, plus M14 security and negative-path testing, are outstanding.
+
+
+## Milestone 12 update — operational reports verified (2026-11-21)
+
+The following manager-protected report endpoints are implemented and focused live-verified:
+
+- `GET /api/staff/workshops/:workshopId/reports/inventory-movements` — total movement count, IN/OUT/ADJUST breakdowns with quantities, and latest 20 movements including item and creator details.
+- `GET /api/staff/workshops/:workshopId/reports/maintenance` — total records, status/cost breakdowns, overdue count, upcoming 30-day schedule, and latest records including asset, assignee and performer details.
+
+**Live verification (2026-11-21):** Owner login succeeded. Both report endpoints returned HTTP 200. Inventory report returned 2 movements (10 IN, 2 OUT). Maintenance report returned 3 SCHEDULED records, 0 overdue, 0 recorded cost and 3 upcoming records; assigned technician details were returned for assigned records.
+
+**Build verification (2026-11-21):** Docker server image rebuilt; automated authentication-context tests passed 7/7; backend TypeScript build (`tsc -b`) passed.
+
+**M12 remains in progress.** Activity history and notifications remain to be implemented. Broader authorization, negative-path, IDOR and cross-workshop security testing remains deferred to M14; the focused checks above do not constitute production sign-off.
+
+## Milestone 12 — Activity History backend verification (2026-11-21)
+
+**Implementation and live verification completed for the backend Activity History scope.**
+
+- Added persistent activity logging and paginated workshop activity retrieval.
+- Integrated transactional audit events across work orders, inventory and stock movements, assets, customers, suppliers, supply requests, maintenance, work-order assignment, work-order tasks, workshop membership/invitations and customer service requests.
+- Verified create/update/delete/status-change events where applicable, including actor attribution.
+- Verified supply-request creation, rejection, approval and issuance. Issuance created a linked OUT stock movement and atomically reduced Demo Engine Oil from 8 to 6 units.
+- Verified technician invitation and membership, technician assignment request and owner approval, customer registration, service-request creation/cancellation, and service-request acceptance with transactional work-order creation.
+- Consolidated live Activity History query returned all nine expected records for the assignment/customer workflow, with no missing expected event types and correct staff/customer actors.
+- Additional focused module checks verified Activity History records and actor attribution for work orders, inventory, assets, suppliers, customers, maintenance and work-order tasks.
+- Final backend TypeScript build (tsc -b) passed.
+
+**Verification boundary:** This is focused live API verification plus a successful backend build. It is not a substitute for the broader OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and role-boundary security testing assigned to M14.
+
+**Roadmap sequence remains unchanged:** M12 — Activity History backend; M13 — complete frontend implementation; M14 — OWASP ZAP security testing; M15 — deployment. Do not begin M13 until the M12 changes and documentation are committed and synchronized.
+
+
+## Current milestone position — 2026-11-21
+
+**Milestone 12 — Complete Workshop Operations: COMPLETED.** The backend operational scope, technician-performance and operational reports, maintenance assignment, and persistent Activity History were implemented and focused live-verified. The consolidated Activity History checks covered the relevant operational modules and staff/customer actor attribution. Backend TypeScript compilation passed and the authentication-context suite passed 7/7.
+
+The focused M12 verification does not replace M14 security testing. OWASP ZAP, IDOR, cross-account, cross-workshop, concurrency and broader authorization/negative-path testing remain outstanding.
+
+**Milestone 13 — Frontend Completion: IN PROGRESS.** This milestone covers the owner, manager, technician and storekeeper dashboards, customer portal and service-request tracking, responsive layouts, consistent UI states, and integration with the correct staff/customer API boundaries. Do not mark M13 complete until the full frontend has been implemented and consolidated runtime/integration validation has passed.
+
+**Deferred enhancement:** Notification delivery is not claimed as implemented by the M12 Activity History work and remains a separate future enhancement.

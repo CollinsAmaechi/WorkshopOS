@@ -2,7 +2,20 @@
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
+import BrandMark from './components/BrandMark'
+import AuthGateway from './components/AuthGateway'
+import LandingPage from './LandingPage'
+import { ActivityHistory, TeamManagement } from './WorkspaceModules'
+import OperationsModule from './OperationsModule'
+import TasksWorkspace from './TasksWorkspace'
+import CustomerPortal from './CustomerPortal'
+import ServiceRequestsWorkspace from './ServiceRequestsWorkspace'
+import { ReportsWorkspace, ScheduleWorkspace, SettingsWorkspace } from './AdditionalWorkspace'
+import SupplyRequestsWorkspace from './SupplyRequestsWorkspace'
+import './design-system.css'
 import './App.css'
+import './workshop-theme.css'
+import './theme.css'
 
 type User = {
   id: string
@@ -86,7 +99,9 @@ const navigation = [
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
+      { id: 'supply-requests', icon: '⇢', name: 'Supply Requests' },
       { id: 'customers', icon: '♙', name: 'Customers' },
+      { id: 'service-requests', icon: '↗', name: 'Service Requests' },
       { id: 'suppliers', icon: '⇄', name: 'Suppliers' },
       { id: 'assets', icon: '⚙', name: 'Assets' },
       { id: 'maintenance', icon: '⌁', name: 'Maintenance' },
@@ -98,23 +113,28 @@ const navigation = [
       { id: 'team', icon: '♧', name: 'Team & Members' },
       { id: 'reports', icon: '▧', name: 'Reports' },
       { id: 'settings', icon: '⚙', name: 'Settings' },
+      { id: 'activity', icon: '◷', name: 'Activity History' },
     ],
   },
 ]
 
 const titles: Record<string, string> = {
   overview: 'Overview',
+  help: 'Help centre',
   'work-orders': 'Work Orders',
   tasks: 'Tasks',
   calendar: 'Schedule',
   inventory: 'Inventory',
+  'supply-requests': 'Supply Requests',
   customers: 'Customers',
+  'service-requests': 'Service Requests',
   suppliers: 'Suppliers',
   assets: 'Assets',
   maintenance: 'Maintenance',
   team: 'Team & Members',
   reports: 'Reports',
   settings: 'Settings',
+  activity: 'Activity History',
 }
 
 function getInitials(name: string) {
@@ -171,7 +191,7 @@ function getStatusStyle(status: string): CSSProperties {
     alignItems: 'center',
     padding: '5px 10px',
     borderRadius: '20px',
-    fontSize: '11px',
+    fontSize: '13px',
     fontWeight: 700,
     whiteSpace: 'nowrap',
     ...styles[status],
@@ -188,17 +208,53 @@ function getPriorityStyle(priority: string): CSSProperties {
   }
 
   return {
-    fontSize: '12px',
+    fontSize: '14px',
     fontWeight: 700,
     ...styles[priority],
   }
 }
 
 function App() {
-  const [activePage, setActivePage] = useState('overview')
+  const [activePage, setActivePage] = useState(() => {
+    const urlPage = new URLSearchParams(window.location.search).get('page')
+    const savedPage = window.sessionStorage.getItem('workshopos-active-page')
+    const requestedPage = urlPage || savedPage || 'overview'
+    const initialPage = requestedPage === 'home' ? 'overview' : requestedPage
+    return Object.prototype.hasOwnProperty.call(titles, initialPage) ? initialPage : 'overview'
+  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [showLanding, setShowLanding] = useState(() => window.sessionStorage.getItem('workshopos-show-landing') !== 'false')
+  const [authEntryPath, setAuthEntryPath] = useState<'owner' | 'team' | 'customer' | 'choose'>('choose')
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [profilePinned, setProfilePinned] = useState(false)
+    const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = 'light'
+    document.documentElement.style.colorScheme = 'light'
+    window.localStorage.setItem('workshopos-theme', 'light')
+  }, [])
+
+  useEffect(() => {
+    setProfileOpen(false)
+    setProfilePinned(false)
+  }, [activePage])
+
+  useEffect(() => {
+    window.sessionStorage.setItem('workshopos-active-page', activePage)
+    const url = new URL(window.location.href)
+    if (url.searchParams.get('page') !== activePage) {
+      url.searchParams.set('page', activePage)
+      window.history.replaceState({}, '', url)
+    }
+  }, [activePage])
+
+  useEffect(() => {
+    window.sessionStorage.setItem('workshopos-show-landing', String(showLanding))
+  }, [showLanding])
 
   const [user, setUser] = useState<User | null>(null)
+  const [customerUser, setCustomerUser] = useState<User | null>(null)
   const [workshops, setWorkshops] = useState<Workshop[]>([])
   const [selectedWorkshop, setSelectedWorkshop] = useState<Workshop | null>(null)
   const [dashboard, setDashboard] = useState<DashboardData | null>(null)
@@ -212,12 +268,6 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
-  const [showPassword, setShowPassword] = useState(false)
-
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [workshopName, setWorkshopName] = useState('')
   const [error, setError] = useState('')
 
@@ -235,9 +285,57 @@ function App() {
   }
 
   async function loadSession() {
-    const currentUser = await apiRequest<User>('/api/auth/me')
+    // Resolve the account and its memberships before exposing the authenticated
+    // state. This prevents the empty-workspace setup screen flashing while the
+    // membership request is still in flight after sign-in or invitation accept.
+    const [currentUser, currentWorkshops] = await Promise.all([
+      apiRequest<User>('/api/staff/auth/me'),
+      apiRequest<Workshop[]>('/api/workshops'),
+    ])
+
+    setCustomerUser(null)
     setUser(currentUser)
-    await loadWorkshops()
+    setWorkshops(currentWorkshops)
+    setSelectedWorkshop((current) => {
+      if (current) {
+        return currentWorkshops.find((workshop) => workshop.id === current.id)
+          ?? currentWorkshops[0]
+          ?? null
+      }
+      return currentWorkshops[0] ?? null
+    })
+  }
+
+  async function loadCustomerSession() {
+    const currentUser = await apiRequest<User>('/api/customer/auth/me')
+    setUser(null)
+    setCustomerUser(currentUser)
+    setWorkshops([])
+    setSelectedWorkshop(null)
+  }
+
+  async function handleStaffAuthenticated() {
+    setAuthLoading(true)
+    try {
+      await loadSession()
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  async function handleCustomerAuthenticated() {
+    setAuthLoading(true)
+    try {
+      await loadCustomerSession()
+    } finally {
+      setAuthLoading(false)
+    }
+  }
+
+  async function handleCustomerLogout() {
+    await apiRequest('/api/customer/auth/logout', { method: 'POST' })
+    setCustomerUser(null)
+    setError('')
   }
 
   useEffect(() => {
@@ -253,12 +351,16 @@ function App() {
           setUser(null)
           setWorkshops([])
           setSelectedWorkshop(null)
+          try {
+            await loadCustomerSession()
+          } catch (customerError) {
+            if (!(customerError instanceof ApiError && customerError.status === 401)) {
+              setError(customerError instanceof Error ? customerError.message : 'Unable to connect to the server.')
+            }
+            setCustomerUser(null)
+          }
         } else {
-          setError(
-            err instanceof Error
-              ? err.message
-              : 'Unable to connect to the server.',
-          )
+          setError(err instanceof Error ? err.message : 'Unable to connect to the server.')
         }
       } finally {
         if (active) setAuthLoading(false)
@@ -352,58 +454,6 @@ function App() {
     }
   }, [selectedWorkshop, workOrdersVersion])
 
-  async function handleLogin(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormLoading(true)
-    setError('')
-
-    try {
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-
-      await loadSession()
-      setPassword('')
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.')
-    } finally {
-      setFormLoading(false)
-    }
-  }
-
-  async function handleRegister(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormLoading(true)
-    setError('')
-
-    try {
-      await apiRequest('/api/auth/register', {
-        method: 'POST',
-        body: JSON.stringify({ name, email, password }),
-      })
-
-      await apiRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      })
-
-      await loadSession()
-
-      setName('')
-      setPassword('')
-      setAuthMode('login')
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Account creation failed.',
-      )
-    } finally {
-      setFormLoading(false)
-    }
-  }
-
   async function handleLogout() {
     setError('')
 
@@ -416,8 +466,7 @@ function App() {
       setDashboard(null)
       setRecentWorkOrders([])
       setActivePage('overview')
-      setPassword('')
-      setEmail('')
+      setShowLanding(true)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Logout failed.')
     }
@@ -450,223 +499,20 @@ function App() {
   if (authLoading) {
     return (
       <div className="app-loading">
-        <div className="brand-mark">W</div>
+        <BrandMark />
         <strong>WorkshopOS</strong>
         <span>Loading your workspace...</span>
       </div>
     )
   }
 
+  if (customerUser) {
+    return <CustomerPortal user={customerUser} onLogout={() => void handleCustomerLogout()} />
+  }
+
   if (!user) {
-    return (
-      <main className="auth-screen">
-        <section
-          className={`auth-container ${
-            authMode === 'register' ? 'right-panel-active' : ''
-          }`}
-        >
-          <div className="auth-form-panel auth-signup">
-            <form onSubmit={handleRegister} className="auth-panel-content">
-              <div className="auth-heading">
-                <span className="auth-eyebrow">GET STARTED</span>
-                <h1>Create Account</h1>
-                <p className="auth-description">
-                  Join the WorkshopOS platform and streamline your workshop operations. Set up your account in minutes and gain complete control over your automotive business management.
-                </p>
-              </div>
-
-              {error && <div className="form-error">{error}</div>}
-
-              <label>
-                Full name
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  placeholder="Your full name"
-                  autoComplete="name"
-                  minLength={2}
-                  maxLength={80}
-                  required
-                />
-              </label>
-
-              <label>
-                Email address
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label>
-                Password
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="At least 8 characters"
-                    autoComplete="new-password"
-                    minLength={8}
-                    maxLength={72}
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword((current) => !current)}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </label>
-
-              <button
-                className="primary-button auth-submit"
-                disabled={formLoading}
-              >
-                {formLoading ? 'Creating account...' : 'Create Account'}
-              </button>
-
-              <button
-                type="button"
-                className="auth-mobile-switch"
-                onClick={() => {
-                  setAuthMode('login')
-                  setError('')
-                }}
-              >
-                Already have an account? Sign in
-              </button>
-            </form>
-          </div>
-
-          <div className="auth-form-panel auth-signin">
-            <form onSubmit={handleLogin} className="auth-panel-content">
-              <div className="auth-heading">
-                <span className="auth-eyebrow">WELCOME BACK</span>
-                <h1>Sign In</h1>
-                <p className="auth-description">
-                  Access your WorkshopOS dashboard and manage workshop operations. Sign in to continue where you left off.
-                </p>
-              </div>
-
-              {error && <div className="form-error">{error}</div>}
-
-              <label>
-                Email address
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  required
-                />
-              </label>
-
-              <label>
-                Password
-                <div className="password-field">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword((current) => !current)}
-                  >
-                    {showPassword ? 'Hide' : 'Show'}
-                  </button>
-                </div>
-              </label>
-
-              <button
-                className="primary-button auth-submit"
-                disabled={formLoading}
-              >
-                {formLoading ? 'Signing in...' : 'Sign In'}
-              </button>
-
-              <button
-                type="button"
-                className="auth-mobile-switch"
-                onClick={() => {
-                  setAuthMode('register')
-                  setError('')
-                }}
-              >
-                Don't have an account? Create one
-              </button>
-            </form>
-          </div>
-
-          <div className="auth-overlay-container">
-            <div className="auth-overlay">
-              <div className="auth-overlay-panel auth-overlay-left">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WELCOME BACK</p>
-                <h2>Already part of the team?</h2>
-                <p>
-                  Sign in and get back to managing your workshop with clarity
-                  and control.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('login')
-                    setError('')
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-
-              <div className="auth-overlay-panel auth-overlay-right">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WORK SMARTER</p>
-                <h2>Build a better-run workshop.</h2>
-                <p>
-                  Bring your work orders, inventory, team and daily operations
-                  together in one place.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('register')
-                    setError('')
-                  }}
-                >
-                  Create Account
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    )
+    if (showLanding) return <LandingPage onContinue={(path = 'choose') => { setAuthEntryPath(path); setShowLanding(false) }} />
+    return <AuthGateway key={authEntryPath} initialEntryPath={authEntryPath} onAuthenticated={handleStaffAuthenticated} onCustomerAuthenticated={handleCustomerAuthenticated} onViewHome={() => setShowLanding(true)} />
   }
 
   if (workshops.length === 0) {
@@ -675,7 +521,7 @@ function App() {
         <section className="setup-container">
           <div className="setup-sidebar">
             <div className="setup-brand">
-              <div className="brand-mark">W</div>
+              <BrandMark />
               <div className="brand-copy">
                 <strong>WorkshopOS</strong>
                 <span>WORKSHOP MANAGEMENT</span>
@@ -798,8 +644,25 @@ function App() {
   const role = selectedWorkshop?.members[0]?.role ?? 'MEMBER'
   const roleLabel = role.replaceAll('_', ' ').toLowerCase()
 
+  const rolePages: Record<string, string[]> = {
+    OWNER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'supply-requests', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'settings', 'activity'],
+    MANAGER: ['overview', 'work-orders', 'tasks', 'calendar', 'inventory', 'supply-requests', 'customers', 'service-requests', 'suppliers', 'assets', 'maintenance', 'team', 'reports', 'activity'],
+    TECHNICIAN: ['overview', 'work-orders', 'tasks', 'calendar', 'supply-requests', 'maintenance', 'activity'],
+    STOREKEEPER: ['overview', 'inventory', 'supply-requests', 'activity'],
+  }
+  const allowedPages = rolePages[role] ?? ['overview']
+  const visibleNavigation = navigation
+    .map(group => ({ ...group, items: group.items.filter(item => allowedPages.includes(item.id)) }))
+    .filter(group => group.items.length > 0)
+
   const workOrderCounts = getStatusCounts(dashboard?.workOrders)
   const taskCounts = getStatusCounts(dashboard?.tasks)
+  const overdueWorkOrders = Array.isArray(dashboard?.workOrders)
+    ? 0
+    : dashboard?.workOrders?.overdue ?? 0
+  const overdueMaintenance = Array.isArray(dashboard?.maintenance)
+    ? dashboard.maintenance.filter((item) => item.status === 'OVERDUE').reduce((total, item) => total + item.count, 0)
+    : dashboard?.maintenance?.overdue ?? 0
 
   const totalWorkOrders = Array.isArray(dashboard?.workOrders)
     ? workOrderCounts.reduce((total, item) => total + item.count, 0)
@@ -898,7 +761,7 @@ function App() {
   const firstName = user.name.trim().split(/\s+/)[0]
 
   return (
-    <div className="app-shell">
+    <div className="app-shell theme-light">
       {sidebarOpen && (
         <button
           className="sidebar-overlay"
@@ -908,13 +771,23 @@ function App() {
       )}
 
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">W</div>
-          <div className="brand-copy">
+        <button
+          type="button"
+          className="sidebar-toggle"
+          onClick={() => setSidebarOpen((open) => !open)}
+          aria-label={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
+          aria-expanded={sidebarOpen}
+          title={sidebarOpen ? 'Collapse navigation' : 'Expand navigation'}
+        >
+          <span aria-hidden="true">{sidebarOpen ? '×' : '☰'}</span>
+        </button>
+        <button type="button" className="brand brand-home" onClick={(event) => { event.currentTarget.blur(); setActivePage('overview'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }} aria-label="Go to WorkshopOS home">
+          <BrandMark />
+          <span className="brand-copy">
             <strong>WorkshopOS</strong>
             <span>WORKSHOP MANAGEMENT</span>
-          </div>
-        </div>
+          </span>
+        </button>
 
         <label className="workspace-switcher">
           <div className="workspace-avatar">
@@ -945,11 +818,11 @@ function App() {
             </select>
           )}
 
-          <span className="switcher-arrow">⌄</span>
+          {workshops.length > 1 && <span className="switcher-arrow" aria-hidden="true">⌄</span>}
         </label>
 
         <nav className="navigation">
-          {navigation.map((group) => (
+          {visibleNavigation.map((group) => (
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
 
@@ -959,9 +832,11 @@ function App() {
                   className={`nav-item ${
                     activePage === item.id ? 'active' : ''
                   }`}
-                  onClick={() => {
+                  title={item.name}
+                  onClick={(event) => {
+                    event.currentTarget.blur()
                     setActivePage(item.id)
-                    setSidebarOpen(false)
+                    if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false)
                   }}
                 >
                   <span className="nav-icon">{item.icon}</span>
@@ -973,14 +848,14 @@ function App() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">?</div>
-            <div>
+          <button type="button" className="help-card" onClick={(event) => { event.currentTarget.blur(); setActivePage('help'); if (window.matchMedia('(max-width: 800px)').matches) setSidebarOpen(false) }}>
+            <span className="help-icon">?</span>
+            <span className="help-copy">
               <strong>Need some help?</strong>
-              <span>Visit the help centre</span>
-            </div>
+              <span>Open the help centre</span>
+            </span>
             <span className="help-arrow">↗</span>
-          </div>
+          </button>
 
           <div className="profile">
             <div className="profile-avatar">{getInitials(user.name)}</div>
@@ -989,14 +864,7 @@ function App() {
               <span>{roleLabel}</span>
             </div>
 
-            <button
-              className="profile-menu"
-              aria-label="Sign out"
-              title="Sign out"
-              onClick={() => void handleLogout()}
-            >
-              ↪
-            </button>
+            <button type="button" className="profile-menu" onClick={() => void handleLogout()} title="Sign out">Sign out <span aria-hidden="true">↪</span></button>
           </div>
         </div>
       </aside>
@@ -1013,35 +881,56 @@ function App() {
             </button>
 
             <div className="breadcrumb">
-              <span>Workspace</span>
+              <button type="button" className="breadcrumb-home" onClick={() => setActivePage('overview')}>WorkshopOS</button>
               <span className="breadcrumb-divider">/</span>
-              <strong>{titles[activePage]}</strong>
+              <strong>{titles[activePage] ?? 'Workspace'}</strong>
             </div>
           </div>
 
           <div className="topbar-actions">
             <label className="search-box">
               <span>⌕</span>
-              <input placeholder="Search anything..." />
-              <kbd>⌘ K</kbd>
+              <input
+                aria-label="Find a workspace page"
+                placeholder="Find a page..."
+                value={searchQuery}
+                onChange={event => setSearchQuery(event.target.value)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter') return
+                  const query = searchQuery.trim().toLowerCase()
+                  const match = Object.entries(titles).find(([id, title]) =>
+                    allowedPages.includes(id) && title.toLowerCase().includes(query),
+                  )
+                  if (query && match) setActivePage(match[0])
+                  setSearchQuery('')
+                }}
+              />
+              <kbd>↵</kbd>
             </label>
 
             <button
+              type="button"
               className="icon-button notification-button"
-              aria-label="Notifications"
+              aria-label="Open activity history"
+              title="Open activity history"
+              onClick={() => setActivePage('activity')}
             >
-              ♧
-              <i />
+              ◷
             </button>
 
             <div className="topbar-divider" />
 
-            <div className="topbar-user">
-              <div className="profile-avatar small">
-                {getInitials(user.name)}
-              </div>
-              <span>{roleLabel}</span>
-              <span className="user-chevron">⌄</span>
+            <div className="topbar-account" onMouseEnter={() => { if (!profilePinned) setProfileOpen(true) }} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }}>
+              <button type="button" className="topbar-user" aria-expanded={profileOpen} onClick={() => { const nextPinned = !profilePinned; setProfilePinned(nextPinned); setProfileOpen(nextPinned) }}>
+                <div className="profile-avatar small">{getInitials(user.name)}</div>
+                <span>{user.name}</span>
+                <span className="user-chevron">⌄</span>
+              </button>
+              {profileOpen && <div className="account-menu" onMouseEnter={() => setProfileOpen(true)} onMouseLeave={() => { if (!profilePinned) setProfileOpen(false) }}>
+                <div className="account-menu-heading"><strong>{user.name}</strong><span>{user.email}</span><small>{roleLabel}</small></div>
+                <button type="button" onClick={() => { setActivePage('settings'); setProfileOpen(false); setProfilePinned(false) }}>Account & settings</button>
+                <button type="button" className="account-signout" onClick={() => { setProfileOpen(false); setProfilePinned(false); void handleLogout() }}>Sign out <span>↪</span></button>
+              </div>}
             </div>
           </div>
         </header>
@@ -1049,7 +938,20 @@ function App() {
         <div className="page-container">
           {error && <div className="dashboard-error">{error}</div>}
 
-          {activePage === 'overview' ? (
+          {activePage === 'help' ? (
+            <section className="help-page">
+              <span className="eyebrow">WORKSHOPOS SUPPORT</span>
+              <h1>Help centre</h1>
+              <p className="page-description">Find your way around the workspace and understand the core workflows.</p>
+              <div className="help-page-grid">
+                <article><span>01</span><h2>Getting started</h2><p>Start from Overview, create your first work order, then add the people and records your workshop needs.</p><button onClick={() => setActivePage('overview')}>Open overview →</button></article>
+                <article><span>02</span><h2>Work orders & tasks</h2><p>Create work orders, assign technicians, break jobs into tasks and follow progress through completion.</p><button onClick={() => setActivePage('work-orders')}>Open work orders →</button></article>
+                <article><span>03</span><h2>Inventory & supplies</h2><p>Maintain stock records, record stock movements and review supply requests.</p>{allowedPages.includes('inventory') && <button onClick={() => setActivePage('inventory')}>Open inventory →</button>}</article>
+                <article><span>04</span><h2>Team & access</h2><p>Invite staff, manage workshop roles and review the activity history for workspace changes.</p>{allowedPages.includes('team') && <button onClick={() => setActivePage('team')}>Open team →</button>}</article>
+              </div>
+              <div className="help-contact-note"><strong>Need assistance?</strong><p>Contact your workshop administrator for account access, invitations or workspace permissions.</p></div>
+            </section>
+          ) : activePage === 'overview' ? (
             <>
               <section className="page-heading">
                 <div>
@@ -1204,22 +1106,34 @@ function App() {
                     </div>
                   </div>
 
-                  <div className="activity-empty">
-                    <div className="activity-line" />
-
+                  <div className="operational-pulse">
                     {dashboardLoading ? (
-                      <>
-                        <div className="empty-icon">◷</div>
-                        <strong>Loading workshop data</strong>
-                        <span>Retrieving the latest figures.</span>
-                      </>
+                      <div className="pulse-loading">Refreshing operational figures…</div>
                     ) : (
                       <>
-                        <div className="empty-icon">✓</div>
-                        <strong>Dashboard connected</strong>
-                        <span>
-                          Live figures are retrieved from your workshop data.
-                        </span>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator warning" />
+                          <span>Low stock items</span>
+                          <strong>{dashboard?.inventory?.lowStock ?? '—'}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator danger" />
+                          <span>Out of stock</span>
+                          <strong>{dashboard?.inventory?.outOfStock ?? '—'}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator warning" />
+                          <span>Overdue work orders</span>
+                          <strong>{overdueWorkOrders}</strong>
+                        </div>
+                        <div className="pulse-row">
+                          <span className="pulse-indicator accent" />
+                          <span>Overdue maintenance</span>
+                          <strong>{overdueMaintenance}</strong>
+                        </div>
+                        <div className="pulse-footnote">
+                          Operational indicators update with your workshop data.
+                        </div>
                       </>
                     )}
                   </div>
@@ -1260,7 +1174,7 @@ function App() {
                       title: 'Team members',
                       desc: 'Manage workshop access',
                     },
-                  ].map((item) => (
+                  ].filter((item) => allowedPages.includes(item.id)).map((item) => (
                     <button
                       className="quick-card"
                       key={item.id}
@@ -1283,6 +1197,24 @@ function App() {
               role={role}
               onDataChange={() => setWorkOrdersVersion((version) => version + 1)}
             />
+          ) : activePage === 'tasks' && selectedWorkshop ? (
+            <TasksWorkspace workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'calendar' && selectedWorkshop ? (
+            <ScheduleWorkspace workshopId={selectedWorkshop.id} />
+          ) : activePage === 'reports' ? (
+            <ReportsWorkspace dashboard={dashboard} />
+          ) : activePage === 'settings' && selectedWorkshop ? (
+            <SettingsWorkspace workshopId={selectedWorkshop.id} />
+          ) : activePage === 'supply-requests' && selectedWorkshop ? (
+            <SupplyRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'service-requests' && selectedWorkshop ? (
+            <ServiceRequestsWorkspace workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'team' && selectedWorkshop ? (
+            <TeamManagement workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'activity' && selectedWorkshop ? (
+            <ActivityHistory workshopId={selectedWorkshop.id} />
+          ) : ['inventory', 'customers', 'suppliers', 'assets', 'maintenance'].includes(activePage) && selectedWorkshop ? (
+            <OperationsModule workshopId={selectedWorkshop.id} module={activePage} role={role} />
           ) : (
             <section className="module-placeholder">
               <div className="module-icon">▤</div>

@@ -4,6 +4,8 @@ import type {
   UpdateWorkOrderInput,
 } from "../validations/work-order.validation";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
+import { getUserEmail, getWorkshopRoleEmails, sendWorkflowEmail } from "./email.service";
 
 export class WorkOrderServiceError extends Error {
   constructor(
@@ -86,23 +88,57 @@ async function validateAssignee(
 
 export async function createWorkOrder(
   input: CreateWorkOrderInput,
-  workshopId: string
+  workshopId: string,
+  actorId: string
 ) {
   await validateCustomer(workshopId, input.customerId);
   await validateAssignee(workshopId, input.assignedToId);
 
-  return prisma.workOrder.create({
-    data: {
-      workshopId,
-      title: input.title,
-      description: input.description ?? null,
-      customerId: input.customerId ?? null,
-      assignedToId: input.assignedToId ?? null,
-      priority: input.priority,
-      dueDate: input.dueDate ?? null,
-    },
-    include: workOrderInclude,
+  const workOrder = await prisma.$transaction(async (tx) => {
+    const workOrder = await tx.workOrder.create({
+      data: {
+        workshopId,
+        title: input.title,
+        description: input.description ?? null,
+        customerId: input.customerId ?? null,
+        assignedToId: input.assignedToId ?? null,
+        priority: input.priority,
+        dueDate: input.dueDate ?? null,
+      },
+      include: workOrderInclude,
+    });
+
+    await createActivityLog(
+      {
+        workshopId,
+        actorId,
+        action: "CREATED",
+        entityType: "WORK_ORDER",
+        entityId: workOrder.id,
+        summary: `Created work order: ${workOrder.title}`,
+      },
+      tx
+    );
+
+    return workOrder;
   });
+
+  if (workOrder.assignedToId) {
+    const technicianEmail = await getUserEmail(workOrder.assignedToId);
+    if (technicianEmail) {
+      await sendWorkflowEmail({
+        to: technicianEmail,
+        subject: `Work order assigned: ${workOrder.title}`,
+        heading: "A work order has been assigned to you",
+        message: "You have been assigned a new work order. Sign in to WorkshopOS to review the details.",
+        details: [
+          { label: "Work order", value: workOrder.title },
+          { label: "Status", value: workOrder.status },
+        ],
+      });
+    }
+  }
+  return workOrder;
 }
 
 export async function getWorkOrders(
@@ -114,7 +150,6 @@ export async function getWorkOrders(
     workshopId,
   };
 
-  // Technicians can see their own jobs and unassigned jobs.
   if (role === Role.TECHNICIAN) {
     where.OR = [
       { assignedToId: userId },
@@ -163,41 +198,47 @@ export async function getWorkOrderById(
 export async function updateWorkOrder(
   workshopId: string,
   workOrderId: string,
-  input: UpdateWorkOrderInput
+  input: UpdateWorkOrderInput,
+  actorId: string
 ) {
-  const existing = await prisma.workOrder.findFirst({
-    where: {
-      id: workOrderId,
-      workshopId,
-    },
-    select: { id: true },
-  });
-
-  if (!existing) {
-    throw new WorkOrderServiceError(
-      "Work order not found",
-      404
-    );
-  }
-
   if (input.customerId !== undefined) {
     await validateCustomer(workshopId, input.customerId);
   }
 
-  return prisma.workOrder.update({
-    where: {
-      id: workOrderId,
-    },
-    data: input,
-    include: workOrderInclude,
+  return prisma.$transaction(async (tx) => {
+    const existing = await tx.workOrder.findFirst({
+      where: { id: workOrderId, workshopId },
+      select: { id: true },
+    });
+
+    if (!existing) {
+      throw new WorkOrderServiceError("Work order not found", 404);
+    }
+
+    const workOrder = await tx.workOrder.update({
+      where: { id: workOrderId },
+      data: input,
+      include: workOrderInclude,
+    });
+
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "UPDATED",
+      entityType: "WORK_ORDER",
+      entityId: workOrder.id,
+      summary: `Updated work order: ${workOrder.title}`,
+    }, tx);
+
+    return workOrder;
   });
 }
-
 
 export async function updateWorkOrderStatus(
   workshopId: string,
   workOrderId: string,
-  status: WorkOrderStatus
+  status: WorkOrderStatus,
+  actorId: string
 ) {
   let allowedCurrentStatuses: WorkOrderStatus[];
 
@@ -205,68 +246,103 @@ export async function updateWorkOrderStatus(
     case WorkOrderStatus.IN_PROGRESS:
       allowedCurrentStatuses = [WorkOrderStatus.OPEN];
       break;
-
     case WorkOrderStatus.COMPLETED:
       allowedCurrentStatuses = [WorkOrderStatus.IN_PROGRESS];
       break;
-
     case WorkOrderStatus.CANCELLED:
-      allowedCurrentStatuses = [
-        WorkOrderStatus.OPEN,
-        WorkOrderStatus.IN_PROGRESS,
-      ];
+      allowedCurrentStatuses = [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS];
       break;
-
     case WorkOrderStatus.OPEN:
-      throw new WorkOrderServiceError(
-        "A work order cannot be reopened through this operation",
-        409
-      );
+      throw new WorkOrderServiceError("A work order cannot be reopened through this operation", 409);
   }
 
-  const result = await prisma.workOrder.updateMany({
-    where: {
-      id: workOrderId,
-      workshopId,
-      status: {
-        in: allowedCurrentStatuses,
-      },
-    },
-    data: { status },
-  });
-
-  if (result.count === 0) {
-    const existing = await prisma.workOrder.findFirst({
-      where: {
-        id: workOrderId,
-        workshopId,
-      },
-      select: {
-        id: true,
-      },
+  const workOrder = await prisma.$transaction(async (tx) => {
+    const result = await tx.workOrder.updateMany({
+      where: { id: workOrderId, workshopId, status: { in: allowedCurrentStatuses } },
+      data: { status },
     });
 
-    if (!existing) {
-      throw new WorkOrderServiceError(
-        "Work order not found",
-        404
-      );
+    if (result.count === 0) {
+      const existing = await tx.workOrder.findFirst({
+        where: { id: workOrderId, workshopId },
+        select: { id: true },
+      });
+      if (!existing) throw new WorkOrderServiceError("Work order not found", 404);
+      throw new WorkOrderServiceError("This status transition is not allowed", 409);
     }
 
-    throw new WorkOrderServiceError(
-      "This status transition is not allowed",
-      409
-    );
+    const updated = await tx.workOrder.findFirst({
+      where: { id: workOrderId, workshopId },
+      include: {
+        ...workOrderInclude,
+        tasks: {
+          include: { assignedTo: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "asc" },
+        },
+      },
+    });
+    if (!updated) throw new WorkOrderServiceError("Work order not found", 404);
+
+    await createActivityLog({
+      workshopId,
+      actorId,
+      action: "STATUS_CHANGED",
+      entityType: "WORK_ORDER",
+      entityId: updated.id,
+      summary: `Changed work order "${updated.title}" status to ${status}`,
+      metadata: { newStatus: status },
+    }, tx);
+
+    return updated;
+  });
+
+  const customerProfile = workOrder.customerId
+    ? await prisma.customer.findUnique({
+        where: { id: workOrder.customerId },
+        select: { userId: true },
+      })
+    : null;
+  const customerEmail = customerProfile?.userId
+    ? await getUserEmail(customerProfile.userId)
+    : workOrder.customer?.email ?? null;
+  const roleEmails = status === WorkOrderStatus.COMPLETED
+    ? await getWorkshopRoleEmails(workshopId, [Role.OWNER, Role.MANAGER, Role.TECHNICIAN, Role.STOREKEEPER])
+    : [];
+  const technicianEmail = status === WorkOrderStatus.COMPLETED && workOrder.assignedToId
+    ? await getUserEmail(workOrder.assignedToId)
+    : null;
+  const recipients = [...new Set([
+    customerEmail,
+    ...(status === WorkOrderStatus.COMPLETED ? roleEmails : []),
+    technicianEmail,
+  ].filter((email): email is string => Boolean(email)))];
+
+  if (recipients.length > 0) {
+    await sendWorkflowEmail({
+      to: recipients,
+      subject: status === WorkOrderStatus.COMPLETED
+        ? `Work completed: ${workOrder.title}`
+        : `Work order update: ${workOrder.title}`,
+      heading: status === WorkOrderStatus.COMPLETED
+        ? "The work order has been completed"
+        : "Your work order status has changed",
+      message: status === WorkOrderStatus.COMPLETED
+        ? "The technician has marked this work order as completed."
+        : `The work order status is now ${status.replace("_", " ").toLowerCase()}.`,
+      details: [
+        { label: "Work order", value: workOrder.title },
+        { label: "Status", value: status.replace("_", " ") },
+      ],
+    });
   }
 
-  return getWorkOrderById(workshopId, workOrderId);
+  return workOrder;
 }
-
-
 
 export async function deleteWorkOrder(
   workshopId: string,
-  workOrderId: string
+  workOrderId: string,
+  actorId: string
 ) {
   return prisma.$transaction(async (tx) => {
     const existing = await tx.workOrder.findFirst({
@@ -276,6 +352,7 @@ export async function deleteWorkOrder(
       },
       select: {
         id: true,
+        title: true,
       },
     });
 
@@ -286,7 +363,6 @@ export async function deleteWorkOrder(
       );
     }
 
-    // Delete dependent records before deleting the work order.
     await tx.workOrderAssignmentRequest.deleteMany({
       where: {
         workOrderId,
@@ -299,10 +375,24 @@ export async function deleteWorkOrder(
       },
     });
 
-    return tx.workOrder.delete({
+    const deletedWorkOrder = await tx.workOrder.delete({
       where: {
         id: workOrderId,
       },
     });
+
+    await createActivityLog(
+      {
+        workshopId,
+        actorId,
+        action: "DELETED",
+        entityType: "WORK_ORDER",
+        entityId: deletedWorkOrder.id,
+        summary: `Deleted work order: ${existing.title}`,
+      },
+      tx
+    );
+
+    return deletedWorkOrder;
   });
 }

@@ -1,0 +1,41 @@
+name: WorkshopOS CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/customer-portal
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build frontend and backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run prisma:generate --workspace=server
+
+      - name: Build backend
+        run: npm run build --workspace=server
+
+      - name: Build frontend
+        run: npm run build --workspace=client

@@ -6,6 +6,7 @@ export const createMaintenanceSchema = z.object({
   description: z.string().trim().max(2000).nullable().optional(),
   scheduledDate: z.coerce.date().nullable().optional(),
   cost: z.coerce.number().min(0).max(9999999999.99).nullable().optional(),
+  assignedToId: z.string().uuid().nullable().optional(),
 });
 
 export const updateMaintenanceSchema = z

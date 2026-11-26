@@ -70,7 +70,8 @@ export async function createInventoryItem(
     const item = await createInventoryItemService(
       input,
       req.workshop!.id,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -149,7 +150,8 @@ export async function updateInventoryItem(
       req.workshop!.id,
       req.params.itemId,
       input,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -170,7 +172,8 @@ export async function deleteInventoryItem(
     await deleteInventoryItemService(
       req.workshop!.id,
       req.params.itemId,
-      req.userMembership!.role
+      req.userMembership!.role,
+      req.user!.id
     );
 
     return res.status(200).json({

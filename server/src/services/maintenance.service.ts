@@ -10,6 +10,7 @@ import type {
   UpdateMaintenanceInput,
 } from "../validations/maintenance.validation";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class MaintenanceServiceError extends Error {
   constructor(
@@ -137,21 +138,28 @@ async function findMaintenance(
 export async function createMaintenance(
   workshopId: string,
   input: CreateMaintenanceInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   requireManager(role);
 
   await validateAsset(workshopId, input.assetId);
+  await validateAssignee(workshopId, input.assignedToId);
 
-  return prisma.maintenanceRecord.create({
+  return prisma.$transaction(async (tx) => {
+    const record = await tx.maintenanceRecord.create({
     data: {
       assetId: input.assetId,
       title: input.title,
       description: input.description ?? null,
       scheduledDate: input.scheduledDate ?? null,
       cost: input.cost ?? null,
+      assignedToId: input.assignedToId ?? null,
     },
     include: maintenanceInclude,
+    });
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "MAINTENANCE", entityId: record.id, summary: `Scheduled maintenance: ${record.title}`, metadata: { assetId: input.assetId } }, tx);
+    return record;
   });
 }
 
@@ -214,7 +222,8 @@ export async function updateMaintenance(
   workshopId: string,
   maintenanceId: string,
   input: UpdateMaintenanceInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   requireManager(role);
 
@@ -240,12 +249,10 @@ export async function updateMaintenance(
     );
   }
 
-  return prisma.maintenanceRecord.update({
-    where: {
-      id: maintenanceId,
-    },
-    data: input,
-    include: maintenanceInclude,
+  return prisma.$transaction(async (tx) => {
+    const record = await tx.maintenanceRecord.update({ where: { id: maintenanceId }, data: input, include: maintenanceInclude });
+    await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "MAINTENANCE", entityId: record.id, summary: `Updated maintenance: ${record.title}` }, tx);
+    return record;
   });
 }
 
@@ -311,7 +318,8 @@ export async function updateMaintenanceStatus(
       );
   }
 
-  const result = await prisma.maintenanceRecord.updateMany({
+  return prisma.$transaction(async (tx) => {
+  const result = await tx.maintenanceRecord.updateMany({
     where: {
       id: maintenanceId,
       asset: {
@@ -342,5 +350,8 @@ export async function updateMaintenanceStatus(
     );
   }
 
-  return findMaintenance(workshopId, maintenanceId);
+  const record = await tx.maintenanceRecord.findFirst({ where: { id: maintenanceId, asset: { workshopId } }, include: maintenanceInclude });
+  await createActivityLog({ workshopId, actorId: userId, action: "STATUS_CHANGED", entityType: "MAINTENANCE", entityId: maintenanceId, summary: `Changed maintenance status to ${status}`, metadata: { newStatus: status } }, tx);
+  return record;
+  });
 }

@@ -6,6 +6,7 @@ import type {
   CreateWorkshopInvitationInput,
 } from "../validations/workshop.validation";
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 function generateSlug(name: string): string {
   const slug = name
@@ -63,6 +64,7 @@ export async function createWorkshop(
           },
         });
 
+        await createActivityLog({ workshopId: workshop.id, actorId: userId, action: "CREATED", entityType: "WORKSHOP", entityId: workshop.id, summary: `Created workshop: ${workshop.name}` }, tx);
         return {
           ...workshop,
           membership,
@@ -150,7 +152,8 @@ export async function createWorkshopInvitation(
     Date.now() + input.expiresInHours * 60 * 60 * 1000
   );
 
-  const invitation = await prisma.workshopInvitation.create({
+  const invitation = await prisma.$transaction(async (tx) => {
+  const created = await tx.workshopInvitation.create({
     data: {
       workshopId,
       codeHash,
@@ -172,6 +175,10 @@ export async function createWorkshopInvitation(
     },
   });
 
+  await createActivityLog({ workshopId, actorId: createdById, action: "INVITATION_CREATED", entityType: "WORKSHOP_INVITATION", entityId: created.id, summary: `Created workshop invitation for role ${created.role}` }, tx);
+  return created;
+  });
+
   // The plaintext code is returned only at creation time.
   return {
     ...invitation,
@@ -181,7 +188,8 @@ export async function createWorkshopInvitation(
 
 export async function acceptWorkshopInvitation(
   code: string,
-  userId: string
+  userId: string,
+  requestedRole?: "MANAGER" | "TECHNICIAN" | "STOREKEEPER"
 ) {
   const codeHash = hashInvitationCode(code);
 
@@ -202,6 +210,10 @@ export async function acceptWorkshopInvitation(
 
   if (invitation.usedAt) {
     throw new Error("INVITATION_ALREADY_USED");
+  }
+
+  if (requestedRole && invitation.role !== requestedRole) {
+    throw new Error("INVITATION_ROLE_MISMATCH");
   }
 
   if (invitation.expiresAt <= new Date()) {
@@ -241,7 +253,7 @@ export async function acceptWorkshopInvitation(
       throw new Error("INVITATION_UNAVAILABLE");
     }
 
-    return tx.workshopMembership.create({
+    const membership = await tx.workshopMembership.create({
       data: {
         userId,
         workshopId: invitation.workshopId,
@@ -262,6 +274,8 @@ export async function acceptWorkshopInvitation(
         },
       },
     });
+    await createActivityLog({ workshopId: membership.workshopId, actorId: userId, action: "MEMBER_JOINED", entityType: "WORKSHOP_MEMBERSHIP", entityId: membership.id, summary: `Joined workshop: ${membership.workshop.name}`, metadata: { role: membership.role } }, tx);
+    return membership;
   });
 }
 

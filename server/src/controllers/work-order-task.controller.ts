@@ -66,7 +66,8 @@ export async function createWorkOrderTask(req: Request, res: Response) {
     const task = await createTaskService(
       input,
       req.workshop!.id,
-      req.params.workOrderId
+      req.params.workOrderId,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -124,7 +125,8 @@ export async function updateWorkOrderTask(req: Request, res: Response) {
       input,
       req.workshop!.id,
       req.params.workOrderId,
-      req.params.taskId
+      req.params.taskId,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -165,7 +167,8 @@ export async function deleteWorkOrderTask(req: Request, res: Response) {
     const result = await deleteTaskService(
       req.workshop!.id,
       req.params.workOrderId,
-      req.params.taskId
+      req.params.taskId,
+      req.user!.id
     );
 
     return res.status(200).json({

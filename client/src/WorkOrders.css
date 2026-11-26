@@ -15,7 +15,7 @@
 
 .wo-eyebrow {
   color: #71817d;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 1.5px;
   margin-bottom: 9px;
@@ -32,7 +32,7 @@
 .wo-header p {
   margin: 8px 0 0;
   color: #7a8582;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .wo-primary-btn,
@@ -44,7 +44,7 @@
   border: 1px solid transparent;
   border-radius: 7px;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
   cursor: pointer;
   transition: background .18s ease, border-color .18s ease;
@@ -68,7 +68,7 @@
 
 .wo-primary-btn span {
   margin-right: 5px;
-  font-size: 17px;
+  font-size: 19px;
   vertical-align: -1px;
 }
 
@@ -110,7 +110,7 @@
 .wo-stat-card span {
   display: block;
   color: #78847f;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 550;
 }
 
@@ -118,7 +118,7 @@
   display: block;
   margin-top: 10px;
   color: #20332e;
-  font-size: 25px;
+  font-size: 27px;
   font-weight: 750;
   letter-spacing: -.7px;
 }
@@ -144,7 +144,7 @@
 
 .wo-search span {
   color: #7c8984;
-  font-size: 21px;
+  font-size: 23px;
   margin-right: 8px;
 }
 
@@ -156,7 +156,7 @@
   color: #283a34;
   background: transparent;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .wo-search input::placeholder {
@@ -176,7 +176,7 @@
   background: #fff;
   color: #30413b;
   font: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .wo-toolbar select {
@@ -220,7 +220,7 @@
 .wo-table-heading h2 {
   margin: 0;
   color: #263832;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 720;
 }
 
@@ -228,7 +228,7 @@
   display: block;
   margin-top: 5px;
   color: #8a9690;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-table-scroll {
@@ -246,7 +246,7 @@
   padding: 13px 16px;
   color: #87928d;
   background: #fafbfa;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: .8px;
 }
@@ -255,7 +255,7 @@
   padding: 15px 16px;
   border-top: 1px solid #f0f2f1;
   color: #53615b;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-table tbody tr {
@@ -269,7 +269,7 @@
 
 .wo-order-title {
   color: #263a32;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -277,7 +277,7 @@
   display: block;
   margin-top: 5px;
   color: #929d97;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .wo-badge {
@@ -286,7 +286,7 @@
   min-height: 23px;
   padding: 0 8px;
   border-radius: 5px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 750;
   letter-spacing: .2px;
 }
@@ -338,7 +338,7 @@
   background: #eff4f1;
   color: #365b4c;
   font: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -351,7 +351,7 @@
   padding: 55px 20px;
   color: #7d8983;
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .wo-empty-icon {
@@ -363,18 +363,18 @@
   border-radius: 12px;
   background: #edf3ef;
   color: #557667;
-  font-size: 23px;
+  font-size: 25px;
 }
 
 .wo-state h3 {
   margin: 0;
   color: #34463e;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .wo-state p {
   margin: 7px 0 17px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-notice,
@@ -386,7 +386,7 @@
   margin-bottom: 15px;
   padding: 11px 14px;
   border-radius: 7px;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-notice {
@@ -406,7 +406,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font-size: 18px;
+  font-size: 20px;
   cursor: pointer;
 }
 
@@ -446,7 +446,7 @@
 .wo-drawer-header h2 {
   margin: 0;
   color: #24372f;
-  font-size: 20px;
+  font-size: 22px;
   letter-spacing: -.5px;
 }
 
@@ -459,7 +459,7 @@
   border-radius: 7px;
   background: #fff;
   color: #65736c;
-  font-size: 23px;
+  font-size: 25px;
   cursor: pointer;
 }
 
@@ -479,7 +479,7 @@
   flex-direction: column;
   gap: 8px;
   color: #43534c;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -523,14 +523,14 @@
 .wo-detail-title h3 {
   margin: 15px 0 8px;
   color: #263a32;
-  font-size: 21px;
+  font-size: 23px;
   letter-spacing: -.5px;
 }
 
 .wo-detail-title p {
   margin: 0;
   color: #75817b;
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -551,12 +551,12 @@
 
 .wo-detail-grid span {
   color: #89948e;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .wo-detail-grid strong {
   color: #34473e;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -575,7 +575,7 @@
 .wo-status-actions h3 {
   margin: 0;
   color: #34473e;
-  font-size: 13px;
+  font-size: 15px;
 }
 
 .wo-section-heading > span {
@@ -587,7 +587,7 @@
   border-radius: 6px;
   background: #edf3ef;
   color: #496c5b;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -609,19 +609,19 @@
 
 .wo-task-item strong {
   color: #394b43;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-task-item p {
   margin: 5px 0;
   color: #7c8982;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
 .wo-task-item div > span {
   color: #8b9690;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .wo-no-tasks {
@@ -629,7 +629,7 @@
   border-radius: 7px;
   background: #f7f9f7;
   color: #87928c;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .wo-status-actions {
@@ -697,7 +697,7 @@
   }
 
   .wo-stat-card strong {
-    font-size: 22px;
+    font-size: 24px;
   }
 
   .wo-toolbar select {

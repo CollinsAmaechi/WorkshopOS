@@ -1,4 +1,3 @@
-
 import { Request, Response } from "express";
 import { Prisma, Role } from "@prisma/client";
 import { ZodError } from "zod";
@@ -19,10 +18,7 @@ import {
   WorkOrderServiceError,
 } from "../services/work-order.service";
 
-function handleControllerError(
-  error: unknown,
-  res: Response
-) {
+function handleControllerError(error: unknown, res: Response) {
   if (error instanceof ZodError) {
     return res.status(400).json({
       success: false,
@@ -38,9 +34,7 @@ function handleControllerError(
     });
   }
 
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError
-  ) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
     if (error.code === "P2002") {
       return res.status(409).json({
         success: false,
@@ -64,16 +58,14 @@ function handleControllerError(
   });
 }
 
-export async function createWorkOrder(
-  req: Request,
-  res: Response
-) {
+export async function createWorkOrder(req: Request, res: Response) {
   try {
     const input = createWorkOrderSchema.parse(req.body);
 
     const workOrder = await createWorkOrderService(
       input,
-      req.workshop!.id
+      req.workshop!.id,
+      req.user!.id
     );
 
     return res.status(201).json({
@@ -86,10 +78,7 @@ export async function createWorkOrder(
   }
 }
 
-export async function getWorkOrders(
-  req: Request,
-  res: Response
-) {
+export async function getWorkOrders(req: Request, res: Response) {
   try {
     const workOrders = await getWorkOrdersService(
       req.workshop!.id,
@@ -107,10 +96,7 @@ export async function getWorkOrders(
   }
 }
 
-export async function getWorkOrderById(
-  req: Request,
-  res: Response
-) {
+export async function getWorkOrderById(req: Request, res: Response) {
   try {
     const workOrder = await getWorkOrderByIdService(
       req.workshop!.id,
@@ -124,7 +110,6 @@ export async function getWorkOrderById(
       });
     }
 
-    // Technicians cannot view another technician's assigned work.
     if (
       req.userMembership!.role === Role.TECHNICIAN &&
       workOrder.assignedToId !== null &&
@@ -146,17 +131,15 @@ export async function getWorkOrderById(
   }
 }
 
-export async function updateWorkOrder(
-  req: Request,
-  res: Response
-) {
+export async function updateWorkOrder(req: Request, res: Response) {
   try {
     const input = updateWorkOrderSchema.parse(req.body);
 
     const workOrder = await updateWorkOrderService(
       req.workshop!.id,
       req.params.workOrderId,
-      input
+      input,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -169,14 +152,9 @@ export async function updateWorkOrder(
   }
 }
 
-export async function updateWorkOrderStatus(
-  req: Request,
-  res: Response
-) {
+export async function updateWorkOrderStatus(req: Request, res: Response) {
   try {
-    const { status } = updateWorkOrderStatusSchema.parse(
-      req.body
-    );
+    const { status } = updateWorkOrderStatusSchema.parse(req.body);
 
     const existing = await getWorkOrderByIdService(
       req.workshop!.id,
@@ -190,7 +168,6 @@ export async function updateWorkOrderStatus(
       });
     }
 
-    // Technicians can change the status of their own assigned jobs only.
     if (
       req.userMembership!.role === Role.TECHNICIAN &&
       existing.assignedToId !== req.user!.id
@@ -204,7 +181,8 @@ export async function updateWorkOrderStatus(
     const workOrder = await updateWorkOrderStatusService(
       req.workshop!.id,
       req.params.workOrderId,
-      status
+      status,
+      req.user!.id
     );
 
     return res.status(200).json({
@@ -217,14 +195,12 @@ export async function updateWorkOrderStatus(
   }
 }
 
-export async function deleteWorkOrder(
-  req: Request,
-  res: Response
-) {
+export async function deleteWorkOrder(req: Request, res: Response) {
   try {
     await deleteWorkOrderService(
       req.workshop!.id,
-      req.params.workOrderId
+      req.params.workOrderId,
+      req.user!.id
     );
 
     return res.status(200).json({

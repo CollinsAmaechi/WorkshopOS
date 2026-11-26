@@ -1,0 +1,56 @@
+
+services:
+  database:
+    image: postgres:16-alpine
+    container_name: workshopos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workshopos
+      POSTGRES_PASSWORD: workshopos_dev_password
+      POSTGRES_DB: workshopos
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workshopos -d workshopos"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: workshopos-api
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://workshopos:workshopos_dev_password@database:5432/workshopos
+      JWT_SECRET: ${JWT_SECRET:-workshopos-local-development-secret}
+      JWT_EXPIRE: 7d
+      SESSION_SECRET: ${SESSION_SECRET:-workshopos-local-session-secret}
+      SESSION_TIMEOUT: 3600
+      CLIENT_URL: http://localhost:5173
+    ports:
+      - "3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    container_name: workshopos-client
+    restart: unless-stopped
+    environment:
+      API_PROXY_TARGET: http://server:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
+
+volumes:
+  postgres_data:

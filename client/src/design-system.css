@@ -1,0 +1,46 @@
+/* WorkshopOS design system — warm cream, charcoal and restrained green actions. */
+:root {
+  color-scheme: light;
+  --ws-bg: #F7F3EA;
+  --ws-bg-deep: #F7F3EA;
+  --ws-sidebar: #F7F3EA;
+  --ws-surface: #F7F3EA;
+  --ws-surface-raised: #F7F3EA;
+  --ws-surface-soft: #EEE8DC;
+  --ws-paper: #F7F3EA;
+  --ws-ink: #292D2B;
+  --ws-text: #292D2B;
+  --ws-text-soft: #292D2B;
+  --ws-muted: #625F58;
+  --ws-border: #DED8CC;
+  --ws-border-strong: #CFC7B9;
+  --ws-accent: #28594C;
+  --ws-accent-strong: #28594C;
+  --ws-accent-wash: #EEE8DC;
+  --ws-danger: #A65349;
+  --ws-success: #625F58;
+  --ws-warning: #8B6B3E;
+  --ws-radius-sm: 6px;
+  --ws-radius-md: 10px;
+  --ws-radius-lg: 14px;
+  --ws-shadow-soft: 0 3px 12px rgba(41,45,43,.045);
+  --ws-motion-fast: 160ms ease;
+  --ws-motion-base: 220ms ease;
+}
+html { color-scheme: light; scroll-behavior: smooth; background:var(--ws-bg); }
+body { margin:0; min-width:320px; min-height:100vh; background:var(--ws-bg); color:var(--ws-ink); }
+button,input,select,textarea { font:inherit; }
+button,a,[role="button"] { -webkit-tap-highlight-color:transparent; }
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid #625F58; outline-offset:2px;
+}
+::selection { background:#DED8CC; color:#292D2B; }
+.brand-mark--custom {
+  display:inline-grid; place-items:center; flex:0 0 auto; overflow:hidden;
+  background:#EEE8DC; color:#292D2B; border:1px solid #DED8CC; box-shadow:none;
+}
+.brand-mark--custom svg { width:78%; height:78%; fill:none; stroke:currentColor; stroke-width:2.1; stroke-linecap:round; stroke-linejoin:round; }
+.brand-mark--compact { width:30px; height:30px; border-radius:7px; }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; }
+}

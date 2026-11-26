@@ -1,12 +1,17 @@
 import { Router } from "express";
-import { register, login, getCurrentUser, logout } from "../controllers/auth.controller";
+import { register, login, getCurrentUser, logout, verifyEmail, resendVerification } from "../controllers/auth.controller";
 import { authenticate } from "../middleware/auth.middleware";
+import { staffPasswordReset } from "../controllers/password-reset.controller";
 
 const router = Router();
 
 // POST /api/auth/register
 // Register a new user
 router.post("/register", register);
+router.post("/verify-email", verifyEmail);
+router.post("/resend-verification", resendVerification);
+router.post("/request-password-reset", staffPasswordReset.request);
+router.post("/reset-password", staffPasswordReset.complete);
 
 // POST /api/auth/login
 // Authenticate user and return JWT token

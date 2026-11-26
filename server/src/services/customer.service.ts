@@ -7,6 +7,7 @@ import type {
 } from "../validations/customer.validation";
 
 import { prisma } from "../config/database";
+import { createActivityLog } from "./activity.service";
 
 export class CustomerServiceError extends Error {
   constructor(
@@ -38,11 +39,13 @@ const customerInclude = {
 export async function createCustomer(
   workshopId: string,
   input: CreateCustomerInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertCustomerWritePermission(role);
 
-  return prisma.customer.create({
+  return prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.create({
     data: {
       workshopId,
       name: input.name,
@@ -51,6 +54,9 @@ export async function createCustomer(
       address: input.address ?? null,
     },
     include: customerInclude,
+    });
+    await createActivityLog({ workshopId, actorId, action: "CREATED", entityType: "CUSTOMER", entityId: customer.id, summary: `Created customer: ${customer.name}` }, tx);
+    return customer;
   });
 }
 
@@ -94,7 +100,8 @@ export async function updateCustomer(
   workshopId: string,
   customerId: string,
   input: UpdateCustomerInput,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertCustomerWritePermission(role);
 
@@ -110,17 +117,18 @@ export async function updateCustomer(
     throw new CustomerServiceError("Customer not found", 404);
   }
 
-  return prisma.customer.update({
-    where: { id: existing.id },
-    data: input,
-    include: customerInclude,
+  return prisma.$transaction(async (tx) => {
+    const customer = await tx.customer.update({ where: { id: existing.id }, data: input, include: customerInclude });
+    await createActivityLog({ workshopId, actorId, action: "UPDATED", entityType: "CUSTOMER", entityId: customer.id, summary: `Updated customer: ${customer.name}` }, tx);
+    return customer;
   });
 }
 
 export async function deleteCustomer(
   workshopId: string,
   customerId: string,
-  role: Role
+  role: Role,
+  actorId: string
 ) {
   assertCustomerWritePermission(role);
 
@@ -130,7 +138,7 @@ export async function deleteCustomer(
         id: customerId,
         workshopId,
       },
-      select: { id: true },
+      select: { id: true, name: true },
     });
 
     if (!existing) {
@@ -147,8 +155,8 @@ export async function deleteCustomer(
       },
     });
 
-    return tx.customer.delete({
-      where: { id: existing.id },
-    });
+    const deleted = await tx.customer.delete({ where: { id: existing.id } });
+    await createActivityLog({ workshopId, actorId, action: "DELETED", entityType: "CUSTOMER", entityId: deleted.id, summary: `Deleted customer: ${existing.name}` }, tx);
+    return deleted;
   });
 }
