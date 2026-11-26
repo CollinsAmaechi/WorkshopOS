@@ -29,6 +29,7 @@ export async function requestPasswordReset(email: string, accountType: AccountTy
     return;
   }
 
+  const previousSentAt = user.passwordReset?.sentAt ?? null;
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   const codeHash = hashResetCode(user.id, code);
   await prisma.passwordReset.upsert({
@@ -37,11 +38,13 @@ export async function requestPasswordReset(email: string, accountType: AccountTy
       userId: user.id,
       codeHash,
       expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+      sentAt: now,
       attempts: 0,
     },
     update: {
       codeHash,
       expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+      sentAt: now,
       attempts: 0,
     },
   });
@@ -57,15 +60,11 @@ export async function requestPasswordReset(email: string, accountType: AccountTy
   if (!sent) {
     await prisma.passwordReset.update({
       where: { userId: user.id },
-      data: { codeHash: null, expiresAt: null },
+      data: { codeHash: null, expiresAt: null, sentAt: previousSentAt },
     });
     throw new Error("PASSWORD_RESET_EMAIL_FAILED");
   }
-
-  await prisma.passwordReset.update({
-    where: { userId: user.id },
-    data: { sentAt: now },
-  });
+ 
 }
 
 export async function completePasswordReset(
