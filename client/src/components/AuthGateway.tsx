@@ -225,7 +225,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 <button className="gateway-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}<span>→</span></button>
               </form>
 
-              {mode === 'login' && <button type="button" className="gateway-resend" onClick={() => { setPasswordResetMode(true); setResetCode(''); setError('') }}>Forgot password?</button>}
+              {mode === 'login' && <button type="button" className="gateway-resend" onClick={() => { setPasswordResetMode(true); setResetCode(''); setResetCodeSent(false); setNewPassword(''); setError('') }}>Forgot password?</button>}
               <div className="gateway-switch">
                 {mode === 'login' ? "New to WorkshopOS?" : 'Already have an account?'}
                 <button type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button>
@@ -252,6 +252,18 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 )}
                 <button className="gateway-submit" type="submit" disabled={loading || (resetCodeSent && (resetCode.length !== 6 || newPassword.length < 8))}>{loading ? 'Please wait…' : resetCodeSent ? 'Reset password' : 'Send reset code'}<span>→</span></button>
               </form>
+              {resetCodeSent && <button type="button" className="gateway-resend" disabled={loading} onClick={async () => {
+                setLoading(true)
+                setError('')
+                try {
+                  await apiRequest(`${authBase}/request-password-reset`, { method: 'POST', body: JSON.stringify({ email }) })
+                  setError('If the account exists, a new reset code has been sent. Check your inbox.')
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : 'Unable to request another code.')
+                } finally {
+                  setLoading(false)
+                }
+              }}>Resend reset code</button>}
               <p className="gateway-security">Reset codes expire after 10 minutes and allow up to five attempts.</p>
             </section>
           ) : (
