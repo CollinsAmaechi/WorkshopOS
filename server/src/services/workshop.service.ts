@@ -188,7 +188,8 @@ export async function createWorkshopInvitation(
 
 export async function acceptWorkshopInvitation(
   code: string,
-  userId: string
+  userId: string,
+  requestedRole?: "MANAGER" | "TECHNICIAN" | "STOREKEEPER"
 ) {
   const codeHash = hashInvitationCode(code);
 
@@ -209,6 +210,10 @@ export async function acceptWorkshopInvitation(
 
   if (invitation.usedAt) {
     throw new Error("INVITATION_ALREADY_USED");
+  }
+
+  if (requestedRole && invitation.role !== requestedRole) {
+    throw new Error("INVITATION_ROLE_MISMATCH");
   }
 
   if (invitation.expiresAt <= new Date()) {
