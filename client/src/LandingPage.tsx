@@ -12,15 +12,10 @@ const capabilities = [
 
 const rotatingLines = ['Not the chaos.', 'Not the guesswork.', 'Not the bottlenecks.', 'Not the missed details.', 'Not the back-and-forth.']
 
-const heroSlides = [
-  { src: 'https://images.unsplash.com/photo-1747999359057-7b5bb6646a12?auto=format&fit=crop&fm=jpg&q=85&w=1800', alt: 'Technician working with industrial machinery' },
-  { src: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&fm=jpg&q=85&w=1800', alt: 'Engineer working on equipment in a workshop' },
-  { src: 'https://images.unsplash.com/photo-1581092795360-fd1ca04f0952?auto=format&fit=crop&fm=jpg&q=85&w=1800', alt: 'Workshop professional inspecting technical equipment' },
-]
+const heroImage = 'https://images.unsplash.com/photo-1747999359057-7b5bb6646a12?auto=format&fit=crop&fm=jpg&q=85&w=2200'
 
 export default function LandingPage({ onContinue }: { onContinue: (path?: EntryPath) => void }) {
   const [activeLine, setActiveLine] = useState(0)
-  const [activeSlide, setActiveSlide] = useState(0)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -28,15 +23,6 @@ export default function LandingPage({ onContinue }: { onContinue: (path?: EntryP
     return () => window.clearInterval(timer)
   }, [])
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => setActiveSlide(current => (current + 1) % heroSlides.length), 5000)
-    return () => window.clearInterval(timer)
-  }, [])
-
-  const showSlide = (direction: number) => {
-    setActiveSlide(current => (current + direction + heroSlides.length) % heroSlides.length)
-  }
 
   return (
     <main className="public-home">
@@ -62,36 +48,7 @@ export default function LandingPage({ onContinue }: { onContinue: (path?: EntryP
           </div>
           <div className="public-home-proof"><span>ONE WORKSPACE</span><b /> <span>CONNECTED OPERATIONS</span><b /> <span>BETTER VISIBILITY</span></div>
         </div>
-        <div className="public-home-visual" aria-label="Workshop photo slideshow">
-          <div className="public-home-slides">
-            {heroSlides.map((slide, index) => (
-              <img
-                key={slide.src}
-                className={`public-home-slide ${index === activeSlide ? 'is-active' : ''}`}
-                src={slide.src}
-                alt={slide.alt}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                aria-hidden={index !== activeSlide}
-              />
-            ))}
-          </div>
-          <div className="public-home-slideshow-controls">
-            <button type="button" className="public-home-slide-arrow" onClick={() => showSlide(-1)} aria-label="Previous image">‹</button>
-            <div className="public-home-slide-dots" aria-label="Choose slideshow image">
-              {heroSlides.map((slide, index) => (
-                <button
-                  key={slide.src}
-                  type="button"
-                  className={index === activeSlide ? 'is-active' : ''}
-                  onClick={() => setActiveSlide(index)}
-                  aria-label={`Show image ${index + 1}`}
-                  aria-pressed={index === activeSlide}
-                />
-              ))}
-            </div>
-            <button type="button" className="public-home-slide-arrow" onClick={() => showSlide(1)} aria-label="Next image">›</button>
-          </div>
-        </div>
+        <div className="public-home-visual"><img className="public-home-hero-image" src={heroImage} alt="Technician working on industrial equipment in a workshop" loading="eager" /></div>
       </section>
 
       <section className="public-home-capabilities" id="capabilities">
