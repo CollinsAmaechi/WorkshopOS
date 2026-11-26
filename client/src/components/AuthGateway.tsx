@@ -33,7 +33,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
   const authBase = isCustomer ? '/api/customer/auth' : '/api/staff/auth'
 
   async function finishAuthentication() {
-    if (entryPath === 'team' && mode === 'register') {
+    if (entryPath === 'team' && inviteCode.trim()) {
       await apiRequest('/api/staff/invitations/accept', {
         method: 'POST',
         body: JSON.stringify({ code: inviteCode.trim(), role: selectedRole }),
@@ -84,6 +84,10 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
       if (message.toLowerCase().includes('verify your email')) {
         setVerificationPending(true)
         setError('Your email address needs verification. Request a code below, then enter it here.')
+      } else if (message.toLowerCase().includes('not issued for the selected role')) {
+        setVerificationPending(false)
+        setMode('login')
+        setError(`${message} Sign in again after selecting the matching role and invitation code.`)
       } else {
         setError(message)
       }
@@ -155,7 +159,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 {error && <div className="form-error" role="alert">{error}</div>}
                 <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required /></label>
                 <label>Password<div className="gateway-password"><input id="gateway-password-input" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button className="gateway-password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" />{showPassword && <path d="M4 4 20 20" />}</svg><span>{showPassword ? 'Hide' : 'Show'}</span></button></div></label>
-                {mode === 'register' && entryPath === 'team' && <>
+                {entryPath === 'team' && <>
                   <label>Workshop invitation code<input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required /></label>
                   <label>Which role are you joining as?<select value={selectedRole} onChange={event => setSelectedRole(event.target.value as TeamRole)}>{Object.entries(roleLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
                   <p className="gateway-role-note">Your invitation code must match this role. If you selected Manager, use a Manager invitation code from the workshop owner.</p>
