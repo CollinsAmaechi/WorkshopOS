@@ -28,6 +28,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
   const [verificationCode, setVerificationCode] = useState('')
   const [passwordResetMode, setPasswordResetMode] = useState(false)
   const [resetCode, setResetCode] = useState('')
+  const [resetCodeSent, setResetCodeSent] = useState(false)
   const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -114,12 +115,12 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
     setLoading(true)
     setError('')
     try {
-      if (!resetCode) {
+      if (!resetCodeSent) {
         await apiRequest(`${authBase}/request-password-reset`, {
           method: 'POST',
           body: JSON.stringify({ email }),
         })
-        setResetCode(' ')
+        setResetCodeSent(true)
         return
       }
 
@@ -129,6 +130,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
       })
       setPasswordResetMode(false)
       setResetCode('')
+      setResetCodeSent(false)
       setNewPassword('')
       setPassword('')
       setMode('login')
@@ -232,23 +234,23 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
             </>
           ) : passwordResetMode ? (
             <section className="gateway-verification" aria-labelledby="gateway-reset-title">
-              <button type="button" className="gateway-back" onClick={() => { setPasswordResetMode(false); setResetCode(''); setNewPassword(''); setError('') }}>← Back to sign in</button>
+              <button type="button" className="gateway-back" onClick={() => { setPasswordResetMode(false); setResetCode(''); setResetCodeSent(false); setNewPassword(''); setError('') }}>← Back to sign in</button>
               <div className="gateway-verification-icon">↻</div>
               <span className="gateway-kicker">ACCOUNT RECOVERY</span>
-              <h2 id="gateway-reset-title">{resetCode.trim() ? 'Choose a new password.' : 'Reset your password.'}</h2>
-              <p>{resetCode.trim() ? <>Enter the six-digit code sent to <strong>{email}</strong>, then choose a new password.</> : 'Enter the email address associated with your account. If it exists, we will send a password reset code.'}</p>
+              <h2 id="gateway-reset-title">{resetCodeSent ? 'Choose a new password.' : 'Reset your password.'}</h2>
+              <p>{resetCodeSent ? <>Enter the six-digit code sent to <strong>{email}</strong>, then choose a new password.</> : 'Enter the email address associated with your account. If it exists, we will send a password reset code.'}</p>
               {error && <div className="gateway-info" role="status">{error}</div>}
               <form className="gateway-form" onSubmit={submitPasswordReset}>
-                {!resetCode.trim() ? (
+                {!resetCodeSent ? (
                   <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required /></label>
                 ) : (
                   <>
                     <label htmlFor="gateway-reset-code">6-digit reset code</label>
-                    <input id="gateway-reset-code" className="gateway-otp-input" inputMode="numeric" autoComplete="one-time-code" value={resetCode.trim()} onChange={event => setResetCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required />
+                    <input id="gateway-reset-code" className="gateway-otp-input" inputMode="numeric" autoComplete="one-time-code" value={resetCode} onChange={event => setResetCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required />
                     <label>New password<input type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
                   </>
                 )}
-                <button className="gateway-submit" type="submit" disabled={loading || (!!resetCode.trim() && (resetCode.trim().length !== 6 || newPassword.length < 8))}>{loading ? 'Please wait…' : resetCode.trim() ? 'Reset password' : 'Send reset code'}<span>→</span></button>
+                <button className="gateway-submit" type="submit" disabled={loading || (resetCodeSent && (resetCode.length !== 6 || newPassword.length < 8))}>{loading ? 'Please wait…' : resetCodeSent ? 'Reset password' : 'Send reset code'}<span>→</span></button>
               </form>
               <p className="gateway-security">Reset codes expire after 10 minutes and allow up to five attempts.</p>
             </section>
