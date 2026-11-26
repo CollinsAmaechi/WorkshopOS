@@ -284,3 +284,88 @@ html[data-theme="dark"] .public-home-footer{color:#8793a0}
   .public-home-visual { min-height:270px;margin-top:8px; }
   .public-home-hero-image,.public-home-image-shade { border-radius:12px; }
 }
+
+
+/* Landing hero: real workshop photography slideshow, no decorative SVG mockup. */
+.public-home-visual {
+  min-height: 490px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden !important;
+  border-radius: 16px !important;
+  background: #e8e2d7 !important;
+  box-shadow: 0 18px 45px rgba(41,45,43,.12) !important;
+}
+.public-home-slides {
+  position: absolute;
+  inset: 0 0 54px;
+  overflow: hidden;
+  border-radius: 16px 16px 0 0;
+  background: #e8e2d7;
+}
+.public-home-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity .7s ease;
+}
+.public-home-slide.is-active { opacity: 1; }
+.public-home-slideshow-controls {
+  position: relative;
+  z-index: 2;
+  height: 54px;
+  flex: 0 0 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  background: #fffdf8;
+  border-top: 1px solid #e5dfd4;
+}
+.public-home-slide-arrow {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ded8cc !important;
+  border-radius: 50%;
+  background: #f7f3ea !important;
+  color: #292d2b !important;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+}
+.public-home-slide-arrow:hover { background: #eee8dc !important; }
+.public-home-slide-dots { display: flex; align-items: center; gap: 8px; }
+.public-home-slide-dots button {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  min-height: 8px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 50%;
+  background: #c9c3b8 !important;
+  cursor: pointer;
+}
+.public-home-slide-dots button.is-active {
+  width: 22px;
+  border-radius: 6px;
+  background: #39745e !important;
+}
+.public-home-brand .brand-mark--custom { display: none !important; }
+@media(max-width:950px) { .public-home-visual { min-height: 390px !important; } }
+@media(max-width:600px) {
+  .public-home-visual { min-height: 270px !important; border-radius: 12px !important; }
+  .public-home-slides { inset: 0 0 50px; border-radius: 12px 12px 0 0; }
+  .public-home-slideshow-controls { height: 50px; flex-basis: 50px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .public-home-slide { transition: none; }
+}
