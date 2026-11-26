@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import './LandingPage.css'
 
-type EntryPath = 'owner' | 'team' | 'customer'
+type EntryPath = 'owner' | 'team' | 'customer' | 'choose'
 
 const capabilities = [
   { number: '01', title: 'Work orders & tasks', description: 'Create jobs, assign technicians, track progress and keep every repair moving.' },
