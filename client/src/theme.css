@@ -2565,3 +2565,26 @@ html[data-theme] .wo-modal-backdrop {
   .gateway-heading h2 { font-size:29px !important; }
 }
 @media(prefers-reduced-motion:reduce) { .gateway-main-inner { animation:none !important; } }
+
+
+/* Dedicated entry flows: no generic role picker or artificial step counter. */
+.gateway-back-to-options {
+  display:inline-flex;align-items:center;gap:7px;margin:0 0 24px;padding:0;
+  border:0;background:transparent;color:#39745E;font-size:13px;font-weight:650;cursor:pointer;
+}
+.gateway-back-to-options:hover { color:#2F644F;text-decoration:underline; }
+.gateway-password { position:relative !important;display:block !important;width:100% !important; }
+.gateway-password input { padding-right:94px !important; }
+.gateway-password .gateway-password-toggle {
+  position:absolute !important;right:7px !important;top:50% !important;transform:translateY(-50%) !important;
+  display:inline-flex !important;align-items:center !important;justify-content:center !important;gap:6px !important;
+  min-height:34px !important;padding:0 9px !important;border:0 !important;border-radius:6px !important;
+  background:#EEE8DC !important;color:#39745E !important;font-size:12px !important;font-weight:700 !important;
+  cursor:pointer !important;
+}
+.gateway-password .gateway-password-toggle:hover { background:#E4EBDD !important; }
+.gateway-password-toggle svg { width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round; }
+.gateway-step { display:none !important; }
+@media(max-width:600px) {
+  .gateway-back-to-options { margin-bottom:18px; }
+}
