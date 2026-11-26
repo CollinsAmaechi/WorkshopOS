@@ -38,13 +38,13 @@ export default function LandingPage({ onContinue }: { onContinue: (path?: EntryP
           <h1>Run your workshop.<br /><em className="public-home-rotating-line" aria-label={rotatingLines[activeLine]}>{rotatingLines.map((line, index) => <span key={line} className={index === activeLine ? 'is-active' : ''} aria-hidden="true">{line}</span>)}</em></h1>
           <p>WorkshopOS brings work orders, people, inventory, maintenance and customer requests into one organised workspace.</p>
           <div className="public-home-actions">
-            <button type="button" onClick={() => onContinue('owner')}>Set up a workshop <span>→</span></button>
+            <button type="button" onClick={() => onContinue('owner')}>I'm setting up a workshop <span>→</span></button>
             <a href="#capabilities">Explore the platform</a>
           </div>
           <div className="public-home-entry-links" aria-label="Choose your WorkshopOS access">
-            <button type="button" onClick={() => onContinue('owner')}><strong>Set up a workshop</strong><span>Owner registration and sign in</span><b>→</b></button>
-            <button type="button" onClick={() => onContinue('team')}><strong>Join a team</strong><span>Use your workshop invitation</span><b>→</b></button>
-            <button type="button" onClick={() => onContinue('customer')}><strong>Customer access</strong><span>Request service and track repairs</span><b>→</b></button>
+            <button type="button" onClick={() => onContinue('owner')}><strong>I'm setting up a workshop</strong><span>Owner registration and sign in</span><b>→</b></button>
+            <button type="button" onClick={() => onContinue('team')}><strong>I'm joining a team</strong><span>Use your workshop invitation</span><b>→</b></button>
+            <button type="button" onClick={() => onContinue('customer')}><strong>I'm a customer</strong><span>Request service and track repairs</span><b>→</b></button>
           </div>
           <div className="public-home-proof"><span>ONE WORKSPACE</span><b /> <span>CONNECTED OPERATIONS</span><b /> <span>BETTER VISIBILITY</span></div>
         </div>
