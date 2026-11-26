@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { apiRequest } from '../lib/api'
 
-type EntryPath = 'owner' | 'team' | 'customer'
+type EntryPath = 'owner' | 'team' | 'customer' | 'choose'
 type TeamRole = 'TECHNICIAN' | 'MANAGER' | 'STOREKEEPER'
 
 type AuthGatewayProps = {
@@ -18,8 +18,8 @@ const roleLabels: Record<TeamRole, string> = {
 }
 
 export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
-  const [entryPath] = useState<EntryPath>(initialEntryPath)
-  const [mode, setMode] = useState<'login' | 'register'>('register')
+  const [entryPath, setEntryPath] = useState<EntryPath>(initialEntryPath)
+  const [mode, setMode] = useState<'login' | 'register'>(initialEntryPath === 'choose' ? 'login' : 'register')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [inviteCode, setInviteCode] = useState('')
@@ -31,6 +31,16 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
   const [error, setError] = useState('')
   const isCustomer = entryPath === 'customer'
   const authBase = isCustomer ? '/api/customer/auth' : '/api/staff/auth'
+
+  function selectAccountType(path: Exclude<EntryPath, 'choose'>) {
+    setEntryPath(path)
+    setMode('login')
+    setError('')
+    setEmail('')
+    setPassword('')
+    setInviteCode('')
+    setVerificationPending(false)
+  }
 
   async function finishAuthentication() {
     if (entryPath === 'team' && inviteCode.trim()) {
@@ -137,9 +147,21 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
         <div className="gateway-main-inner">
           <div className="gateway-mobile-brand"><strong>WorkshopOS</strong></div>
 
-          {!verificationPending ? (
+          {!verificationPending && entryPath === 'choose' ? (
+            <section className="gateway-account-chooser" aria-labelledby="gateway-account-chooser-title">
+              <div className="gateway-top-actions"><button type="button" className="gateway-top-back" onClick={onViewHome}>← Back</button><button type="button" className="gateway-top-cancel" onClick={onViewHome}>Cancel</button></div>
+              <span className="gateway-kicker">WELCOME TO WORKSHOPOS</span>
+              <h2 id="gateway-account-chooser-title">Choose your account type</h2>
+              <p>Select the account you want to access. You can create a new account from the next screen.</p>
+              <div className="gateway-chooser-options">
+                <button type="button" onClick={() => selectAccountType('owner')}><strong>I'm setting up a workshop</strong><span>Workshop owner account</span><b>→</b></button>
+                <button type="button" onClick={() => selectAccountType('team')}><strong>I'm joining a team</strong><span>Manager, technician or storekeeper</span><b>→</b></button>
+                <button type="button" onClick={() => selectAccountType('customer')}><strong>I'm a customer</strong><span>Service requests and repair tracking</span><b>→</b></button>
+              </div>
+            </section>
+          ) : !verificationPending ? (
             <>
-              <button type="button" className="gateway-back-to-options" onClick={onViewHome}>← Choose a different account type</button>
+              <div className="gateway-top-actions"><button type="button" className="gateway-top-back" onClick={onViewHome}>← Back</button><button type="button" className="gateway-top-cancel" onClick={() => { setEntryPath("choose"); setMode("login"); setError("") }}>Change account type</button></div>
               <div className="gateway-heading">
                 <span className="gateway-kicker">{mode === 'login' ? 'YOUR WORKSPACE IS READY' : 'GET STARTED WITH WORKSHOPOS'}</span>
                 <h2>{mode === 'login' ? 'Welcome back.' : entryPath === 'owner' ? 'Set up your workshop.' : entryPath === 'team' ? 'Join your team.' : 'Create your customer account.'}</h2>
@@ -158,7 +180,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
               <form className="gateway-form" onSubmit={submit}>
                 {error && <div className="form-error" role="alert">{error}</div>}
                 <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required /></label>
-                <label>Password<div className="gateway-password"><input id="gateway-password-input" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button className="gateway-password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" />{showPassword && <path d="M4 4 20 20" />}</svg><span>{showPassword ? 'Hide' : 'Show'}</span></button></div></label>
+                <label>Password<div className="gateway-password"><input id="gateway-password-input" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button className="gateway-password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" />{showPassword && <path d="M4 4 20 20" />}</svg></button></div></label>
                 {entryPath === 'team' && <>
                   <label>Workshop invitation code<input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required /></label>
                   <label>Which role are you joining as?<select value={selectedRole} onChange={event => setSelectedRole(event.target.value as TeamRole)}>{Object.entries(roleLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
