@@ -49,6 +49,10 @@ const handleControllerError = (res: Response, error: unknown) => {
         status: 409,
         message: "Invitation is no longer available",
       },
+      INVITATION_ROLE_MISMATCH: {
+        status: 400,
+        message: "This invitation was not issued for the selected role. Check the role or ask the workshop owner for a matching invitation.",
+      },
     };
 
     const invitationError = invitationErrors[error.message];
@@ -217,11 +221,12 @@ export const acceptWorkshopInvitation = async (
       });
     }
 
-    const { code } = acceptWorkshopInvitationSchema.parse(req.body);
+    const { code, role } = acceptWorkshopInvitationSchema.parse(req.body);
 
     const membership = await acceptWorkshopInvitationService(
       code,
-      req.user.id
+      req.user.id,
+      role
     );
 
     return res.status(201).json({
