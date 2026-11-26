@@ -26,6 +26,9 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
   const [selectedRole, setSelectedRole] = useState<TeamRole>('TECHNICIAN')
   const [verificationPending, setVerificationPending] = useState(false)
   const [verificationCode, setVerificationCode] = useState('')
+  const [passwordResetMode, setPasswordResetMode] = useState(false)
+  const [resetCode, setResetCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -106,6 +109,37 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
     }
   }
 
+  async function submitPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setLoading(true)
+    setError('')
+    try {
+      if (!resetCode) {
+        await apiRequest(`${authBase}/request-password-reset`, {
+          method: 'POST',
+          body: JSON.stringify({ email }),
+        })
+        setResetCode(' ')
+        return
+      }
+
+      await apiRequest(`${authBase}/reset-password`, {
+        method: 'POST',
+        body: JSON.stringify({ email, code: resetCode.trim(), newPassword }),
+      })
+      setPasswordResetMode(false)
+      setResetCode('')
+      setNewPassword('')
+      setPassword('')
+      setMode('login')
+      setError('Password reset successfully. Sign in with your new password.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to reset your password.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
   async function resendVerificationCode() {
     setLoading(true)
     setError('')
@@ -147,7 +181,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
         <div className="gateway-main-inner">
           <div className="gateway-mobile-brand"><strong>WorkshopOS</strong></div>
 
-          {!verificationPending && entryPath === 'choose' ? (
+          {!verificationPending && !passwordResetMode && entryPath === 'choose' ? (
             <section className="gateway-account-chooser" aria-labelledby="gateway-account-chooser-title">
               <div className="gateway-top-actions"><button type="button" className="gateway-top-back" onClick={onViewHome}>← Back</button><button type="button" className="gateway-top-cancel" onClick={onViewHome}>Cancel</button></div>
               <span className="gateway-kicker">WELCOME TO WORKSHOPOS</span>
@@ -159,7 +193,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 <button type="button" onClick={() => selectAccountType('customer')}><strong>I'm a customer</strong><span>Service requests and repair tracking</span><b>→</b></button>
               </div>
             </section>
-          ) : !verificationPending ? (
+          ) : !verificationPending && !passwordResetMode ? (
             <>
               <div className="gateway-top-actions"><button type="button" className="gateway-top-back" onClick={onViewHome}>← Back</button><button type="button" className="gateway-top-cancel" onClick={() => { setEntryPath("choose"); setMode("login"); setError("") }}>Change account type</button></div>
               <div className="gateway-heading">
@@ -189,12 +223,35 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 <button className="gateway-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}<span>→</span></button>
               </form>
 
+              {mode === 'login' && <button type="button" className="gateway-resend" onClick={() => { setPasswordResetMode(true); setResetCode(''); setError('') }}>Forgot password?</button>}
               <div className="gateway-switch">
                 {mode === 'login' ? "New to WorkshopOS?" : 'Already have an account?'}
                 <button type="button" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError('') }}>{mode === 'login' ? 'Create an account' : 'Sign in'}</button>
               </div>
               <p className="gateway-security">Workshop access is protected. Team roles are assigned by the workshop owner.</p>
             </>
+          ) : passwordResetMode ? (
+            <section className="gateway-verification" aria-labelledby="gateway-reset-title">
+              <button type="button" className="gateway-back" onClick={() => { setPasswordResetMode(false); setResetCode(''); setNewPassword(''); setError('') }}>← Back to sign in</button>
+              <div className="gateway-verification-icon">↻</div>
+              <span className="gateway-kicker">ACCOUNT RECOVERY</span>
+              <h2 id="gateway-reset-title">{resetCode.trim() ? 'Choose a new password.' : 'Reset your password.'}</h2>
+              <p>{resetCode.trim() ? <>Enter the six-digit code sent to <strong>{email}</strong>, then choose a new password.</> : 'Enter the email address associated with your account. If it exists, we will send a password reset code.'}</p>
+              {error && <div className="gateway-info" role="status">{error}</div>}
+              <form className="gateway-form" onSubmit={submitPasswordReset}>
+                {!resetCode.trim() ? (
+                  <label>Email address<input type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email" required /></label>
+                ) : (
+                  <>
+                    <label htmlFor="gateway-reset-code">6-digit reset code</label>
+                    <input id="gateway-reset-code" className="gateway-otp-input" inputMode="numeric" autoComplete="one-time-code" value={resetCode.trim()} onChange={event => setResetCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" minLength={6} maxLength={6} required />
+                    <label>New password<input type="password" value={newPassword} onChange={event => setNewPassword(event.target.value)} placeholder="At least 8 characters" autoComplete="new-password" minLength={8} maxLength={72} required /></label>
+                  </>
+                )}
+                <button className="gateway-submit" type="submit" disabled={loading || (!!resetCode.trim() && (resetCode.trim().length !== 6 || newPassword.length < 8))}>{loading ? 'Please wait…' : resetCode.trim() ? 'Reset password' : 'Send reset code'}<span>→</span></button>
+              </form>
+              <p className="gateway-security">Reset codes expire after 10 minutes and allow up to five attempts.</p>
+            </section>
           ) : (
             <section className="gateway-verification" aria-labelledby="gateway-verification-title">
               <button type="button" className="gateway-back" onClick={() => { setVerificationPending(false); setVerificationCode(''); setError('') }}>← Back to account details</button>
