@@ -44,7 +44,6 @@ export async function sendEmailVerificationCode(userId: string) {
     data: {
       emailVerificationCodeHash: hashCode(user.id, code),
       emailVerificationCodeExpiresAt: new Date(now.getTime() + CODE_TTL_MS),
-      emailVerificationCodeSentAt: now,
       emailVerificationAttempts: 0,
     },
   });
@@ -57,7 +56,22 @@ export async function sendEmailVerificationCode(userId: string) {
     details: [{ label: "Verification code", value: code }],
   });
 
-  if (!sent) throw new Error("EMAIL_DELIVERY_FAILED");
+  if (!sent) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerificationCodeHash: null,
+        emailVerificationCodeExpiresAt: null,
+      },
+    });
+    throw new Error("EMAIL_DELIVERY_FAILED");
+  }
+
+  // Start the resend cooldown only after the provider accepts the email.
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { emailVerificationCodeSentAt: now },
+  });
 }
 
 export async function verifyEmailAddress(email: string, code: string) {
