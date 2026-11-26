@@ -43,6 +43,14 @@ export async function registerCustomerAccount(req: Request, res: Response) {
       data: { email: user.email },
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "VERIFICATION_RESEND_COOLDOWN") {
+      return res.status(202).json({
+        success: true,
+        message: "A verification email was sent recently. Check your inbox or request another code shortly.",
+        data: { email: req.body.email?.toLowerCase() },
+      });
+    }
+
     if (error instanceof Error && error.message === "EMAIL_ALREADY_EXISTS") {
       return res.status(409).json({
         success: false,
