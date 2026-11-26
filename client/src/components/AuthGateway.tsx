@@ -18,7 +18,7 @@ const roleLabels: Record<TeamRole, string> = {
 }
 
 export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticated, onCustomerAuthenticated, onViewHome }: AuthGatewayProps) {
-  const [entryPath, setEntryPath] = useState<EntryPath>(initialEntryPath)
+  const [entryPath] = useState<EntryPath>(initialEntryPath)
   const [mode, setMode] = useState<'login' | 'register'>('register')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -36,7 +36,7 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
     if (entryPath === 'team' && mode === 'register') {
       await apiRequest('/api/staff/invitations/accept', {
         method: 'POST',
-        body: JSON.stringify({ code: inviteCode.trim() }),
+        body: JSON.stringify({ code: inviteCode.trim(), role: selectedRole }),
       })
     }
     if (isCustomer) await onCustomerAuthenticated()
@@ -157,8 +157,8 @@ export default function AuthGateway({ initialEntryPath = 'owner', onAuthenticate
                 <label>Password<div className="gateway-password"><input id="gateway-password-input" type={showPassword ? 'text' : 'password'} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === 'register' ? 'At least 8 characters' : 'Your password'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={mode === 'register' ? 8 : undefined} maxLength={72} required /><button className="gateway-password-toggle" type="button" aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.6" />{showPassword && <path d="M4 4 20 20" />}</svg><span>{showPassword ? 'Hide' : 'Show'}</span></button></div></label>
                 {mode === 'register' && entryPath === 'team' && <>
                   <label>Workshop invitation code<input value={inviteCode} onChange={event => setInviteCode(event.target.value.toUpperCase())} placeholder="Enter the code from your owner" minLength={8} maxLength={32} required /></label>
-                  <label>Role you were invited as<select value={selectedRole} onChange={event => setSelectedRole(event.target.value as TeamRole)}>{Object.entries(roleLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-                  <p className="gateway-role-note">Choose the role you expect to join as. Your invitation code must be issued for that role; ask the workshop owner for a Manager invitation if you need manager access.</p>
+                  <label>Which role are you joining as?<select value={selectedRole} onChange={event => setSelectedRole(event.target.value as TeamRole)}>{Object.entries(roleLabels).map(([value,label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+                  <p className="gateway-role-note">Your invitation code must match this role. If you selected Manager, use a Manager invitation code from the workshop owner.</p>
                 </>}
                 <button className="gateway-submit" type="submit" disabled={loading}>{loading ? 'Please wait…' : mode === 'login' ? 'Sign in to WorkshopOS' : entryPath === 'owner' ? 'Create owner account' : entryPath === 'customer' ? 'Create customer account' : 'Create account and join'}<span>→</span></button>
               </form>
