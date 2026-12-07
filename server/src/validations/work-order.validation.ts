@@ -24,3 +24,10 @@ export const updateWorkOrderStatusSchema = z.object({
 
 export type CreateWorkOrderInput = z.infer<typeof createWorkOrderSchema>;
 export type UpdateWorkOrderInput = z.infer<typeof updateWorkOrderSchema>;
+
+
+export const reassignWorkOrderSchema = z.object({
+  assignedToId: z.string().uuid().nullable(),
+});
+
+export type ReassignWorkOrderInput = z.infer<typeof reassignWorkOrderSchema>;

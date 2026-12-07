@@ -173,7 +173,7 @@ export default function WorkOrders({
       title: order.title,
       description: order.description ?? '',
       customerId: order.customer?.id ?? '',
-      assignedToId: '',
+      assignedToId: order.assignedTo?.id ?? '',
       priority: order.priority,
       dueDate: order.dueDate ? order.dueDate.slice(0, 10) : '',
     })
@@ -198,6 +198,11 @@ export default function WorkOrders({
     }
   }
 
+  // The server only allows reassigning unfinished work orders.
+  function canReassign(order: WorkOrder) {
+    return order.status === 'OPEN' || order.status === 'IN_PROGRESS'
+  }
+
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canManage) return
@@ -220,6 +225,14 @@ export default function WorkOrders({
           method: 'PATCH',
           body: JSON.stringify(payload),
         })
+
+        const previousAssignee = selected.assignedTo?.id ?? ''
+        if (canReassign(selected) && form.assignedToId !== previousAssignee) {
+          await apiRequest(`${base}/work-orders/${selected.id}/assignee`, {
+            method: 'PATCH',
+            body: JSON.stringify({ assignedToId: form.assignedToId || null }),
+          })
+        }
         setNotice('Work order updated.')
       } else {
         await apiRequest(`${base}/work-orders`, {
@@ -490,7 +503,7 @@ export default function WorkOrders({
                   </label>
                 </div>
 
-                {!editing && (
+                {(!editing || (selected && canReassign(selected))) && (
                   <label>
                     Assign to
                     <select value={form.assignedToId} onChange={event => setForm({ ...form, assignedToId: event.target.value })}>

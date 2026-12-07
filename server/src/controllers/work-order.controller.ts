@@ -6,6 +6,7 @@ import {
   createWorkOrderSchema,
   updateWorkOrderSchema,
   updateWorkOrderStatusSchema,
+  reassignWorkOrderSchema,
 } from "../validations/work-order.validation";
 
 import {
@@ -15,6 +16,7 @@ import {
   updateWorkOrder as updateWorkOrderService,
   updateWorkOrderStatus as updateWorkOrderStatusService,
   deleteWorkOrder as deleteWorkOrderService,
+  reassignWorkOrder as reassignWorkOrderService,
   WorkOrderServiceError,
 } from "../services/work-order.service";
 
@@ -206,6 +208,28 @@ export async function deleteWorkOrder(req: Request, res: Response) {
     return res.status(200).json({
       success: true,
       message: "Work order deleted successfully",
+    });
+  } catch (error) {
+    return handleControllerError(error, res);
+  }
+}
+
+
+export async function reassignWorkOrder(req: Request, res: Response) {
+  try {
+    const { assignedToId } = reassignWorkOrderSchema.parse(req.body);
+    const workOrder = await reassignWorkOrderService(
+      req.workshop!.id,
+      req.params.workOrderId,
+      assignedToId,
+      req.user!.id
+    );
+    return res.status(200).json({
+      success: true,
+      message: assignedToId
+        ? "Work order assignee updated successfully"
+        : "Work order unassigned successfully",
+      data: workOrder,
     });
   } catch (error) {
     return handleControllerError(error, res);

@@ -1,4 +1,9 @@
-import { Role, Prisma, WorkOrderStatus } from "@prisma/client";
+import {
+  Role,
+  Prisma,
+  WorkOrderStatus,
+  TechWorkOrderAssignmentRequestStatus,
+} from "@prisma/client";
 import type {
   CreateWorkOrderInput,
   UpdateWorkOrderInput,
@@ -271,6 +276,15 @@ export async function updateWorkOrderStatus(
       throw new WorkOrderServiceError("This status transition is not allowed", 409);
     }
 
+    // A finished or cancelled order can no longer be claimed, so close any
+    // technician requests still waiting on it.
+    if (status === WorkOrderStatus.COMPLETED || status === WorkOrderStatus.CANCELLED) {
+      await tx.workOrderAssignmentRequest.updateMany({
+        where: { workOrderId, status: TechWorkOrderAssignmentRequestStatus.PENDING },
+        data: { status: TechWorkOrderAssignmentRequestStatus.REJECTED },
+      });
+    }
+
     const updated = await tx.workOrder.findFirst({
       where: { id: workOrderId, workshopId },
       include: {
@@ -363,6 +377,18 @@ export async function deleteWorkOrder(
       );
     }
 
+    // Supply requests reference the work order and carry stock/audit history,
+    // so they must be resolved first instead of failing on a foreign key.
+    const supplyRequestCount = await tx.supplyRequest.count({
+      where: { workOrderId, workshopId },
+    });
+    if (supplyRequestCount > 0) {
+      throw new WorkOrderServiceError(
+        "This work order has supply requests and cannot be deleted. Cancel it instead.",
+        409
+      );
+    }
+
     await tx.workOrderAssignmentRequest.deleteMany({
       where: {
         workOrderId,
@@ -394,5 +420,73 @@ export async function deleteWorkOrder(
     );
 
     return deletedWorkOrder;
+  });
+}
+
+
+/**
+ * Assign, reassign or clear the assignee of an unfinished work order.
+ * Pending technician requests are closed because the decision is now made.
+ */
+export async function reassignWorkOrder(
+  workshopId: string,
+  workOrderId: string,
+  assignedToId: string | null,
+  actorId: string
+) {
+  await validateAssignee(workshopId, assignedToId);
+
+  return prisma.$transaction(async (tx) => {
+    const result = await tx.workOrder.updateMany({
+      where: {
+        id: workOrderId,
+        workshopId,
+        status: { in: [WorkOrderStatus.OPEN, WorkOrderStatus.IN_PROGRESS] },
+      },
+      data: { assignedToId },
+    });
+
+    if (result.count === 0) {
+      const existing = await tx.workOrder.findFirst({
+        where: { id: workOrderId, workshopId },
+        select: { id: true },
+      });
+      if (!existing) throw new WorkOrderServiceError("Work order not found", 404);
+      throw new WorkOrderServiceError(
+        "Only open or in-progress work orders can be reassigned",
+        409
+      );
+    }
+
+    await tx.workOrderAssignmentRequest.updateMany({
+      where: {
+        workOrderId,
+        status: TechWorkOrderAssignmentRequestStatus.PENDING,
+      },
+      data: { status: TechWorkOrderAssignmentRequestStatus.REJECTED },
+    });
+
+    const updated = await tx.workOrder.findFirst({
+      where: { id: workOrderId, workshopId },
+      include: workOrderInclude,
+    });
+    if (!updated) throw new WorkOrderServiceError("Work order not found", 404);
+
+    await createActivityLog(
+      {
+        workshopId,
+        actorId,
+        action: "ASSIGNEE_CHANGED",
+        entityType: "WORK_ORDER",
+        entityId: updated.id,
+        summary: assignedToId
+          ? `Assigned work order "${updated.title}" to ${updated.assignedTo?.name ?? "a team member"}`
+          : `Unassigned work order "${updated.title}"`,
+        metadata: { assignedToId },
+      },
+      tx
+    );
+
+    return updated;
   });
 }
