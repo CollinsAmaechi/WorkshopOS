@@ -152,6 +152,9 @@ export const login = async (req: Request, res: Response) => {
         message: "Invalid credentials",
       });
     }
+    if (error instanceof ZodError) {
+      return res.status(400).json({ success: false, message: "Enter a valid email and password." });
+    }
 
     res.status(500).json({
       success: false,
