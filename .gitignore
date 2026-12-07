@@ -3,7 +3,7 @@ server/dist/
 
 # Local backups and session cookies
 *.bak
-server/*cookies.txt
+**/*cookies.txt
 
 # Environment variables and secrets
 .env
@@ -28,3 +28,10 @@ dist/
 # Private keys
 *.pem
 *.key
+
+# Personal tool settings (shared project settings live in .claude/settings.json)
+.claude/settings.local.json
+
+# Test output and OS files
+coverage/
+.DS_Store

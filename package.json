@@ -1,17 +1,16 @@
 {
   "name": "workshopos",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "description": "Multi-workshop management platform: work orders, inventory, assets and maintenance",
+  "private": true,
   "license": "ISC",
-  "private": "true",
-  "workspaces": [
-    "client",
-    "server"
-  ]
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter client --filter server run dev",
+    "build": "pnpm --filter server run build && pnpm --filter client run build",
+    "test": "pnpm --recursive --if-present run test",
+    "lint": "pnpm --recursive --if-present run lint"
+  }
 }
