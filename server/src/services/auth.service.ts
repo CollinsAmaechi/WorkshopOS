@@ -1,7 +1,19 @@
 import bcrypt from "bcryptjs";
-import { AccountType } from "@prisma/client";
+import { AccountType, Prisma } from "@prisma/client";
 import { prisma } from "../config/database";
 import { LoginInput, RegisterInput } from "../validations/auth.validation";
+
+const BCRYPT_ROUNDS = 12;
+
+// Compared against when no account matches, so unknown emails cost the same
+// time as wrong passwords and login latency does not reveal which emails exist.
+let dummyPasswordHash: Promise<string> | undefined;
+function getDummyPasswordHash() {
+  if (!dummyPasswordHash) {
+    dummyPasswordHash = bcrypt.hash("workshopos-timing-equaliser", BCRYPT_ROUNDS);
+  }
+  return dummyPasswordHash;
+}
 
 async function registerAccount(input: RegisterInput, accountType: AccountType) {
   const email = input.email.toLowerCase();
@@ -17,7 +29,7 @@ async function registerAccount(input: RegisterInput, accountType: AccountType) {
     if (existingUser.accountType === accountType && !existingUser.emailVerifiedAt) {
       // The account is not usable until its owner verifies the email. Let the
       // registrant replace the password they just entered before verification.
-      const passwordHash = await bcrypt.hash(input.password, 12);
+      const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
       await prisma.user.update({
         where: { id: existingUser.id },
         data: { name: input.name, passwordHash },
@@ -32,22 +44,33 @@ async function registerAccount(input: RegisterInput, accountType: AccountType) {
     throw new Error("EMAIL_ALREADY_EXISTS");
   }
 
-  const passwordHash = await bcrypt.hash(input.password, 12);
+  const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
 
-  return prisma.user.create({
-    data: {
-      name: input.name,
-      email,
-      passwordHash,
-      accountType,
-    },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      createdAt: true,
-    },
-  });
+  try {
+    return await prisma.user.create({
+      data: {
+        name: input.name,
+        email,
+        passwordHash,
+        accountType,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+      },
+    });
+  } catch (error) {
+    // Two simultaneous registrations for one email: the loser hits the unique index.
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new Error("EMAIL_ALREADY_EXISTS");
+    }
+    throw error;
+  }
 }
 
 export function registerUser(input: RegisterInput) {
@@ -67,6 +90,7 @@ async function authenticateAccount(input: LoginInput, accountType: AccountType) 
 
   // Keep the response identical for unknown accounts and wrong account contexts.
   if (!user || user.accountType !== accountType) {
+    await bcrypt.compare(input.password, await getDummyPasswordHash());
     throw new Error("INVALID_CREDENTIALS");
   }
 

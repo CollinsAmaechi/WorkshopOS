@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import jwt, { Secret, SignOptions } from "jsonwebtoken";
 
 const MASTER_SECRET = process.env.JWT_SECRET || "";
+const JWT_ALGORITHM = "HS256" as const;
 const TOKEN_ISSUER = "workshopos-api";
 const STAFF_AUDIENCE = "workshopos-staff";
 const CUSTOMER_AUDIENCE = "workshopos-customer";
@@ -24,6 +25,10 @@ function resolveSigningSecret(environmentName: string, context: string): Secret 
     throw new Error("JWT_SECRET or dedicated context signing secrets must be configured");
   }
 
+  if (MASTER_SECRET.length < 32) {
+    throw new Error("JWT_SECRET must contain at least 32 characters");
+  }
+
   // Development compatibility: derive distinct keys from the legacy master secret.
   return createHmac("sha256", MASTER_SECRET)
     .update(`workshopos:${context}:jwt-signing-key:v1`)
@@ -39,6 +44,7 @@ if (String(STAFF_SECRET) === String(CUSTOMER_SECRET)) {
 
 function signToken(userId: string, secret: Secret, audience: string): string {
   const options: SignOptions = {
+    algorithm: JWT_ALGORITHM,
     expiresIn: "7d",
     audience,
     issuer: TOKEN_ISSUER,
@@ -52,6 +58,7 @@ function verifyContextToken(
   audience: string
 ): jwt.JwtPayload {
   const decoded = jwt.verify(token, secret, {
+    algorithms: [JWT_ALGORITHM],
     audience,
     issuer: TOKEN_ISSUER,
   });

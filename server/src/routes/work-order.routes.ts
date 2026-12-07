@@ -15,6 +15,7 @@ import {
   updateWorkOrder,
   updateWorkOrderStatus,
   deleteWorkOrder,
+  reassignWorkOrder,
 } from "../controllers/work-order.controller";
 
 const router = Router();
@@ -61,6 +62,14 @@ router.patch(
   ...workshopAccess,
   hasWorkshopPermission("TECHNICIAN"),
   updateWorkOrderStatus
+);
+
+// Assign, reassign or unassign a work order: OWNER and MANAGER
+router.patch(
+  "/workshops/:workshopId/work-orders/:workOrderId/assignee",
+  ...workshopAccess,
+  hasWorkshopPermission("MANAGER"),
+  reassignWorkOrder
 );
 
 // Delete work order: OWNER and MANAGER

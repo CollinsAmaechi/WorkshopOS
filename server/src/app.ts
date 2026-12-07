@@ -23,57 +23,62 @@ import {
   staffServiceRequestRoutes,
 } from "./routes/customer-portal.routes";
 import { authenticateStaff } from "./middleware/auth.middleware";
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { authRateLimiter, codeRateLimiter } from "./middleware/rate-limit.middleware";
+import { uuidParams } from "./middleware/validate-params.middleware";
 
 const app = express();
 
+// Behind a reverse proxy (Cloudflare, Render, Railway...) set TRUST_PROXY to the
+// number of proxy hops (for example 1) so req.ip, and the rate limiter, see the
+// real client address instead of the proxy's.
+if (process.env.TRUST_PROXY) {
+  const hops = Number(process.env.TRUST_PROXY);
+  app.set("trust proxy", Number.isInteger(hops) ? hops : process.env.TRUST_PROXY);
+}
+
 app.use(helmet());
-
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    credentials: true,
-  })
-);
-
-app.use(express.json());
+app.use(cors({
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  credentials: true,
+}));
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
-app.get("/", (_req, res) => {
-  res.json({
-    name: "WorkshopOS API",
-    version: "1.0.0",
-  });
-});
+const ID_PARAMS = [
+  "workshopId", "workOrderId", "taskId", "itemId", "customerId",
+  "supplierId", "assetId", "maintenanceId", "requestId",
+];
+for (const router of [
+  workshopRoutes, workOrderRoutes, inventoryRoutes, supplyRequestRoutes,
+  workOrderAssignmentRoutes, workOrderTaskRoutes, customerRoutes, supplierRoutes,
+  assetRoutes, maintenanceRoutes, dashboardRoutes, activityRoutes,
+  staffServiceRequestRoutes, customerPortalRoutes, publicPortalRoutes,
+]) uuidParams(router, ID_PARAMS);
 
+const AUTH_PREFIXES = ["/api/staff/auth", "/api/auth", "/api/customer/auth", "/api/customer-auth"];
+for (const prefix of AUTH_PREFIXES) {
+  for (const route of ["register", "login", "resend-verification", "request-password-reset"]) {
+    app.post(`${prefix}/${route}`, authRateLimiter);
+  }
+  for (const route of ["verify-email", "reset-password"]) {
+    app.post(`${prefix}/${route}`, codeRateLimiter);
+  }
+}
+app.post("/api/staff/invitations/accept", codeRateLimiter);
+app.post("/api/invitations/accept", codeRateLimiter);
+
+app.get("/", (_req, res) => res.json({ name: "WorkshopOS API", version: "1.0.0" }));
 app.use("/api/health", healthRoutes);
-
-// Explicit authentication contexts and API boundaries.
 app.use("/api/staff/auth", authRoutes);
 app.use("/api/customer/auth", customerAuthRoutes);
 app.use("/api/public", publicPortalRoutes);
 app.use("/api/customer", customerPortalRoutes);
+app.use("/api/staff", authenticateStaff, workshopRoutes, workOrderRoutes,
+  inventoryRoutes, supplyRequestRoutes, workOrderAssignmentRoutes, workOrderTaskRoutes,
+  customerRoutes, supplierRoutes, assetRoutes, maintenanceRoutes, dashboardRoutes,
+  activityRoutes, staffServiceRequestRoutes);
 
-// All staff modules share a staff-only authentication boundary.
-app.use(
-  "/api/staff",
-  authenticateStaff,
-  workshopRoutes,
-  workOrderRoutes,
-  inventoryRoutes,
-  supplyRequestRoutes,
-  workOrderAssignmentRoutes,
-  workOrderTaskRoutes,
-  customerRoutes,
-  supplierRoutes,
-  assetRoutes,
-  maintenanceRoutes,
-  dashboardRoutes,
-  activityRoutes,
-  staffServiceRequestRoutes
-);
-
-// Temporary compatibility aliases for existing staff clients.
-// These aliases still enforce staff JWT verification and workshop authorization.
 app.use("/api/auth", authRoutes);
 app.use("/api/customer-auth", customerAuthRoutes);
 app.use("/api", workshopRoutes);
@@ -87,8 +92,10 @@ app.use("/api", supplierRoutes);
 app.use("/api", assetRoutes);
 app.use("/api", maintenanceRoutes);
 app.use("/api", dashboardRoutes);
+app.use("/api", activityRoutes);
 app.use("/api", staffServiceRequestRoutes);
 
-export default app;
+app.use("/api", notFoundHandler);
+app.use(errorHandler);
 
-app.use("/api", activityRoutes);
+export default app;

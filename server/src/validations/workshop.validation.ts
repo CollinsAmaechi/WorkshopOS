@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 export const createWorkshopSchema = z.object({
-  name: z.string().trim().min(3).max(100),
+  name: z.string().trim().min(2).max(100),
 });
 
 export type CreateWorkshopInput = z.infer<
