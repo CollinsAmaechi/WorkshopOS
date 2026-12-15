@@ -1,212 +1,91 @@
 # WorkshopOS
 
-This is a comprehensive development platform with embedded engineering standards and project continuity tracking.
+A multi-workshop management platform. Teams track work orders, parts inventory, assets, suppliers, customers and maintenance in one place, with access controlled by role.
 
-## Project Overview
+For what is built right now and what is next, read [`PROJECT_STATE.md`](PROJECT_STATE.md). Day-to-day history is in [`SESSION_LOG.md`](SESSION_LOG.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
-WorkshopOS is a two-tier development platform with:
-- **Frontend**: React + TypeScript + Vite with shadcn/ui components
-- **Backend**: Node.js + Express + TypeScript with Prisma ORM
-- **Database**: PostgreSQL with TypeScript support
+## Stack
 
-## Development Workflow
+| Layer | Tech |
+| --- | --- |
+| Client | React 19, TypeScript, Vite, oxlint |
+| API | Express 4, TypeScript, Zod |
+| Data | PostgreSQL, Prisma 6 |
+| Auth | JWT in an httpOnly cookie, bcrypt password hashes |
+| Tooling | pnpm workspaces, Node 22+ |
 
-### Engineering Standards
+## Roles
 
-This project implements comprehensive engineering standards based on 110 core concepts:
+A user can belong to several workshops with a different role in each.
 
-1. **Architecture Before Implementation**
-2. **Technology Selection**
-3. **Fail-Fast Design**
-4. **Simplicity Over Complexity**
-5. **Rate Limiting**
-6. **Reverse Proxies**
-7. **API Gateways**
-8. **HTTP Protocol Design**
-9. **WebSockets & Server-Sent Events**
-10. **Webhooks**
+| Role | Can |
+| --- | --- |
+| OWNER | Everything, including inviting members |
+| MANAGER | Manage work orders, inventory, customers, suppliers, assets and maintenance |
+| TECHNICIAN | See work orders, update the status of orders assigned to them, work on tasks |
+| STOREKEEPER | Manage inventory and stock movements |
 
-*(Plus 100 more engineering concepts covering performance, security, reliability, and more)*
+## Getting started
 
-### Project Continuity
-
-This project uses comprehensive project continuity tracking:
-
-- **PROJECT_STATE.md**: Tracks overall project state and progress
-- **SESSION_LOG.md**: Logs development sessions with timestamps
-- **CHANGELOG.md**: Tracks all changes and decisions
-
-### Dependency Management
-
-This project uses **pnpm-first** dependency management:
-
-- All workspaces use pnpm as the package manager
-- Rules against unnecessary package installations
-- Anti-patterns for duplicate dependencies
-- Clear package management guidelines
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- pnpm
-
-### Installation
+Requirements: Node 22.12+, pnpm 10, and a PostgreSQL database.
 
 ```bash
 pnpm install
+cp server/.env.example server/.env   # then fill in DATABASE_URL and the JWT secret(s)
+pnpm --filter server run prisma:generate
+pnpm --filter server run prisma:migrate
+pnpm dev
 ```
 
-### Development
+The client runs on http://localhost:5173 and proxies `/api` to the API on http://localhost:3000.
 
-```bash
-# Start both client and server
-cd WorkshopOS
-pnpm run dev
-```
+## Scripts
 
-### Build
+Run from the repository root.
 
-```bash
-pnpm run build
-```
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start client and server with hot reload |
+| `pnpm build` | Compile the server, then type-check and build the client |
+| `pnpm test` | Run every package's tests (packages without tests are skipped) |
+| `pnpm lint` | Lint the client |
 
-### Testing
+Use pnpm only. Do not add `package-lock.json`.
 
-```bash
-# Current project uses simple test setup
-pnpm test
-```
-
-## Project Structure
+## Project structure
 
 ```
 WorkshopOS/
-├── client/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── hooks/
-│   ├── .env
-│   └── README.md
+├── client/                  React app (Vite)
+│   └── src/
+│       ├── lib/api.ts       fetch wrapper that unwraps { success, message, data }
+│       └── *.tsx            screens and components
 ├── server/
-│   ├── src/
-│   │   ├── routes/
-│   │   ├── models/
-│   │   └── middleware/
-│   ├── prisma/
-│   │   ├── schema.prisma
-│   │   └── migrations/
-│   ├── .env
-│   └── .env.example
-├── docs/
-│   ├── ENGINEERING_CHECKLIST.md
-│   └── [Additional documentation]
-├── PROJECT_STATE.md
-├── SESSION_LOG.md
-├── CHANGELOG.md
-└── package.json
+│   ├── prisma/              schema.prisma and migrations
+│   └── src/
+│       ├── routes/          URL -> middleware -> controller
+│       ├── controllers/     input parsing (Zod) and responses
+│       ├── services/        business rules and Prisma queries
+│       ├── middleware/      authentication, workshop membership and role checks
+│       ├── validations/     Zod schemas
+│       └── utils/           JWT helpers
+├── docs/                    engineering checklist and code review process
+├── PROJECT_STATE.md         current status and next steps
+└── SESSION_LOG.md           working log
 ```
 
-## Engineering Standards Integration
+## API conventions
 
-### Standards Coverage
-
-This project implements all 110 engineering concepts:
-
-1. **Core Architecture & Design**: 4 concepts
-2. **Networking & API Engineering**: 13 concepts
-3. **Performance & Scalability**: 7 concepts
-4. **Database Engineering**: 7 concepts
-5. **Reliability & Fault Tolerance**: 7 concepts
-6. **Security Engineering**: 8 concepts
-7. **Observability & Project Monitoring**: 5 concepts
-8. **Production Readiness**: 6 concepts
-9. **Engineering Judgment**: 8 concepts
-10. **Code Quality & Testing**: 9 concepts
-11. **Infrastructure & DevOps**: 12 concepts
-12. **Advanced Engineering**: 15 concepts
-13. **Business & Operations**: 10 concepts
-
-### Key Standards Implemented
-
-1. **Architecture Before Implementation**: Always understand existing architecture before making changes
-2. **Technology Selection**: Use existing infrastructure before introducing new dependencies
-3. **Fail-Fast Design**: Validate inputs at trust boundaries
-4. **Simplicity Over Complexity**: Use native platform features before third-party solutions
-5. **Dependency Management**: pnpm-first approach with clear anti-patterns
-
-### Development Process
-
-1. **Session Start**: Inspect project documentation and repository state
-2. **Implementation**: Follow engineering standards and best practices
-3. **Session End**: Update project progress, tasks, issues, and timestamp
-4. **Continuity**: Maintain comprehensive session logs for project continuity
-
-## Current Status
-
-### Project State
-- **Status**: Active Development
-- **Environment**: Development
-- **Package Manager**: pnpm
-- **Architecture**: Two-tier (React + Node.js)
-- **Documentation**: Comprehensive engineering standards implemented
-
-### Development Workflow
-- **Package Management**: pnpm-first
-- **Documentation**: Centralized in `/docs/` directory
-- **Session Tracking**: PROJECT_STATE.md and SESSION_LOG.md
-- **Change Management**: CHANGELOG.md
-
-### Engineering Standards
-- **Implementation**: 100% of 110 concepts implemented
-- **Coverage**: Complete architectural, security, performance, and reliability standards
-- **Quality**: Comprehensive testing and review procedures
-- **Maintenance**: Regular standards review and updates
-
-## Performance & Security
-
-### Performance Standards
-1. **Caching**: Multi-level caching strategy
-2. **Database**: Query optimization and connection pooling
-3. **Load Balancing**: Horizontal scaling and service discovery
-4. **Monitoring**: Comprehensive performance monitoring
-
-### Security Standards
-1. **Authentication**: JWT-based authentication
-2. **Authorization**: Role-based access control
-3. **Input Validation**: Comprehensive input validation
-4. **Error Handling**: Graceful error handling
+- Every response is `{ success, message, data? }`.
+- Workshop data lives under `/api/workshops/:workshopId/...` and is checked for authentication, workshop membership and role on every request.
+- Inputs are validated with Zod; invalid input returns 400.
 
 ## Contributing
 
-### Development Guidelines
-1. **Code Quality**: Follow established code style and conventions
-2. **Testing**: Write comprehensive tests
-3. **Documentation**: Keep documentation up-to-date
-4. **Review**: Follow code review process
-
-### Pull Request Process
-1. **Review**: Review based on engineering standards compliance
-2. **Tests**: Pass all tests
-3. **Documentation**: Update documentation
-4. **Approval**: Get approval from team
-
-## Contact
-
-### Development Team
-- **Repository**: WorkshopOS Git workspace
-- **Documentation**: `/docs/` directory
-- **Project State**: PROJECT_STATE.md
-- **Session Log**: SESSION_LOG.md
-
-### Support
-- **Issue Tracking**: Development session logs
-- **Documentation**: Comprehensive engineering standards
-- **Standards Compliance**: ENGINEERING_CHECKLIST.md
-- **Project Continuity**: PROJECT_STATE.md and SESSION_LOG.md
+- Branch from `main` and open a pull request; make sure `pnpm build` and `pnpm test` pass first.
+- Follow [`docs/ENGINEERING_CHECKLIST.md`](docs/ENGINEERING_CHECKLIST.md) and [`docs/CODE_REVIEW_PROCESS.md`](docs/CODE_REVIEW_PROCESS.md).
+- Never commit `.env` files, cookies or tokens.
 
 ## License
 
-This project is developed as a workshop environment for engineering standards implementation.
+ISC
