@@ -87,7 +87,8 @@ const navigation = [
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
-      { id: 'customers', icon: '♙', name: 'Customers' },\n      { id: 'suppliers', icon: '▧', name: 'Suppliers' },
+      { id: 'customers', icon: '♙', name: 'Customers' },
+      { id: 'suppliers', icon: '▧', name: 'Suppliers' },
     ],
   },
 ]
