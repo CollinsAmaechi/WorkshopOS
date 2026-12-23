@@ -92,3 +92,8 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 - [ ] Login, logout, role permissions, and workshop isolation have been smoke-tested.
 - [ ] Work-order lifecycle, stock movements, asset maintenance, task assignment, technician assignment requests, and CSV export have been smoke-tested.
 - [ ] Release SHA and rollback target are recorded.
+
+
+## 8. Release approval boundary
+
+The implementation PR is a consolidated change set. Keep it in draft until the final CI run against `main` is green and the owner has reviewed the complete diff. Merging code does not configure Render or Cloudflare automatically; complete the provider environment configuration and live smoke tests separately before announcing production readiness.
