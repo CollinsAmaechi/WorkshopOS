@@ -50,6 +50,7 @@ const ID_PARAMS = [
   "supplierId",
   "assetId",
   "maintenanceId",
+  "requestId",
 ];
 
 for (const router of [
