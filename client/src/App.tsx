@@ -7,6 +7,7 @@ import Customers from './Customers'
 import Suppliers from './Suppliers'
 import Assets from './Assets'
 import Maintenance from './Maintenance'
+import Team from './Team'
 import './App.css'
 
 type User = {
@@ -83,6 +84,7 @@ const navigation = [
     items: [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
+      { id: 'team', icon: '♙', name: 'Team & Members' },
     ],
   },
   {
@@ -1319,6 +1321,8 @@ function App() {
               role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
               onDataChange={() => setDataVersion((version) => version + 1)}
             />
+          ) : activePage === 'team' && selectedWorkshop ? (
+            <Team key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'} />
           ) : activePage === 'maintenance' && selectedWorkshop ? (
             <Maintenance
               key={selectedWorkshop.id}
