@@ -36,11 +36,12 @@ The server start script runs Prisma migrate deploy before starting the API. Keep
 - Root directory: client.
 - Build command: pnpm install --frozen-lockfile && pnpm run build.
 - Build output directory: dist.
-- Set the Cloudflare Pages build environment variable VITE_API_BASE_URL to the exact Render API origin, for example https://your-service.onrender.com (no trailing slash).
-- The shared client API wrapper reads VITE_API_BASE_URL at build time. When it is unset, requests remain same-origin, which is appropriate only when a same-origin proxy is configured.
-- Set the API's CLIENT_URL to the exact Pages origin so credentialed CORS requests are accepted.
+- The repository includes a Pages Function at client/functions/api/[[path]].ts. It proxies same-origin /api requests to the Render API and forwards the authentication cookie in both directions.
+- In Cloudflare Pages > Settings > Variables and Secrets, configure API_ORIGIN to the exact Render API origin, for example https://your-service.onrender.com (no trailing slash). Set it for both Production and Preview environments as appropriate.
+- Leave VITE_API_BASE_URL unset when using this proxy. The browser calls the Pages origin, so the existing httpOnly, Secure, SameSite=Strict cookie remains first-party to the frontend domain.
+- Set the API's CLIENT_URL to the exact Pages origin. The proxy preserves the browser Origin header and the API continues to use credentialed CORS.
 
-Do not use the Render API URL as a client secret; it is public configuration. Keep JWT_SECRET and DATABASE_URL exclusively in the API environment.
+Do not use the Render API URL as a client secret; it is public runtime configuration. Keep JWT_SECRET and DATABASE_URL exclusively in the API environment. Do not change authentication cookies to SameSite=None as a workaround for cross-domain hosting; use the same-origin proxy.
 
 ## 3. Health checks
 
