@@ -1236,7 +1236,6 @@ function App() {
                       desc: 'Track parts and stock levels',
                     },
                   ].map((item) => (
-                  ].map((item) => (
                     <button
                       className="quick-card"
                       key={item.id}
