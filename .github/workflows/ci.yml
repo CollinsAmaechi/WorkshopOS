@@ -1,0 +1,58 @@
+name: WorkshopOS CI
+
+on:
+  push:
+    branches:
+      - main
+      - "engineering/**"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, lint and test
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/workshopos_test
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: pnpm --filter server run prisma:generate
+
+      - name: Build backend
+        run: pnpm --filter server run build
+
+      - name: Test backend
+        run: pnpm --filter server run test
+
+      - name: Lint frontend
+        run: pnpm --filter client run lint
+
+      - name: Build frontend
+        run: pnpm --filter client run build
