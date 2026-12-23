@@ -5,6 +5,8 @@ import WorkOrders from './WorkOrders'
 import Inventory from './Inventory'
 import Customers from './Customers'
 import Suppliers from './Suppliers'
+import Assets from './Assets'
+import Maintenance from './Maintenance'
 import './App.css'
 
 type User = {
@@ -89,6 +91,8 @@ const navigation = [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
       { id: 'customers', icon: '♙', name: 'Customers' },
       { id: 'suppliers', icon: '▧', name: 'Suppliers' },
+      { id: 'assets', icon: '⚙', name: 'Assets' },
+      { id: 'maintenance', icon: '◷', name: 'Maintenance' },
     ],
   },
 ]
@@ -1251,6 +1255,18 @@ function App() {
                       title: 'Suppliers',
                       desc: 'Manage supplier contacts',
                     },
+                    {
+                      id: 'assets',
+                      icon: '⚙',
+                      title: 'Assets',
+                      desc: 'Register and track equipment',
+                    },
+                    {
+                      id: 'maintenance',
+                      icon: '◷',
+                      title: 'Maintenance',
+                      desc: 'Schedule equipment servicing',
+                    },
                   ].map((item) => (
                     <button
                       className="quick-card"
@@ -1291,6 +1307,20 @@ function App() {
             />
           ) : activePage === 'suppliers' && selectedWorkshop ? (
             <Suppliers
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'assets' && selectedWorkshop ? (
+            <Assets
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'maintenance' && selectedWorkshop ? (
+            <Maintenance
               key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
