@@ -1,0 +1,92 @@
+# Production Deployment and Operations Runbook
+
+This runbook covers the current deployment shape: the Express API on Render, PostgreSQL as the production database, and the React/Vite client on Cloudflare Pages.
+
+## 1. API service (Render)
+
+Use the repository root as the service root.
+
+| Setting | Value |
+| --- | --- |
+| Build command | pnpm install --frozen-lockfile && pnpm --filter server run prisma:generate && pnpm --filter server run build |
+| Start command | pnpm --filter server run start |
+| Health check path | /api/health/ready |
+| Runtime | Node.js 22.12 or newer |
+
+Configure these Render environment variables:
+
+| Variable | Production value |
+| --- | --- |
+| NODE_ENV | production |
+| DATABASE_URL | Render PostgreSQL connection string; use the private/internal URL when API and database share a region |
+| JWT_SECRET | Random secret of at least 32 characters; never reuse development or test secrets |
+| CLIENT_URL | Exact public Cloudflare Pages origin, without a trailing slash |
+| TRUST_PROXY | 1 when deployed behind the single trusted Render proxy; verify actual proxy topology before changing |
+| AUTH_RATE_LIMIT_WINDOW_MS | 900000 unless policy requires another window |
+| AUTH_RATE_LIMIT_MAX | 20 unless policy requires another limit |
+| CODE_RATE_LIMIT_MAX | 10 unless policy requires another limit |
+
+Do not commit production values, .env files, database URLs, JWT secrets, or cookies.
+
+The server start script runs Prisma migrate deploy before starting the API. Keep production schema changes in committed Prisma migrations. Do not use Prisma db push against production.
+
+## 2. Client (Cloudflare Pages)
+
+- Framework preset: Vite.
+- Root directory: client.
+- Build command: pnpm install --frozen-lockfile && pnpm run build.
+- Build output directory: dist.
+- Configure the API origin through the Vite proxy/build configuration used by the client. The production client must send API requests to the deployed Render API origin.
+- Set the API's CLIENT_URL to the exact Pages origin so credentialed CORS requests are accepted.
+
+Important: the current client uses relative /api requests. A development-only Vite proxy is not available in the Pages runtime. Before production promotion, verify that the production build routes /api requests to the deployed API. If a Pages Functions proxy is not configured, add an explicit build-time API base URL to the client and centralize it in client/src/lib/api.ts before promoting.
+
+## 3. Health checks
+
+- GET /api/health/live checks that the API process is responding. It does not depend on PostgreSQL.
+- GET /api/health/ready checks database connectivity and returns HTTP 503 if PostgreSQL is unavailable.
+- GET /api/health remains available as a backwards-compatible readiness check.
+
+Use /api/health/ready for Render's deployment health check. Use /api/health/live for process liveness monitoring.
+
+## 4. Release sequence
+
+1. Review the complete draft PR stack and confirm intended base/head branches.
+2. Require green CI: PostgreSQL-backed backend tests, backend TypeScript build, frontend lint, and frontend production build.
+3. Take a PostgreSQL backup or confirm the provider's latest automated backup and point-in-time recovery window.
+4. Review the Prisma migration diff. Confirm migrations are additive/backwards-compatible where possible and do not drop data unexpectedly.
+5. Deploy the API. The start command applies committed migrations before listening.
+6. Verify /api/health/live and /api/health/ready.
+7. Deploy the Cloudflare Pages client and verify sign-in, workshop switching, work orders, inventory, assignment requests, and reports.
+8. Monitor API logs, database connectivity, failed requests, and client errors after deployment.
+9. Record the deployed commit SHA and migration state in release notes.
+
+## 5. Rollback and recovery
+
+- Client rollback: restore the last known-good Cloudflare Pages deployment.
+- API rollback: redeploy the last known-good API commit only if its code remains compatible with the current database schema.
+- Database rollback: do not assume Prisma migrations can be reversed automatically. Restore from a verified backup or apply a reviewed forward-fix migration.
+- If readiness fails but liveness succeeds, investigate the Render-to-PostgreSQL connection, credentials, region, database availability, and connection limits before restarting repeatedly.
+- If the API is healthy but the client receives CORS errors, compare the exact browser origin with the API's CLIENT_URL value.
+
+## 6. Operational controls
+
+- Keep secrets in Render/Cloudflare environment settings, not repository files.
+- Restrict production database access to the API and authorized operators.
+- Retain automated database backups and periodically verify restore procedures.
+- Review authentication rate-limit behavior and logs. The current in-memory limiter is per process; use a shared store before running multiple API instances.
+- Monitor Render service sleep/availability settings. A sleeping service can add cold-start latency to the first request.
+- Keep dependency updates and security review in the normal release process.
+
+## 7. Pre-release checklist
+
+- [ ] CI is green on the exact release commit.
+- [ ] Production environment variables are configured and secrets are unique.
+- [ ] Database backup is available and restore path is understood.
+- [ ] Prisma migrations have been reviewed.
+- [ ] API liveness and readiness checks return HTTP 200.
+- [ ] Client production build points to the production API.
+- [ ] Credentialed CORS works from the exact Pages origin.
+- [ ] Login, logout, role permissions, and workshop isolation have been smoke-tested.
+- [ ] Work-order lifecycle, stock movements, asset maintenance, task assignment, technician assignment requests, and CSV export have been smoke-tested.
+- [ ] Release SHA and rollback target are recorded.
