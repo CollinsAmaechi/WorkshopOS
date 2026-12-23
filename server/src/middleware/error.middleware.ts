@@ -42,9 +42,9 @@ export function errorHandler(
           message: "A conflicting record already exists",
         });
       case "P2003":
-        return res.status(400).json({
+        return res.status(409).json({
           success: false,
-          message: "Referenced record does not exist or is still in use",
+          message: "Referenced record conflicts with existing data",
         });
       case "P2023":
         return res.status(400).json({
