@@ -55,6 +55,11 @@ test(
   { skip: process.env.RUN_DB_INTEGRATION !== "1" },
   async () => {
     const suffix = randomUUID();
+    const hasStatusCode = (expected: number) => (error: unknown) =>
+      typeof error === "object" &&
+      error !== null &&
+      "statusCode" in error &&
+      error.statusCode === expected;
     const created = {
       userIds: [] as string[],
       workshopIds: [] as string[],
@@ -251,45 +256,45 @@ test(
 
       await assert.rejects(
         () => getMaintenanceById(workshopB.id, maintenanceA.id, ownerB.id, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => getWorkOrderTaskById(workshopB.id, workOrderA.id, taskA.id, ownerB.id, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
 
       // Cross-tenant writes must fail before changing the original records.
       await assert.rejects(
         () => updateWorkOrder(workshopB.id, workOrderA.id, { title: "Tampered" }),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => deleteWorkOrder(workshopB.id, workOrderA.id),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => updateWorkOrderTask({ title: "Tampered" }, workshopB.id, workOrderA.id, taskA.id),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => deleteWorkOrderTask(workshopB.id, workOrderA.id, taskA.id),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => updateCustomer(workshopB.id, customerA.id, { name: "Tampered" }, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => updateSupplier(workshopB.id, supplierA.id, { name: "Tampered" }, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => updateAsset(workshopB.id, assetA.id, { name: "Tampered" }, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
       await assert.rejects(
         () => updateMaintenance(workshopB.id, maintenanceA.id, { title: "Tampered" }, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
 
       // Related records must belong to the same workshop as their parent.
@@ -299,7 +304,7 @@ test(
           priority: WorkOrderPriority.MEDIUM,
           customerId: customerB.id,
         }, workshopA.id),
-        (error: { statusCode?: number }) => error.statusCode === 400
+        hasStatusCode(400)
       );
       await assert.rejects(
         () => createInventoryItem({
@@ -309,14 +314,14 @@ test(
           minStock: 0,
           unitPrice: 0,
         }, workshopA.id, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 400
+        hasStatusCode(400)
       );
       await assert.rejects(
         () => createMaintenance(workshopA.id, {
           assetId: assetB.id,
           title: "Invalid cross-workshop maintenance",
         }, Role.OWNER),
-        (error: { statusCode?: number }) => error.statusCode === 404
+        hasStatusCode(404)
       );
 
       // Confirm the attempted writes did not mutate the source records.
