@@ -246,8 +246,8 @@ test(
 
       // Lists must return records belonging only to the requested workshop.
       assert.deepEqual(
-        (await getWorkOrders(workshopA.id, ownerA.id, Role.OWNER)).map((row) => row.id),
-        [workOrderA.id]
+        (await getWorkOrders(workshopA.id, ownerA.id, Role.OWNER)).map((row) => row.id).sort(),
+        [workOrderA.id, workOrderWithSupply.id].sort()
       );
       assert.deepEqual(
         (await getInventoryItems(workshopA.id)).map((row) => row.id),
