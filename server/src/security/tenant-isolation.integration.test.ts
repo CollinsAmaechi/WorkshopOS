@@ -25,6 +25,7 @@ import {
   getInventoryItems,
 } from "../services/inventory.service";
 import {
+  deleteCustomer,
   getCustomerById,
   getCustomers,
   updateCustomer,
@@ -71,6 +72,8 @@ test(
       assetIds: [] as string[],
       maintenanceIds: [] as string[],
       assignmentRequestIds: [] as string[],
+      serviceRequestIds: [] as string[],
+      supplyRequestIds: [] as string[],
     };
 
     const makeUser = async (label: string) => {
@@ -138,11 +141,22 @@ test(
       ]);
       created.supplierIds.push(supplierA.id, supplierB.id);
 
+      const serviceRequestA = await prisma.serviceRequest.create({
+        data: {
+          workshopId: workshopA.id,
+          customerId: customerA.id,
+          requestedById: ownerA.id,
+          title: "Workshop A customer request",
+        },
+      });
+      created.serviceRequestIds.push(serviceRequestA.id);
+
       const [workOrderA, workOrderB] = await Promise.all([
         prisma.workOrder.create({
           data: {
             workshopId: workshopA.id,
             customerId: customerA.id,
+            serviceRequestId: serviceRequestA.id,
             title: "Workshop A repair",
           },
         }),
@@ -155,6 +169,25 @@ test(
         }),
       ]);
       created.workOrderIds.push(workOrderA.id, workOrderB.id);
+
+      const workOrderWithSupply = await prisma.workOrder.create({
+        data: {
+          workshopId: workshopA.id,
+          title: "Workshop A parts repair",
+        },
+      });
+      created.workOrderIds.push(workOrderWithSupply.id);
+
+      const supplyRequestA = await prisma.supplyRequest.create({
+        data: {
+          workshopId: workshopA.id,
+          workOrderId: workOrderWithSupply.id,
+          requestedById: ownerA.id,
+          itemName: "Brake pad",
+          quantityRequested: 1,
+        },
+      });
+      created.supplyRequestIds.push(supplyRequestA.id);
 
       const [taskA, taskB] = await Promise.all([
         prisma.workOrderTask.create({
@@ -297,6 +330,20 @@ test(
         hasStatusCode(404)
       );
 
+      // Deletion must preserve customer and work-order history.
+      await assert.rejects(
+        () => deleteWorkOrder(workshopA.id, workOrderA.id),
+        hasStatusCode(409)
+      );
+      await assert.rejects(
+        () => deleteWorkOrder(workshopA.id, workOrderWithSupply.id),
+        hasStatusCode(409)
+      );
+      await assert.rejects(
+        () => deleteCustomer(workshopA.id, customerA.id, Role.OWNER),
+        hasStatusCode(409)
+      );
+
       // Related records must belong to the same workshop as their parent.
       await assert.rejects(
         () => createWorkOrder({
@@ -341,11 +388,17 @@ test(
       await prisma.workOrderAssignmentRequest.deleteMany({
         where: { id: { in: created.assignmentRequestIds } },
       });
+      await prisma.supplyRequest.deleteMany({
+        where: { id: { in: created.supplyRequestIds } },
+      });
       await prisma.workOrderTask.deleteMany({
         where: { id: { in: created.taskIds } },
       });
       await prisma.workOrder.deleteMany({
         where: { id: { in: created.workOrderIds } },
+      });
+      await prisma.serviceRequest.deleteMany({
+        where: { id: { in: created.serviceRequestIds } },
       });
       await prisma.inventoryItem.deleteMany({
         where: { id: { in: created.inventoryItemIds } },
