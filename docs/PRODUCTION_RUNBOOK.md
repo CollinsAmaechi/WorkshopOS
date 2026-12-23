@@ -36,10 +36,11 @@ The server start script runs Prisma migrate deploy before starting the API. Keep
 - Root directory: client.
 - Build command: pnpm install --frozen-lockfile && pnpm run build.
 - Build output directory: dist.
-- Configure the API origin through the Vite proxy/build configuration used by the client. The production client must send API requests to the deployed Render API origin.
+- Set the Cloudflare Pages build environment variable VITE_API_BASE_URL to the exact Render API origin, for example https://your-service.onrender.com (no trailing slash).
+- The shared client API wrapper reads VITE_API_BASE_URL at build time. When it is unset, requests remain same-origin, which is appropriate only when a same-origin proxy is configured.
 - Set the API's CLIENT_URL to the exact Pages origin so credentialed CORS requests are accepted.
 
-Important: the current client uses relative /api requests. A development-only Vite proxy is not available in the Pages runtime. Before production promotion, verify that the production build routes /api requests to the deployed API. If a Pages Functions proxy is not configured, add an explicit build-time API base URL to the client and centralize it in client/src/lib/api.ts before promoting.
+Do not use the Render API URL as a client secret; it is public configuration. Keep JWT_SECRET and DATABASE_URL exclusively in the API environment.
 
 ## 3. Health checks
 
