@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - "engineering/**"
   workflow_dispatch:
 
 permissions:
@@ -21,8 +22,23 @@ jobs:
   verify:
     name: Build, lint and test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: workshopos_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d workshopos_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/workshopos_test
+      RUN_DB_INTEGRATION: "1"
 
     steps:
       - name: Checkout repository
@@ -44,6 +60,9 @@ jobs:
 
       - name: Generate Prisma Client
         run: pnpm --filter server run prisma:generate
+
+      - name: Prepare integration database
+        run: pnpm --filter server exec prisma db push --skip-generate
 
       - name: Build backend
         run: pnpm --filter server run build
