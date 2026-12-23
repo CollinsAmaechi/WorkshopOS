@@ -111,8 +111,6 @@ export default function Inventory({
   const [notice, setNotice] = useState('')
 
   const loadItems = useCallback(async () => {
-    setLoading(true)
-    setError('')
     try {
       const query = new URLSearchParams()
       if (search.trim()) query.set('search', search.trim())
@@ -209,6 +207,7 @@ export default function Inventory({
         setNotice('Inventory item created.')
       }
       setShowForm(false)
+      setLoading(true)
       await loadItems()
       onDataChange?.()
     } catch (err) {
@@ -254,6 +253,7 @@ export default function Inventory({
       setShowMovement(false)
       setMovement(emptyMovement)
       setNotice('Stock movement recorded.')
+      setLoading(true)
       await loadItems()
       const refreshedDetail = await apiRequest<InventoryItem>(`${base}/inventory/${selected.id}`)
       setSelected(refreshedDetail)
@@ -275,6 +275,7 @@ export default function Inventory({
       await apiRequest(`${base}/inventory/${item.id}`, { method: 'DELETE' })
       setSelected(null)
       setNotice('Inventory item deleted.')
+      setLoading(true)
       await loadItems()
       onDataChange?.()
     } catch (err) {
@@ -310,13 +311,13 @@ export default function Inventory({
       <div className="inv-toolbar">
         <label className="inv-search">
           <span>⌕</span>
-          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search item name or SKU" />
+          <input value={search} onChange={(event) => { setError(''); setLoading(true); setSearch(event.target.value) }} placeholder="Search item name or SKU" />
         </label>
         <label className="inv-low-filter">
-          <input type="checkbox" checked={lowStockOnly} onChange={(event) => setLowStockOnly(event.target.checked)} />
+          <input type="checkbox" checked={lowStockOnly} onChange={(event) => { setError(''); setLoading(true); setLowStockOnly(event.target.checked) }} />
           Low stock only
         </label>
-        <button className="inv-secondary" onClick={() => void loadItems()} disabled={loading}>↻ Refresh</button>
+        <button className="inv-secondary" onClick={() => { setError(''); setLoading(true); void loadItems() }} disabled={loading}>↻ Refresh</button>
       </div>
 
       <div className="inv-table-card">
