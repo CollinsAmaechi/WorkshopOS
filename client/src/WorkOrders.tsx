@@ -26,6 +26,8 @@ type WorkTask = {
   status?: string
   assignedTo?: { id: string; name: string } | null
   createdAt?: string
+  dueDate?: string | null
+  assignedToId?: string | null
 }
 
 type WorkOrder = {
@@ -108,6 +110,9 @@ export default function WorkOrders({
   const [detailLoading, setDetailLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [taskForm, setTaskForm] = useState({ title: '', description: '', assignedToId: '', dueDate: '' })
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
+  const [taskSaving, setTaskSaving] = useState(false)
 
   const loadOrders = useCallback(async () => {
     setLoading(true)
@@ -187,10 +192,9 @@ export default function WorkOrders({
     setDetailLoading(true)
     setError('')
     try {
-      const result = await apiRequest<WorkOrder>(
-        `${base}/work-orders/${order.id}`,
-      )
-      setSelected(result)
+      const result = await apiRequest<WorkOrder>(`${base}/work-orders/${order.id}`)
+      const tasks = await apiRequest<WorkTask[]>(`${base}/work-orders/${order.id}/tasks`)
+      setSelected({ ...result, tasks })
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -198,6 +202,48 @@ export default function WorkOrders({
     }
   }
 
+  function resetTaskForm() {
+    setTaskForm({ title: '', description: '', assignedToId: '', dueDate: '' })
+    setEditingTaskId(null)
+  }
+
+  function editTask(task: WorkTask) {
+    setTaskForm({ title: task.title, description: task.description ?? '', assignedToId: task.assignedToId ?? '', dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '' })
+    setEditingTaskId(task.id)
+  }
+
+  async function saveTask(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!canManage || !selected) return
+    setTaskSaving(true); setError('')
+    const payload = { title: taskForm.title.trim(), description: taskForm.description.trim() || null, assignedToId: taskForm.assignedToId || null, dueDate: taskForm.dueDate || null }
+    try {
+      const url = `${base}/work-orders/${selected.id}/tasks${editingTaskId ? `/${editingTaskId}` : ''}`
+      await apiRequest(url, { method: editingTaskId ? 'PATCH' : 'POST', body: JSON.stringify(payload) })
+      const tasks = await apiRequest<WorkTask[]>(`${base}/work-orders/${selected.id}/tasks`)
+      setSelected({ ...selected, tasks }); resetTaskForm(); setNotice(editingTaskId ? 'Task updated.' : 'Task added.'); await loadOrders()
+    } catch (err) { setError(errorMessage(err)) } finally { setTaskSaving(false) }
+  }
+
+  async function updateTaskStatus(task: WorkTask, status: string) {
+    if (!selected) return
+    setTaskSaving(true); setError('')
+    try {
+      await apiRequest(`${base}/work-orders/${selected.id}/tasks/${task.id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) })
+      const tasks = await apiRequest<WorkTask[]>(`${base}/work-orders/${selected.id}/tasks`)
+      setSelected({ ...selected, tasks }); setNotice(`Task marked ${label(status).toLowerCase()}.`); await loadOrders()
+    } catch (err) { setError(errorMessage(err)) } finally { setTaskSaving(false) }
+  }
+
+  async function deleteTask(task: WorkTask) {
+    if (!canManage || !selected || !window.confirm(`Delete task "${task.title}"?`)) return
+    setTaskSaving(true); setError('')
+    try {
+      await apiRequest(`${base}/work-orders/${selected.id}/tasks/${task.id}`, { method: 'DELETE' })
+      const tasks = await apiRequest<WorkTask[]>(`${base}/work-orders/${selected.id}/tasks`)
+      setSelected({ ...selected, tasks }); setNotice('Task deleted.'); await loadOrders()
+    } catch (err) { setError(errorMessage(err)) } finally { setTaskSaving(false) }
+  }
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canManage) return
@@ -544,26 +590,22 @@ export default function WorkOrders({
                   </div>
 
                   <div className="wo-task-section">
-                    <div className="wo-section-heading">
-                      <h3>Tasks</h3>
-                      <span>{selected.tasks?.length ?? selected._count?.tasks ?? 0}</span>
-                    </div>
-                    {selected.tasks?.length ? (
-                      <div className="wo-task-list">
-                        {selected.tasks.map(task => (
-                          <div className="wo-task-item" key={task.id}>
-                            <div>
-                              <strong>{task.title}</strong>
-                              {task.description && <p>{task.description}</p>}
-                              <span>{task.assignedTo?.name ?? 'Unassigned'}</span>
-                            </div>
-                            {task.status && <span className={`wo-badge status-${task.status.toLowerCase()}`}>{label(task.status)}</span>}
-                          </div>
-                        ))}
+                    <div className="wo-section-heading"><h3>Tasks</h3><span>{selected.tasks?.length ?? 0}</span></div>
+                    {canManage && <form className="wo-task-form" onSubmit={saveTask}>
+                      <input required minLength={3} maxLength={150} placeholder="Task title" value={taskForm.title} onChange={event => setTaskForm({ ...taskForm, title: event.target.value })} />
+                      <textarea rows={2} maxLength={2000} placeholder="Task description (optional)" value={taskForm.description} onChange={event => setTaskForm({ ...taskForm, description: event.target.value })} />
+                      <div className="wo-task-form-grid"><select value={taskForm.assignedToId} onChange={event => setTaskForm({ ...taskForm, assignedToId: event.target.value })}><option value="">Unassigned</option>{members.filter(member => ["OWNER", "MANAGER", "TECHNICIAN"].includes(member.role)).map(member => <option key={member.userId} value={member.userId}>{member.user.name} · {label(member.role)}</option>)}</select><input type="date" value={taskForm.dueDate} onChange={event => setTaskForm({ ...taskForm, dueDate: event.target.value })} /></div>
+                      <div className="wo-task-form-actions"><button type="button" className="wo-secondary-btn" onClick={resetTaskForm}>Clear</button><button type="submit" className="wo-primary-btn" disabled={taskSaving}>{taskSaving ? "Saving..." : editingTaskId ? "Save task" : "Add task"}</button></div>
+                    </form>}
+                    {selected.tasks?.length ? <div className="wo-task-list">{selected.tasks.map(task => <div className="wo-task-item" key={task.id}>
+                      <div className="wo-task-main"><strong>{task.title}</strong>{task.description && <p>{task.description}</p>}<span>{task.assignedTo?.name ?? "Unassigned"} · Due {date(task.dueDate)}</span></div>
+                      <div className="wo-task-controls"><span className={"wo-badge status-" + (task.status ?? "OPEN").toLowerCase()}>{label(task.status ?? "OPEN")}</span>
+                        {canManage && <><button className="wo-task-action" onClick={() => editTask(task)}>Edit</button><button className="wo-task-action danger" onClick={() => void deleteTask(task)} disabled={taskSaving}>Delete</button></>}
+                        {(canManage || (role === "TECHNICIAN" && Boolean(task.assignedToId))) && task.status === "OPEN" && <button className="wo-task-action" onClick={() => void updateTaskStatus(task, "IN_PROGRESS")} disabled={taskSaving}>Start</button>}
+                        {(canManage || (role === "TECHNICIAN" && Boolean(task.assignedToId))) && task.status === "IN_PROGRESS" && <button className="wo-task-action" onClick={() => void updateTaskStatus(task, "COMPLETED")} disabled={taskSaving}>Complete</button>}
+                        {canManage && ["OPEN", "IN_PROGRESS"].includes(task.status ?? "") && <button className="wo-task-action danger" onClick={() => void updateTaskStatus(task, "CANCELLED")} disabled={taskSaving}>Cancel</button>}
                       </div>
-                    ) : (
-                      <div className="wo-no-tasks">No tasks have been added to this work order.</div>
-                    )}
+                    </div>)}</div> : <div className="wo-no-tasks">No tasks have been added to this work order.</div>}
                   </div>
 
                   {canUpdateStatus && nextStatuses(selected.status).length > 0 && (
