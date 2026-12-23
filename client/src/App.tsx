@@ -1244,6 +1244,12 @@ function App() {
                       title: 'Customers',
                       desc: 'Manage customer records',
                     },
+                    {
+                      id: 'suppliers',
+                      icon: '▧',
+                      title: 'Suppliers',
+                      desc: 'Manage supplier contacts',
+                    },
                   ].map((item) => (
                     <button
                       className="quick-card"
@@ -1277,6 +1283,13 @@ function App() {
             />
           ) : activePage === 'customers' && selectedWorkshop ? (
             <Customers
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'suppliers' && selectedWorkshop ? (
+            <Suppliers
               key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
