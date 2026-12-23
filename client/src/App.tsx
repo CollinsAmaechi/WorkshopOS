@@ -337,7 +337,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [selectedWorkshop, dataVersion]
+  }, [selectedWorkshop, dataVersion])
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -1254,12 +1254,14 @@ function App() {
             </>
           ) : activePage === 'work-orders' && selectedWorkshop ? (
             <WorkOrders
+              key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role}
               onDataChange={() => setDataVersion((version) => version + 1)}
             />
           ) : activePage === 'inventory' && selectedWorkshop ? (
             <Inventory
+              key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
               onDataChange={() => setDataVersion((version) => version + 1)}
