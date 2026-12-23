@@ -101,6 +101,12 @@ test("global error boundary returns safe JSON errors", async () => {
           clientVersion: "test",
         });
       });
+      app.get("/api/reference-conflict", () => {
+        throw new Prisma.PrismaClientKnownRequestError("foreign key conflict", {
+          code: "P2003",
+          clientVersion: "test",
+        });
+      });
       app.get("/api/internal", () => {
         throw new Error("sensitive internal detail");
       });
@@ -123,6 +129,7 @@ test("global error boundary returns safe JSON errors", async () => {
 
       assert.equal((await fetch(`${base}/api/zod`)).status, 400);
       assert.equal((await fetch(`${base}/api/duplicate`)).status, 409);
+      assert.equal((await fetch(`${base}/api/reference-conflict`)).status, 409);
       assert.equal((await fetch(`${base}/api/not-found`)).status, 404);
 
       const internal = await fetch(`${base}/api/internal`);
