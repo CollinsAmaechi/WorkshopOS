@@ -1,8 +1,8 @@
-
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+
 import inventoryRoutes from "./routes/inventory.routes";
 import workOrderRoutes from "./routes/work-order.routes";
 import workOrderTaskRoutes from "./routes/work-order-task.routes";
@@ -16,20 +16,60 @@ import assetRoutes from "./routes/asset.routes";
 import maintenanceRoutes from "./routes/maintenance.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
 
+import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
+import { authRateLimiter } from "./middleware/rate-limit.middleware";
+import { uuidParams } from "./middleware/validate-params.middleware";
 
 const app = express();
 
-app.use(helmet());
+const trustProxy = process.env.TRUST_PROXY;
+if (trustProxy !== undefined && trustProxy !== "") {
+  const hops = Number(trustProxy);
+  if (!Number.isInteger(hops) || hops < 0) {
+    throw new Error("TRUST_PROXY must be a non-negative integer");
+  }
+  app.set("trust proxy", hops);
+}
 
+app.use(helmet());
 app.use(
   cors({
     origin: process.env.CLIENT_URL || "http://localhost:5173",
     credentials: true,
   })
 );
-
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
+
+const ID_PARAMS = [
+  "workshopId",
+  "workOrderId",
+  "taskId",
+  "itemId",
+  "customerId",
+  "supplierId",
+  "assetId",
+  "maintenanceId",
+];
+
+for (const router of [
+  workshopRoutes,
+  workOrderRoutes,
+  inventoryRoutes,
+  workOrderAssignmentRoutes,
+  workOrderTaskRoutes,
+  customerRoutes,
+  supplierRoutes,
+  assetRoutes,
+  maintenanceRoutes,
+  dashboardRoutes,
+]) {
+  uuidParams(router, ID_PARAMS);
+}
+
+for (const route of ["register", "login"]) {
+  app.post(`/api/auth/${route}`, authRateLimiter);
+}
 
 app.get("/", (_req, res) => {
   res.json({
@@ -50,5 +90,8 @@ app.use("/api", supplierRoutes);
 app.use("/api", assetRoutes);
 app.use("/api", maintenanceRoutes);
 app.use("/api", dashboardRoutes);
+
+app.use("/api", notFoundHandler);
+app.use(errorHandler);
 
 export default app;
