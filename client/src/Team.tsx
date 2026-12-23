@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { apiRequest } from './lib/api'
 import './Team.css'
 
@@ -29,7 +29,7 @@ export default function Team({ workshopId, role }: { workshopId: string; role: R
   }, [base])
   useEffect(() => { void loadMembers() }, [loadMembers])
 
-  async function createInvitation(event: React.FormEvent<HTMLFormElement>) {
+  async function createInvitation(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canInvite) return
     setSaving(true); setError(''); setInvitation(null); setNotice('')
