@@ -3,7 +3,8 @@ import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import Inventory from './Inventory'
-import Customers from './Customers'\nimport Suppliers from './Suppliers'
+import Customers from './Customers'
+import Suppliers from './Suppliers'
 import './App.css'
 
 type User = {
