@@ -137,6 +137,19 @@ export async function deleteCustomer(
       throw new CustomerServiceError("Customer not found", 404);
     }
 
+    const serviceRequestCount = await tx.serviceRequest.count({
+      where: {
+        customerId: existing.id,
+        workshopId,
+      },
+    });
+    if (serviceRequestCount > 0) {
+      throw new CustomerServiceError(
+        "This customer has service request history and cannot be deleted. Keep the customer record for audit history.",
+        409
+      );
+    }
+
     await tx.workOrder.updateMany({
       where: {
         customerId: existing.id,

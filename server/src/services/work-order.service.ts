@@ -276,6 +276,7 @@ export async function deleteWorkOrder(
       },
       select: {
         id: true,
+        serviceRequestId: true,
       },
     });
 
@@ -283,6 +284,23 @@ export async function deleteWorkOrder(
       throw new WorkOrderServiceError(
         "Work order not found",
         404
+      );
+    }
+
+    if (existing.serviceRequestId) {
+      throw new WorkOrderServiceError(
+        "This work order is linked to a customer service request and cannot be deleted. Cancel it instead.",
+        409
+      );
+    }
+
+    const supplyRequestCount = await tx.supplyRequest.count({
+      where: { workOrderId, workshopId },
+    });
+    if (supplyRequestCount > 0) {
+      throw new WorkOrderServiceError(
+        "This work order has supply request history and cannot be deleted. Cancel it instead.",
+        409
       );
     }
 

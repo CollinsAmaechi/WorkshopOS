@@ -1,0 +1,61 @@
+.cus-page { display: flex; flex-direction: column; gap: 22px; color: #26312b; }
+.cus-header, .cus-toolbar, .cus-table-heading, .cus-drawer-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.cus-header h1 { margin: 5px 0 6px; font-size: 30px; letter-spacing: -.8px; }
+.cus-header p { margin: 0; color: #748078; font-size: 13px; line-height: 1.6; }
+.cus-eyebrow { color: #7b897f; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; }
+.cus-primary, .cus-secondary, .cus-danger, .cus-link, .cus-close { border: 0; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 700; }
+.cus-primary { padding: 11px 15px; background: #456b50; color: #fff; }
+.cus-primary:hover { background: #36583f; }
+.cus-secondary { padding: 10px 13px; background: #eef1ed; color: #405046; }
+.cus-secondary:hover { background: #e2e8e1; }
+.cus-danger { padding: 10px 13px; background: #fff0ee; color: #a43f36; }
+.cus-danger:hover { background: #fce3df; }
+.cus-primary:disabled, .cus-secondary:disabled, .cus-danger:disabled { cursor: not-allowed; opacity: .55; }
+.cus-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cus-stats article { display: flex; flex-direction: column; gap: 10px; padding: 17px; border: 1px solid #e8ebe6; border-radius: 12px; background: #fff; }
+.cus-stats article span { color: #748078; font-size: 12px; font-weight: 600; }
+.cus-stats article strong { font-size: 25px; letter-spacing: -.5px; }
+.cus-notice, .cus-error { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 9px; font-size: 13px; }
+.cus-notice { background: #edf5ef; color: #315e3d; }
+.cus-error { background: #fff0ee; color: #a43f36; }
+.cus-notice button, .cus-error button { border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 19px; }
+.cus-toolbar { justify-content: flex-start; }
+.cus-search { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 220px; max-width: 480px; padding: 0 12px; border: 1px solid #e2e7e1; border-radius: 9px; background: #fff; color: #7d8981; }
+.cus-search input { width: 100%; min-width: 0; padding: 11px 0; border: 0; outline: 0; background: transparent; color: #26312b; font: inherit; font-size: 13px; }
+.cus-table-card { overflow: hidden; border: 1px solid #e8ebe6; border-radius: 12px; background: #fff; }
+.cus-table-heading { padding: 17px 19px; border-bottom: 1px solid #edf0ec; }
+.cus-table-heading h2 { margin: 0 0 4px; font-size: 15px; }
+.cus-table-heading span { color: #89948d; font-size: 11px; }
+.cus-table-scroll { overflow-x: auto; }
+.cus-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.cus-table th { padding: 12px 15px; background: #f8f9f7; color: #859087; font-size: 9px; font-weight: 800; letter-spacing: .7px; }
+.cus-table td { padding: 14px 15px; border-top: 1px solid #f0f2ef; color: #526158; font-size: 12px; }
+.cus-table td strong { display: block; color: #2d3931; font-size: 12px; }
+.cus-table td small { display: block; max-width: 240px; overflow: hidden; margin-top: 4px; color: #929c95; font-size: 10px; text-overflow: ellipsis; }
+.cus-count { display: inline-flex; min-width: 26px; justify-content: center; padding: 4px 7px; border-radius: 20px; background: #edf5ef; color: #356545; font-size: 10px; font-weight: 700; }
+.cus-link { padding: 6px 9px; background: #eef1ed; color: #456b50; }
+.cus-link:hover { background: #e2e8e1; }
+.cus-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; min-height: 220px; padding: 25px; text-align: center; }
+.cus-state h3 { margin: 0; font-size: 15px; }
+.cus-state p { max-width: 360px; margin: 0 0 5px; color: #7c8980; font-size: 12px; line-height: 1.6; }
+.cus-empty-icon { color: #8a9b8e; font-size: 28px; }
+.cus-overlay { position: fixed; z-index: 60; inset: 0; display: flex; justify-content: flex-end; background: rgba(27, 36, 30, .38); }
+.cus-drawer { display: flex; flex-direction: column; width: min(500px, 100%); height: 100%; overflow-y: auto; padding: 24px; background: #fff; box-shadow: -12px 0 35px rgba(20, 30, 22, .12); }
+.cus-drawer-header { align-items: flex-start; padding-bottom: 18px; border-bottom: 1px solid #edf0ec; }
+.cus-drawer-header h2 { margin: 5px 0 0; font-size: 21px; }
+.cus-close { width: 34px; height: 34px; background: #f0f2ef; color: #536057; font-size: 20px; }
+.cus-form { display: flex; flex-direction: column; gap: 15px; padding-top: 20px; }
+.cus-form label { display: flex; flex-direction: column; gap: 7px; color: #526158; font-size: 11px; font-weight: 700; }
+.cus-form input, .cus-form textarea { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #e0e6df; border-radius: 8px; outline: 0; background: #fff; color: #29362e; font: inherit; font-size: 13px; }
+.cus-form input:focus, .cus-form textarea:focus { border-color: #77947d; }
+.cus-form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 5px; }
+.cus-detail { display: flex; flex-direction: column; align-items: center; gap: 9px; padding-top: 24px; }
+.cus-avatar { display: grid; width: 64px; height: 64px; place-items: center; border-radius: 50%; background: #edf5ef; color: #456b50; font-size: 20px; font-weight: 800; }
+.cus-detail h3 { margin: 3px 0 0; font-size: 19px; }
+.cus-detail > p { margin: 0; color: #7b897f; font-size: 12px; }
+.cus-detail-meta { display: grid; width: 100%; grid-template-columns: 110px 1fr; gap: 12px; margin-top: 20px; padding: 16px 0; border-top: 1px solid #edf0ec; border-bottom: 1px solid #edf0ec; font-size: 12px; }
+.cus-detail-meta span { color: #87928a; }
+.cus-detail-meta strong { color: #39463d; font-weight: 700; overflow-wrap: anywhere; }
+.cus-detail-actions { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; margin-top: 9px; }
+@media (max-width: 900px) { .cus-header { align-items: flex-start; flex-direction: column; } }
+@media (max-width: 560px) { .cus-page { gap: 15px; } .cus-header h1 { font-size: 25px; } .cus-stats { grid-template-columns: 1fr; } .cus-stats article { padding: 13px; } .cus-drawer { padding: 18px; } }

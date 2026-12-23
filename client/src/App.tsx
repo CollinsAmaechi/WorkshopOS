@@ -2,6 +2,14 @@
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
+import Inventory from './Inventory'
+import Customers from './Customers'
+import Suppliers from './Suppliers'
+import Assets from './Assets'
+import Maintenance from './Maintenance'
+import Team from './Team'
+import Assignments from './Assignments'
+import Reports from './Reports'
 import './App.css'
 
 type User = {
@@ -78,8 +86,9 @@ const navigation = [
     items: [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
-      { id: 'tasks', icon: '☷', name: 'Tasks' },
-      { id: 'calendar', icon: '▦', name: 'Schedule' },
+      { id: 'team', icon: '♙', name: 'Team & Members' },
+      { id: 'assignments', icon: '⇄', name: 'Assignments' },
+      { id: 'reports', icon: '▥', name: 'Reports & Analytics' },
     ],
   },
   {
@@ -87,17 +96,9 @@ const navigation = [
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
       { id: 'customers', icon: '♙', name: 'Customers' },
-      { id: 'suppliers', icon: '⇄', name: 'Suppliers' },
+      { id: 'suppliers', icon: '▧', name: 'Suppliers' },
       { id: 'assets', icon: '⚙', name: 'Assets' },
-      { id: 'maintenance', icon: '⌁', name: 'Maintenance' },
-    ],
-  },
-  {
-    label: 'ADMINISTRATION',
-    items: [
-      { id: 'team', icon: '♧', name: 'Team & Members' },
-      { id: 'reports', icon: '▧', name: 'Reports' },
-      { id: 'settings', icon: '⚙', name: 'Settings' },
+      { id: 'maintenance', icon: '◷', name: 'Maintenance' },
     ],
   },
 ]
@@ -113,6 +114,7 @@ const titles: Record<string, string> = {
   assets: 'Assets',
   maintenance: 'Maintenance',
   team: 'Team & Members',
+  assignments: 'Work Assignments',
   reports: 'Reports',
   settings: 'Settings',
 }
@@ -206,7 +208,7 @@ function App() {
   const [recentWorkOrders, setRecentWorkOrders] = useState<WorkOrder[]>([])
   const [recentOrdersLoading, setRecentOrdersLoading] = useState(false)
   const [recentOrdersError, setRecentOrdersError] = useState('')
-  const [workOrdersVersion, setWorkOrdersVersion] = useState(0)
+  const [dataVersion, setDataVersion] = useState(0)
 
   const [authLoading, setAuthLoading] = useState(true)
   const [dashboardLoading, setDashboardLoading] = useState(false)
@@ -306,7 +308,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [selectedWorkshop])
+  }, [selectedWorkshop, dataVersion])
 
   useEffect(() => {
     if (!selectedWorkshop) {
@@ -350,7 +352,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [selectedWorkshop, workOrdersVersion])
+  }, [selectedWorkshop, dataVersion])
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -1237,6 +1239,12 @@ function App() {
                 <div className="quick-grid">
                   {[
                     {
+                      id: 'work-orders',
+                      icon: '▤',
+                      title: 'Work orders',
+                      desc: 'Create and track workshop jobs',
+                    },
+                    {
                       id: 'inventory',
                       icon: '▥',
                       title: 'Manage inventory',
@@ -1249,16 +1257,22 @@ function App() {
                       desc: 'Manage customer records',
                     },
                     {
-                      id: 'maintenance',
-                      icon: '⌁',
-                      title: 'Maintenance',
-                      desc: 'Monitor asset maintenance',
+                      id: 'suppliers',
+                      icon: '▧',
+                      title: 'Suppliers',
+                      desc: 'Manage supplier contacts',
                     },
                     {
-                      id: 'team',
-                      icon: '♧',
-                      title: 'Team members',
-                      desc: 'Manage workshop access',
+                      id: 'assets',
+                      icon: '⚙',
+                      title: 'Assets',
+                      desc: 'Register and track equipment',
+                    },
+                    {
+                      id: 'maintenance',
+                      icon: '◷',
+                      title: 'Maintenance',
+                      desc: 'Schedule equipment servicing',
                     },
                   ].map((item) => (
                     <button
@@ -1279,9 +1293,51 @@ function App() {
             </>
           ) : activePage === 'work-orders' && selectedWorkshop ? (
             <WorkOrders
+              key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role}
-              onDataChange={() => setWorkOrdersVersion((version) => version + 1)}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'inventory' && selectedWorkshop ? (
+            <Inventory
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'customers' && selectedWorkshop ? (
+            <Customers
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'suppliers' && selectedWorkshop ? (
+            <Suppliers
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'assets' && selectedWorkshop ? (
+            <Assets
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'team' && selectedWorkshop ? (
+            <Team key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'} />
+          ) : activePage === 'assignments' && selectedWorkshop ? (
+            <Assignments key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role} onDataChange={() => setDataVersion((version) => version + 1)} />
+          ) : activePage === 'reports' && selectedWorkshop ? (
+            <Reports key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role} />
+          ) : activePage === 'maintenance' && selectedWorkshop ? (
+            <Maintenance
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
             />
           ) : (
             <section className="module-placeholder">
