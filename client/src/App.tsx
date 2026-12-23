@@ -2,6 +2,7 @@
 import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
+import Inventory from './Inventory'
 import './App.css'
 
 type User = {
@@ -78,26 +79,12 @@ const navigation = [
     items: [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
-      { id: 'tasks', icon: '☷', name: 'Tasks' },
-      { id: 'calendar', icon: '▦', name: 'Schedule' },
     ],
   },
   {
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
-      { id: 'customers', icon: '♙', name: 'Customers' },
-      { id: 'suppliers', icon: '⇄', name: 'Suppliers' },
-      { id: 'assets', icon: '⚙', name: 'Assets' },
-      { id: 'maintenance', icon: '⌁', name: 'Maintenance' },
-    ],
-  },
-  {
-    label: 'ADMINISTRATION',
-    items: [
-      { id: 'team', icon: '♧', name: 'Team & Members' },
-      { id: 'reports', icon: '▧', name: 'Reports' },
-      { id: 'settings', icon: '⚙', name: 'Settings' },
     ],
   },
 ]
@@ -206,7 +193,7 @@ function App() {
   const [recentWorkOrders, setRecentWorkOrders] = useState<WorkOrder[]>([])
   const [recentOrdersLoading, setRecentOrdersLoading] = useState(false)
   const [recentOrdersError, setRecentOrdersError] = useState('')
-  const [workOrdersVersion, setWorkOrdersVersion] = useState(0)
+  const [dataVersion, setDataVersion] = useState(0)
 
   const [authLoading, setAuthLoading] = useState(true)
   const [dashboardLoading, setDashboardLoading] = useState(false)
@@ -306,7 +293,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [selectedWorkshop])
+  }, [selectedWorkshop, dataVersion])
 
   useEffect(() => {
     if (!selectedWorkshop) {
@@ -350,7 +337,7 @@ function App() {
     return () => {
       active = false
     }
-  }, [selectedWorkshop, workOrdersVersion])
+  }, [selectedWorkshop, dataVersion]
 
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -1237,29 +1224,18 @@ function App() {
                 <div className="quick-grid">
                   {[
                     {
+                      id: 'work-orders',
+                      icon: '▤',
+                      title: 'Work orders',
+                      desc: 'Create and track workshop jobs',
+                    },
+                    {
                       id: 'inventory',
                       icon: '▥',
                       title: 'Manage inventory',
                       desc: 'Track parts and stock levels',
                     },
-                    {
-                      id: 'customers',
-                      icon: '♙',
-                      title: 'Customers',
-                      desc: 'Manage customer records',
-                    },
-                    {
-                      id: 'maintenance',
-                      icon: '⌁',
-                      title: 'Maintenance',
-                      desc: 'Monitor asset maintenance',
-                    },
-                    {
-                      id: 'team',
-                      icon: '♧',
-                      title: 'Team members',
-                      desc: 'Manage workshop access',
-                    },
+                  ].map((item) => (
                   ].map((item) => (
                     <button
                       className="quick-card"
@@ -1281,7 +1257,13 @@ function App() {
             <WorkOrders
               workshopId={selectedWorkshop.id}
               role={role}
-              onDataChange={() => setWorkOrdersVersion((version) => version + 1)}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'inventory' && selectedWorkshop ? (
+            <Inventory
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
             />
           ) : (
             <section className="module-placeholder">
