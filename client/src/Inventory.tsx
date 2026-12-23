@@ -136,9 +136,6 @@ export default function Inventory({
   }, [base, search, lowStockOnly])
 
   useEffect(() => {
-    setSelected(null)
-    setShowForm(false)
-    setShowMovement(false)
     void loadItems()
   }, [loadItems])
 
