@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import Inventory from './Inventory'
-import Customers from './Customers'
+import Customers from './Customers'\nimport Suppliers from './Suppliers'
 import './App.css'
 
 type User = {
@@ -86,7 +86,7 @@ const navigation = [
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
-      { id: 'customers', icon: '♙', name: 'Customers' },
+      { id: 'customers', icon: '♙', name: 'Customers' },\n      { id: 'suppliers', icon: '▧', name: 'Suppliers' },
     ],
   },
 ]
