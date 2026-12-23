@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import Inventory from './Inventory'
+import Customers from './Customers'
 import './App.css'
 
 type User = {
@@ -85,6 +86,7 @@ const navigation = [
     label: 'MANAGEMENT',
     items: [
       { id: 'inventory', icon: '▥', name: 'Inventory' },
+      { id: 'customers', icon: '♙', name: 'Customers' },
     ],
   },
 ]
@@ -1235,6 +1237,12 @@ function App() {
                       title: 'Manage inventory',
                       desc: 'Track parts and stock levels',
                     },
+                    {
+                      id: 'customers',
+                      icon: '♙',
+                      title: 'Customers',
+                      desc: 'Manage customer records',
+                    },
                   ].map((item) => (
                     <button
                       className="quick-card"
@@ -1261,6 +1269,13 @@ function App() {
             />
           ) : activePage === 'inventory' && selectedWorkshop ? (
             <Inventory
+              key={selectedWorkshop.id}
+              workshopId={selectedWorkshop.id}
+              role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
+              onDataChange={() => setDataVersion((version) => version + 1)}
+            />
+          ) : activePage === 'customers' && selectedWorkshop ? (
+            <Customers
               key={selectedWorkshop.id}
               workshopId={selectedWorkshop.id}
               role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'}
