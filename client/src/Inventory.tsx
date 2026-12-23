@@ -117,7 +117,8 @@ export default function Inventory({
       const query = new URLSearchParams()
       if (search.trim()) query.set('search', search.trim())
       if (lowStockOnly) query.set('lowStock', 'true')
-      const suffix = query.size ? `?${query.toString()}` : ''
+      const queryString = query.toString()
+      const suffix = queryString ? `?${queryString}` : ''
       const [itemResult, supplierResult] = await Promise.all([
         apiRequest<InventoryItem[]>(`${base}/inventory${suffix}`),
         apiRequest<Supplier[]>(`${base}/suppliers`).catch(() => []),
@@ -257,6 +258,8 @@ export default function Inventory({
       setMovement(emptyMovement)
       setNotice('Stock movement recorded.')
       await loadItems()
+      const refreshedDetail = await apiRequest<InventoryItem>(`${base}/inventory/${selected.id}`)
+      setSelected(refreshedDetail)
       onDataChange?.()
     } catch (err) {
       setError(message(err))
@@ -408,7 +411,7 @@ export default function Inventory({
                   {selected.stockMovements?.length ? selected.stockMovements.map((entry) => (
                     <div className="inv-movement-row" key={entry.id}>
                       <div><strong>{entry.type === 'IN' ? 'Stock received' : entry.type === 'OUT' ? 'Stock issued' : 'Stock adjusted'}</strong><span>{entry.reason || 'No reason provided'} · {entry.createdBy?.name ?? 'Staff'}</span><small>{date(entry.createdAt)}</small></div>
-                      <b className={entry.quantity < 0 || entry.type === 'OUT' ? 'inv-negative' : 'inv-positive'}>{entry.quantity > 0 && entry.type !== 'OUT' ? '+' : ''}{entry.quantity}</b>
+                      <b className={entry.quantity < 0 || entry.type === 'OUT' ? 'inv-negative' : 'inv-positive'}>{entry.type === 'OUT' ? `-${entry.quantity}` : entry.quantity > 0 ? `+${entry.quantity}` : entry.quantity}</b>
                     </div>
                   )) : <p className="inv-hint">No stock movements recorded yet.</p>}
                 </div>
