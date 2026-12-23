@@ -8,6 +8,8 @@ import Suppliers from './Suppliers'
 import Assets from './Assets'
 import Maintenance from './Maintenance'
 import Team from './Team'
+import Assignments from './Assignments'
+import Reports from './Reports'
 import './App.css'
 
 type User = {
@@ -85,6 +87,8 @@ const navigation = [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
       { id: 'team', icon: '♙', name: 'Team & Members' },
+      { id: 'assignments', icon: '⇄', name: 'Assignments' },
+      { id: 'reports', icon: '▥', name: 'Reports & Analytics' },
     ],
   },
   {
@@ -110,6 +114,7 @@ const titles: Record<string, string> = {
   assets: 'Assets',
   maintenance: 'Maintenance',
   team: 'Team & Members',
+  assignments: 'Work Assignments',
   reports: 'Reports',
   settings: 'Settings',
 }
@@ -1323,6 +1328,10 @@ function App() {
             />
           ) : activePage === 'team' && selectedWorkshop ? (
             <Team key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role as 'OWNER' | 'MANAGER' | 'TECHNICIAN' | 'STOREKEEPER'} />
+          ) : activePage === 'assignments' && selectedWorkshop ? (
+            <Assignments key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role} onDataChange={() => setDataVersion((version) => version + 1)} />
+          ) : activePage === 'reports' && selectedWorkshop ? (
+            <Reports key={selectedWorkshop.id} workshopId={selectedWorkshop.id} role={role} />
           ) : activePage === 'maintenance' && selectedWorkshop ? (
             <Maintenance
               key={selectedWorkshop.id}
