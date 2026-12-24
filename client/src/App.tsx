@@ -197,7 +197,7 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState('overview')
+  const [activePage, setActivePage] = useState(() => {\n    const match = window.location.pathname.match(/^\\/app\\/([a-z-]+)$/)\n    return match?.[1] ?? 'overview'\n  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
@@ -214,7 +214,7 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [authMode, setAuthMode] = useState<'login' | 'register'>(() =>\n    window.location.pathname === '/register' ? 'register' : 'login',\n  )
   const [showPassword, setShowPassword] = useState(false)
 
   const [name, setName] = useState('')
@@ -222,6 +222,54 @@ function App() {
   const [password, setPassword] = useState('')
   const [workshopName, setWorkshopName] = useState('')
   const [error, setError] = useState('')
+
+  function navigateAuth(mode: 'login' | 'register') {
+    window.history.pushState({}, '', mode === 'register' ? '/register' : '/login')
+    setAuthMode(mode)
+    setError('')
+  }
+
+  function navigatePage(page: string) {
+    window.history.pushState({}, '', `/app/${page}`)
+    setActivePage(page)
+    setSidebarOpen(false)
+  }
+
+  useEffect(() => {
+    function handlePopState() {
+      const path = window.location.pathname
+      if (path === '/register') {
+        setAuthMode('register')
+      } else if (path === '/login' || path === '/') {
+        setAuthMode('login')
+      } else {
+        const page = path.match(/^\\/app\\/([a-z-]+)$/)?.[1]
+        if (page && titles[page]) setActivePage(page)
+      }
+      setError('')
+      setSidebarOpen(false)
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
+  useEffect(() => {
+    if (authLoading) return
+
+    const path = window.location.pathname
+    if (!user && path.startsWith('/app/')) {
+      window.history.replaceState({}, '', '/login')
+      navigateAuth('login')
+    } else if (user && (path === '/' || path === '/login' || path === '/register')) {
+      const destination = workshops.length > 0 ? '/app/overview' : '/setup'
+      window.history.replaceState({}, '', destination)
+    } else if (user && path === '/setup' && workshops.length > 0) {
+      window.history.replaceState({}, '', '/app/overview')
+    } else if (!user && path === '/setup') {
+      window.history.replaceState({}, '', '/login')
+    }
+  }, [authLoading, user, workshops.length])
 
   async function loadWorkshops() {
     const data = await apiRequest<Workshop[]>('/api/workshops')
@@ -366,6 +414,7 @@ function App() {
       })
 
       await loadSession()
+      window.history.replaceState({}, '', '/app/overview')
       setPassword('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
@@ -391,10 +440,11 @@ function App() {
       })
 
       await loadSession()
+      window.history.replaceState({}, '', '/app/overview')
 
       setName('')
       setPassword('')
-      setAuthMode('login')
+      navigateAuth('login')
     } catch (err) {
       setError(
         err instanceof Error
@@ -412,12 +462,13 @@ function App() {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' })
 
+      window.history.replaceState({}, '', '/login')
       setUser(null)
       setWorkshops([])
       setSelectedWorkshop(null)
       setDashboard(null)
       setRecentWorkOrders([])
-      setActivePage('overview')
+      navigatePage('overview')
       setPassword('')
       setEmail('')
     } catch (err) {
@@ -539,7 +590,7 @@ function App() {
                 type="button"
                 className="auth-mobile-switch"
                 onClick={() => {
-                  setAuthMode('login')
+                  navigateAuth('login')
                   setError('')
                 }}
               >
@@ -604,7 +655,7 @@ function App() {
                 type="button"
                 className="auth-mobile-switch"
                 onClick={() => {
-                  setAuthMode('register')
+                  navigateAuth('register')
                   setError('')
                 }}
               >
@@ -632,7 +683,7 @@ function App() {
                   type="button"
                   className="auth-outline-button"
                   onClick={() => {
-                    setAuthMode('login')
+                    navigateAuth('login')
                     setError('')
                   }}
                 >
@@ -657,7 +708,7 @@ function App() {
                   type="button"
                   className="auth-outline-button"
                   onClick={() => {
-                    setAuthMode('register')
+                    navigateAuth('register')
                     setError('')
                   }}
                 >
@@ -962,7 +1013,7 @@ function App() {
                     activePage === item.id ? 'active' : ''
                   }`}
                   onClick={() => {
-                    setActivePage(item.id)
+                    navigatePage(item.id)
                     setSidebarOpen(false)
                   }}
                 >
@@ -1067,7 +1118,7 @@ function App() {
                 {role !== 'TECHNICIAN' && role !== 'STOREKEEPER' && (
                   <button
                     className="primary-button"
-                    onClick={() => setActivePage('work-orders')}
+                    onClick={() => navigatePage('work-orders')}
                   >
                     <span>＋</span> New work order
                   </button>
@@ -1101,7 +1152,7 @@ function App() {
 
                     <button
                       className="text-button"
-                      onClick={() => setActivePage('work-orders')}
+                      onClick={() => navigatePage('work-orders')}
                     >
                       View all <span>→</span>
                     </button>
@@ -1153,7 +1204,7 @@ function App() {
                                 {role !== 'TECHNICIAN' &&
                                   role !== 'STOREKEEPER' && (
                                     <button
-                                      onClick={() => setActivePage('work-orders')}
+                                      onClick={() => navigatePage('work-orders')}
                                     >
                                       Go to work orders →
                                     </button>
@@ -1278,7 +1329,7 @@ function App() {
                     <button
                       className="quick-card"
                       key={item.id}
-                      onClick={() => setActivePage(item.id)}
+                      onClick={() => navigatePage(item.id)}
                     >
                       <div className="quick-icon">{item.icon}</div>
                       <div>
@@ -1349,7 +1400,7 @@ function App() {
               </p>
               <button
                 className="secondary-button"
-                onClick={() => setActivePage('overview')}
+                onClick={() => navigatePage('overview')}
               >
                 ← Back to overview
               </button>
