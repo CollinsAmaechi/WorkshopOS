@@ -269,6 +269,8 @@ function App() {
     } else if (user && (path === '/' || path === '/login' || path === '/register')) {
       const destination = workshops.length > 0 ? '/app/overview' : '/setup'
       window.history.replaceState({}, '', destination)
+    } else if (user && path.startsWith('/app/') && workshops.length === 0) {
+      window.history.replaceState({}, '', '/setup')
     } else if (user && path === '/setup' && workshops.length > 0) {
       window.history.replaceState({}, '', '/app/overview')
     } else if (!user && path === '/setup') {
