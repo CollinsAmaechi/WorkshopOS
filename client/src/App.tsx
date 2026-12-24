@@ -258,7 +258,7 @@ function App() {
     if (authLoading) return
 
     const path = window.location.pathname
-    if (!user && path.startsWith('/app/')) {
+    if (!user && (path.startsWith('/app/') || path === '/')) {
       window.history.replaceState({}, '', '/login')
       setAuthMode('login')
     } else if (user && (path === '/' || path === '/login' || path === '/register')) {
