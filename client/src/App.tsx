@@ -197,7 +197,10 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState(() => {\n    const match = window.location.pathname.match(/^\/app\/([a-z-]+)$/)\n    return match?.[1] ?? 'overview'\n  })
+  const [activePage, setActivePage] = useState(() => {
+    const match = window.location.pathname.match(/^\/app\/([a-z-]+)$/)
+    return match?.[1] ?? 'overview'
+  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
@@ -214,7 +217,9 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>(() =>\n    window.location.pathname === '/register' ? 'register' : 'login',\n  )
+  const [authMode, setAuthMode] = useState<'login' | 'register'>(() =>
+    window.location.pathname === '/register' ? 'register' : 'login',
+  )
   const [showPassword, setShowPassword] = useState(false)
 
   const [name, setName] = useState('')
