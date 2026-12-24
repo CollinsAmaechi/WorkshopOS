@@ -197,7 +197,7 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState(() => {\n    const match = window.location.pathname.match(/^\\/app\\/([a-z-]+)$/)\n    return match?.[1] ?? 'overview'\n  })
+  const [activePage, setActivePage] = useState(() => {\n    const match = window.location.pathname.match(/^\/app\/([a-z-]+)$/)\n    return match?.[1] ?? 'overview'\n  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
@@ -243,7 +243,7 @@ function App() {
       } else if (path === '/login' || path === '/') {
         setAuthMode('login')
       } else {
-        const page = path.match(/^\\/app\\/([a-z-]+)$/)?.[1]
+        const page = path.match(/^\/app\/([a-z-]+)$/)?.[1]
         if (page && titles[page]) setActivePage(page)
       }
       setError('')
@@ -260,7 +260,7 @@ function App() {
     const path = window.location.pathname
     if (!user && path.startsWith('/app/')) {
       window.history.replaceState({}, '', '/login')
-      navigateAuth('login')
+      setAuthMode('login')
     } else if (user && (path === '/' || path === '/login' || path === '/register')) {
       const destination = workshops.length > 0 ? '/app/overview' : '/setup'
       window.history.replaceState({}, '', destination)
@@ -444,7 +444,7 @@ function App() {
 
       setName('')
       setPassword('')
-      navigateAuth('login')
+      setAuthMode('login')
     } catch (err) {
       setError(
         err instanceof Error
@@ -468,7 +468,7 @@ function App() {
       setSelectedWorkshop(null)
       setDashboard(null)
       setRecentWorkOrders([])
-      navigatePage('overview')
+      setActivePage('overview')
       setPassword('')
       setEmail('')
     } catch (err) {
