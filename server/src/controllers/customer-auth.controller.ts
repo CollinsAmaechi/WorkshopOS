@@ -121,7 +121,11 @@ export async function resendCustomerVerification(req: Request, res: Response) {
     } catch (error) {
       const message = error instanceof Error ? error.message : "";
       if (message === "VERIFICATION_RESEND_COOLDOWN") {
-        return res.status(429).json({ success: false, message: "Please wait before requesting another code." });
+        return res.status(200).json({
+          success: true,
+          message: "If an unverified customer account exists for that email, a code has already been sent recently.",
+          data: null,
+        });
       }
       return res.status(503).json({ success: false, message: "Verification email delivery is temporarily unavailable." });
     }
