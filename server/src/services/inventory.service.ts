@@ -285,6 +285,20 @@ export async function deleteInventoryItem(
       );
     }
 
+    const supplyRequestCount = await tx.supplyRequest.count({
+      where: {
+        inventoryItemId: itemId,
+        workshopId,
+      },
+    });
+
+    if (supplyRequestCount > 0) {
+      throw new InventoryServiceError(
+        "Inventory items referenced by supply-request history cannot be deleted. Keep the item record for audit history.",
+        409
+      );
+    }
+
     return tx.inventoryItem.delete({
       where: {
         id: itemId,

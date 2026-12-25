@@ -1,5 +1,5 @@
 
-import { useEffect, useState, type FormEvent, type CSSProperties } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { apiRequest, ApiError } from './lib/api'
 import WorkOrders from './WorkOrders'
 import Inventory from './Inventory'
@@ -10,6 +10,7 @@ import Maintenance from './Maintenance'
 import Team from './Team'
 import Assignments from './Assignments'
 import Reports from './Reports'
+import ServiceRequests from './ServiceRequests'
 import './App.css'
 
 type User = {
@@ -86,6 +87,7 @@ const navigation = [
     items: [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
+      { id: 'service-requests', icon: '✉', name: 'Service Requests' },
       { id: 'team', icon: '♙', name: 'Team & Members' },
       { id: 'assignments', icon: '⇄', name: 'Assignments' },
       { id: 'reports', icon: '▥', name: 'Reports & Analytics' },
@@ -106,6 +108,7 @@ const navigation = [
 const titles: Record<string, string> = {
   overview: 'Overview',
   'work-orders': 'Work Orders',
+  'service-requests': 'Service Requests',
   tasks: 'Tasks',
   calendar: 'Schedule',
   inventory: 'Inventory',
@@ -158,42 +161,6 @@ function formatDate(value: string) {
     month: 'short',
     year: 'numeric',
   }).format(date)
-}
-
-function getStatusStyle(status: string): CSSProperties {
-  const styles: Record<string, CSSProperties> = {
-    OPEN: { background: '#eef2ff', color: '#4659a8' },
-    IN_PROGRESS: { background: '#fff4df', color: '#a66a13' },
-    COMPLETED: { background: '#e6f4ed', color: '#26734d' },
-    CANCELLED: { background: '#fcebea', color: '#b33b35' },
-  }
-
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    padding: '5px 10px',
-    borderRadius: '20px',
-    fontSize: '11px',
-    fontWeight: 700,
-    whiteSpace: 'nowrap',
-    ...styles[status],
-  }
-}
-
-function getPriorityStyle(priority: string): CSSProperties {
-  const styles: Record<string, CSSProperties> = {
-    LOW: { color: '#64748b' },
-    MEDIUM: { color: '#64748b' },
-    NORMAL: { color: '#64748b' },
-    HIGH: { color: '#b7791f' },
-    URGENT: { color: '#c0392b' },
-  }
-
-  return {
-    fontSize: '12px',
-    fontWeight: 700,
-    ...styles[priority],
-  }
 }
 
 function App() {
@@ -973,7 +940,7 @@ function App() {
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
 
-              {group.items.map((item) => (
+              {group.items.filter((item) => item.id !== 'service-requests' || role === 'OWNER' || role === 'MANAGER').map((item) => (
                 <button
                   key={item.id}
                   className={`nav-item ${
@@ -1183,9 +1150,9 @@ function App() {
                           recentWorkOrders.map((workOrder) => (
                             <tr key={workOrder.id}>
                               <td>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                                <div className="recent-work-order-details">
                                   <strong>{workOrder.title}</strong>
-                                  <span style={{ fontSize: 11, color: '#89939a' }}>
+                                  <span className="recent-work-order-meta">
                                     {workOrder._count.tasks} task
                                     {workOrder._count.tasks === 1 ? '' : 's'}
                                     {' · '}
@@ -1198,13 +1165,13 @@ function App() {
                               <td>{workOrder.assignedTo?.name ?? 'Unassigned'}</td>
 
                               <td>
-                                <span style={getPriorityStyle(workOrder.priority)}>
+                                <span className={`work-order-priority work-order-priority--${workOrder.priority.toLowerCase()}`}>
                                   {formatLabel(workOrder.priority)}
                                 </span>
                               </td>
 
                               <td>
-                                <span style={getStatusStyle(workOrder.status)}>
+                                <span className={`work-order-status work-order-status--${workOrder.status.toLowerCase()}`}>
                                   {formatLabel(workOrder.status)}
                                 </span>
                               </td>
@@ -1316,6 +1283,8 @@ function App() {
               role={role}
               onDataChange={() => setDataVersion((version) => version + 1)}
             />
+          ) : activePage === 'service-requests' && selectedWorkshop && (role === 'OWNER' || role === 'MANAGER') ? (
+            <ServiceRequests key={selectedWorkshop.id} workshopId={selectedWorkshop.id} onDataChange={() => setDataVersion((version) => version + 1)} />
           ) : activePage === 'inventory' && selectedWorkshop ? (
             <Inventory
               key={selectedWorkshop.id}

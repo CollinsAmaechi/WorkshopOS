@@ -15,9 +15,11 @@ import supplierRoutes from "./routes/supplier.routes";
 import assetRoutes from "./routes/asset.routes";
 import maintenanceRoutes from "./routes/maintenance.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
+import customerAuthRoutes from "./routes/customer-auth.routes";
+import { customerPortalRoutes, publicPortalRoutes, staffServiceRequestRoutes } from "./routes/customer-portal.routes";
 
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
-import { authRateLimiter } from "./middleware/rate-limit.middleware";
+import { authRateLimiter, codeRateLimiter, createRateLimiter } from "./middleware/rate-limit.middleware";
 import { uuidParams } from "./middleware/validate-params.middleware";
 
 const app = express();
@@ -64,12 +66,29 @@ for (const router of [
   assetRoutes,
   maintenanceRoutes,
   dashboardRoutes,
+  customerPortalRoutes,
+  publicPortalRoutes,
+  staffServiceRequestRoutes,
 ]) {
   uuidParams(router, ID_PARAMS);
 }
 
+const customerServiceRequestRateLimiter = createRateLimiter({
+  id: "customer-service-request",
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many service requests. Please try again later.",
+});
+
+app.post("/api/customer/workshops/:workshopId/service-requests", customerServiceRequestRateLimiter);
+
 for (const route of ["register", "login"]) {
   app.post(`/api/auth/${route}`, authRateLimiter);
+  app.post(`/api/customer/auth/${route}`, authRateLimiter);
+}
+
+for (const route of ["verify-email", "resend-verification", "request-password-reset", "reset-password"]) {
+  app.post(`/api/customer/auth/${route}`, codeRateLimiter);
 }
 
 app.get("/", (_req, res) => {
@@ -81,6 +100,9 @@ app.get("/", (_req, res) => {
 
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/customer/auth", customerAuthRoutes);
+app.use("/api/public", publicPortalRoutes);
+app.use("/api/customer", customerPortalRoutes);
 app.use("/api", workshopRoutes);
 app.use("/api", workOrderRoutes);
 app.use("/api", inventoryRoutes);
@@ -91,6 +113,7 @@ app.use("/api", supplierRoutes);
 app.use("/api", assetRoutes);
 app.use("/api", maintenanceRoutes);
 app.use("/api", dashboardRoutes);
+app.use("/api", staffServiceRequestRoutes);
 
 app.use("/api", notFoundHandler);
 app.use(errorHandler);

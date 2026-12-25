@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -21,7 +22,7 @@ concurrency:
 jobs:
   verify:
     name: Build, lint and test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -61,6 +62,9 @@ jobs:
       - name: Generate Prisma Client
         run: pnpm --filter server run prisma:generate
 
+      - name: Validate committed database migrations
+        run: pnpm --filter server exec prisma migrate deploy
+
       - name: Prepare integration database
         run: pnpm --filter server exec prisma db push --skip-generate
 
@@ -75,3 +79,74 @@ jobs:
 
       - name: Build frontend
         run: pnpm --filter client run build
+
+      - name: Install Playwright test runner
+        run: npm install --prefix e2e --no-save --package-lock=false @playwright/test@1.57.0
+
+      - name: Install Chromium
+        run: e2e/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run customer portal browser E2E
+        run: e2e/node_modules/.bin/playwright test --config=e2e/playwright.config.ts
+
+  security-scan:
+    name: OWASP ZAP baseline against PR preview
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout PR source for deployment comparison
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Validate non-production preview target
+        env:
+          TARGET_URL: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+        run: |
+          node <<'NODE'
+          const target = new URL(process.env.TARGET_URL);
+          const productionHosts = new Set([
+            "workshopos-3tv.pages.dev",
+            "workshopos-landing.pages.dev"
+          ]);
+          if (target.protocol !== "https:") throw new Error("Target must use HTTPS.");
+          if (!target.hostname.endsWith(".pages.dev")) throw new Error("Only Cloudflare Pages preview hosts are allowed.");
+          if (productionHosts.has(target.hostname)) throw new Error("Production Pages hosts are blocked.");
+          console.log(`Approved non-production scan target: ${target.origin}`);
+          NODE
+
+      - name: Wait for Cloudflare preview to include the latest app changes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          client_commit="$(git log -1 --format=%H -- client)"
+          for attempt in $(seq 1 24); do
+            app_comment="$(gh api "repos/${GITHUB_REPOSITORY}/issues/17/comments" --jq '.[] | select(.body | contains("Deploying workshopos with")) | .body' || true)"
+            deployed_short="$(printf '%s' "$app_comment" | sed -nE 's|.*<code>([0-9a-f]{7,40})</code>.*|\1|p' | head -n1)"
+            if [ -n "$deployed_short" ] && git cat-file -e "$deployed_short^{commit}" 2>/dev/null; then
+              deployed_commit="$(git rev-parse "$deployed_short^{commit}")"
+              if git merge-base --is-ancestor "$client_commit" "$deployed_commit"; then
+                echo "Cloudflare preview includes app commit $client_commit (deployment $deployed_short)"
+                exit 0
+              fi
+            fi
+            echo "Waiting for Cloudflare preview to include app commit $client_commit (attempt $attempt/24)"
+            sleep 10
+          done
+          echo "Cloudflare Pages preview does not include the latest app changes." >&2
+          exit 1
+
+      - name: Wait for the PR preview to become available
+        env:
+          TARGET_URL: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+        run: curl --retry 18 --retry-delay 10 --retry-all-errors --fail --silent --show-error "$TARGET_URL" --output /dev/null
+
+      - name: Run OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-non-production-report

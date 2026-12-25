@@ -25,8 +25,11 @@ Configure these Render environment variables:
 | AUTH_RATE_LIMIT_WINDOW_MS | 900000 unless policy requires another window |
 | AUTH_RATE_LIMIT_MAX | 20 unless policy requires another limit |
 | CODE_RATE_LIMIT_MAX | 10 unless policy requires another limit |
+| RESEND_API_KEY | Resend API key for customer verification and password recovery |
+| EMAIL_FROM | Sender address on a domain verified with Resend |
+| EMAIL_OTP_SECRET | Dedicated random secret of at least 32 characters for HMAC hashing of verification and reset codes; if unset, JWT_SECRET is used |
 
-Do not commit production values, .env files, database URLs, JWT secrets, or cookies.
+Do not commit production values, .env files, database URLs, JWT secrets, email-provider keys, OTP secrets, or cookies. Customer registration and password recovery return HTTP 503 until RESEND_API_KEY and EMAIL_FROM are configured.
 
 The server start script runs Prisma migrate deploy before starting the API. Keep production schema changes in committed Prisma migrations. Do not use Prisma db push against production.
 
@@ -59,7 +62,7 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 4. Review the Prisma migration diff. Confirm migrations are additive/backwards-compatible where possible and do not drop data unexpectedly.
 5. Deploy the API. The start command applies committed migrations before listening.
 6. Verify /api/health/live and /api/health/ready.
-7. Deploy the Cloudflare Pages client and verify sign-in, workshop switching, work orders, inventory, assignment requests, and reports.
+7. Deploy the Cloudflare Pages client and verify staff sign-in, customer registration and email verification, customer password recovery, workshop switching, service requests, work orders, inventory, assignment requests, and reports.
 8. Monitor API logs, database connectivity, failed requests, and client errors after deployment.
 9. Record the deployed commit SHA and migration state in release notes.
 
@@ -76,7 +79,7 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 - Keep secrets in Render/Cloudflare environment settings, not repository files.
 - Restrict production database access to the API and authorized operators.
 - Retain automated database backups and periodically verify restore procedures.
-- Review authentication rate-limit behavior and logs. The current in-memory limiter is per process; use a shared store before running multiple API instances.
+- Authentication, verification-code, and customer service-request limits use the shared PostgreSQL `RateLimitBucket` table. The `20261225143000_add_shared_rate_limits` migration must be applied before deploying the matching API code. The limiter fails closed with HTTP 503 if its shared store is unavailable; monitor these responses and expired-row cleanup.
 - Monitor Render service sleep/availability settings. A sleeping service can add cold-start latency to the first request.
 - Keep dependency updates and security review in the normal release process.
 
@@ -89,7 +92,12 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 - [ ] API liveness and readiness checks return HTTP 200.
 - [ ] Client production build points to the production API.
 - [ ] Credentialed CORS works from the exact Pages origin.
-- [ ] Login, logout, role permissions, and workshop isolation have been smoke-tested.
+- [ ] Staff login/logout, customer registration/email verification/password recovery, role permissions, and workshop isolation have been smoke-tested.
+- [ ] Customer service requests can be submitted, cancelled while pending, reviewed by an owner/manager, and converted into linked work orders.
+- [ ] Verify Resend delivery for registration, password recovery, request acceptance/rejection, and work-order status changes using a verified sender.
+- [ ] Run the customer portal Playwright browser suite on the exact release commit.
+- [ ] Run the guarded OWASP ZAP baseline workflow against a branch-specific Cloudflare Pages preview URL, not either production Pages hostname.
+- [ ] Confirm the shared rate-limit migration is present in the deployed database before enabling the new API limiter.
 - [ ] Work-order lifecycle, stock movements, asset maintenance, task assignment, technician assignment requests, and CSV export have been smoke-tested.
 - [ ] Release SHA and rollback target are recorded.
 

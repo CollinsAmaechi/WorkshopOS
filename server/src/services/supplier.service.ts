@@ -150,15 +150,19 @@ export async function deleteSupplier(
       throw new SupplierServiceError("Supplier not found", 404);
     }
 
-    await tx.inventoryItem.updateMany({
+    const linkedInventoryCount = await tx.inventoryItem.count({
       where: {
         supplierId: existing.id,
         workshopId,
       },
-      data: {
-        supplierId: null,
-      },
     });
+
+    if (linkedInventoryCount > 0) {
+      throw new SupplierServiceError(
+        "This supplier is linked to inventory records. Reassign those items before deleting the supplier so purchasing history is preserved.",
+        409
+      );
+    }
 
     return tx.supplier.delete({
       where: { id: existing.id },
