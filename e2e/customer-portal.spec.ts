@@ -68,3 +68,55 @@ test("customer sign-in displays API authentication errors accessibly", async ({ 
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("alert")).toContainText("Invalid email or password.");
 });
+
+
+test("workshop owner can accept a customer request and create a work order", async ({ page }) => {
+  let requestStatus: "PENDING" | "ACCEPTED" = "PENDING";
+  const request = {
+    id: "request-e2e-2",
+    title: "Brake inspection",
+    description: "Inspect braking system and report required repairs.",
+    status: requestStatus,
+    createdAt: "2026-12-25T10:00:00.000Z",
+    customer: { id: customer.id, name: customer.name, email: customer.email, phone: "08000000000" },
+    preferredTechnician: null,
+    workOrder: requestStatus === "ACCEPTED" ? { id: "work-order-e2e-2", status: "OPEN", assignedToId: null } : null,
+  };
+
+  await page.route("**/api/auth/me", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { id: "owner-e2e-1", name: "Workshop Owner", email: "owner@example.test" } }) }),
+  );
+  await page.route("**/api/workshops", route =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, data: [{ id: "workshop-e2e-1", name: "Demo Workshop", slug: "demo-workshop", ownerId: "owner-e2e-1", members: [{ role: "OWNER" }] }] }),
+    }),
+  );
+  await page.route("**/api/workshops/workshop-e2e-1/dashboard", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: { role: "OWNER", workOrders: { total: 0, overdue: 0, byStatus: [] }, tasks: { total: 0, byStatus: [] } } }) }),
+  );
+  await page.route("**/api/workshops/workshop-e2e-1/work-orders", route =>
+    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: [] }) }),
+  );
+  await page.route("**/api/workshops/workshop-e2e-1/service-requests", route => {
+    const current = { ...request, status: requestStatus, workOrder: requestStatus === "ACCEPTED" ? { id: "work-order-e2e-2", status: "OPEN", assignedToId: null } : null };
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, data: [current] }) });
+  });
+  await page.route("**/api/workshops/workshop-e2e-1/service-requests/request-e2e-2/review", async route => {
+    requestStatus = "ACCEPTED";
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ success: true, data: { serviceRequestId: "request-e2e-2", status: "ACCEPTED", workOrder: { id: "work-order-e2e-2" } } }),
+    });
+  });
+
+  await page.goto("/app/service-requests");
+  await expect(page.getByRole("heading", { name: "Service requests" })).toBeVisible();
+  await expect(page.getByText("Brake inspection")).toBeVisible();
+  await page.getByRole("button", { name: "Accept & create work order" }).click();
+
+  await expect(page.getByRole("status")).toContainText("Request accepted and a work order was created.");
+  await expect(page.getByText("Work order: OPEN")).toBeVisible();
+});
