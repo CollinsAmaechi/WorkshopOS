@@ -87,3 +87,38 @@ jobs:
 
       - name: Run customer portal browser E2E
         run: e2e/node_modules/.bin/playwright test --config=e2e/playwright.config.ts
+
+  security-scan:
+    name: OWASP ZAP baseline against PR preview
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 17
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Validate non-production preview target
+        env:
+          TARGET_URL: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+        run: |
+          node <<'NODE'
+          const target = new URL(process.env.TARGET_URL);
+          const productionHosts = new Set([
+            "workshopos-3tv.pages.dev",
+            "workshopos-landing.pages.dev"
+          ]);
+          if (target.protocol !== "https:") throw new Error("Target must use HTTPS.");
+          if (!target.hostname.endsWith(".pages.dev")) throw new Error("Only Cloudflare Pages preview hosts are allowed.");
+          if (productionHosts.has(target.hostname)) throw new Error("Production Pages hosts are blocked.");
+          console.log(`Approved non-production scan target: ${target.origin}`);
+          NODE
+
+      - name: Wait for the PR preview to become available
+        env:
+          TARGET_URL: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+        run: curl --retry 18 --retry-delay 10 --retry-all-errors --fail --silent --show-error "$TARGET_URL" --output /dev/null
+
+      - name: Run OWASP ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        with:
+          target: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: zap-non-production-report
