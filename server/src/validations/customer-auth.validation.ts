@@ -26,3 +26,18 @@ export const reviewServiceRequestSchema = z.object({
 
 export type CreateServiceRequestInput = z.infer<typeof createServiceRequestSchema>;
 export type ReviewServiceRequestInput = z.infer<typeof reviewServiceRequestSchema>;
+
+export const verifyCustomerEmailSchema = z.object({
+  email: z.string().trim().email().max(255),
+  code: z.string().regex(/^\d{6}$/),
+});
+
+export const requestCustomerPasswordResetSchema = z.object({
+  email: z.string().trim().email().max(255),
+});
+
+export const completeCustomerPasswordResetSchema = z.object({
+  email: z.string().trim().email().max(255),
+  code: z.string().regex(/^\d{6}$/),
+  newPassword: z.string().min(8).max(72),
+});
