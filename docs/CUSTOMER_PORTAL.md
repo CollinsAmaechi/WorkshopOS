@@ -18,7 +18,11 @@ Staff account registration and login are restricted to `STAFF` accounts. Custome
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/api/customer/auth/register` | Create a customer account |
-| POST | `/api/customer/auth/login` | Start customer session |
+| POST | `/api/customer/auth/login` | Start customer session (verified email required) |
+| POST | `/api/customer/auth/verify-email` | Verify a 6-digit email code and start session |
+| POST | `/api/customer/auth/resend-verification` | Resend verification code |
+| POST | `/api/customer/auth/request-password-reset` | Request a reset code |
+| POST | `/api/customer/auth/reset-password` | Complete password reset |
 | GET | `/api/customer/auth/me` | Retrieve current customer |
 | POST | `/api/customer/auth/logout` | Clear customer session |
 | GET | `/api/public/workshops` | Discover workshops |
@@ -53,6 +57,8 @@ Acceptance validates any selected technician against the same workshop and uses 
 
 - Apply the committed Prisma migration `20261225140000_add_customer_account_type` through the normal migration deployment process. Do not use `prisma db push` against production.
 - Keep the customer portal on the same app origin as the API proxy so its HTTP-only cookie remains first-party.
-- The current registration flow does not yet verify email ownership. Add and test an email verification workflow before enabling broad public customer registration in production.
-- Customer notifications are not yet wired into this initial implementation.
+- New customer accounts must verify their email using a 6-digit, HMAC-hashed code with a 10-minute expiry, resend cooldown and attempt limit. Existing accounts are marked verified by the migration to preserve access.
+- Password recovery uses a separate short-lived, HMAC-hashed code with a resend cooldown and attempt limit. Completing a reset increments the customer session version, invalidating existing customer sessions.
+- Configure `RESEND_API_KEY`, a verified `EMAIL_FROM` sender, and preferably a dedicated `EMAIL_OTP_SECRET` before enabling public customer registration. Email delivery is not available until those values are configured.
+- General customer notifications (request accepted/rejected and work-order progress updates) are not yet wired into this implementation.
 - Complete browser E2E, security scanning, and live cookie/proxy smoke tests before production release.
