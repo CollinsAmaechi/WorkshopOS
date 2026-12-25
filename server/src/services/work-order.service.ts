@@ -277,6 +277,7 @@ export async function deleteWorkOrder(
       select: {
         id: true,
         serviceRequestId: true,
+        status: true,
       },
     });
 
@@ -287,9 +288,27 @@ export async function deleteWorkOrder(
       );
     }
 
+    if (existing.status !== WorkOrderStatus.OPEN) {
+      throw new WorkOrderServiceError(
+        "Only empty, open work orders can be deleted. Cancel or complete this work order instead.",
+        409
+      );
+    }
+
     if (existing.serviceRequestId) {
       throw new WorkOrderServiceError(
         "This work order is linked to a customer service request and cannot be deleted. Cancel it instead.",
+        409
+      );
+    }
+
+    const [taskCount, assignmentRequestCount] = await Promise.all([
+      tx.workOrderTask.count({ where: { workOrderId, workOrder: { workshopId } } }),
+      tx.workOrderAssignmentRequest.count({ where: { workOrderId, workOrder: { workshopId } } }),
+    ]);
+    if (taskCount > 0 || assignmentRequestCount > 0) {
+      throw new WorkOrderServiceError(
+        "Work orders with task or assignment history cannot be deleted.",
         409
       );
     }
@@ -303,19 +322,6 @@ export async function deleteWorkOrder(
         409
       );
     }
-
-    // Delete dependent records before deleting the work order.
-    await tx.workOrderAssignmentRequest.deleteMany({
-      where: {
-        workOrderId,
-      },
-    });
-
-    await tx.workOrderTask.deleteMany({
-      where: {
-        workOrderId,
-      },
-    });
 
     return tx.workOrder.delete({
       where: {
