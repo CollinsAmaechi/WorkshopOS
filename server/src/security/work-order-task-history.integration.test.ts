@@ -19,7 +19,6 @@ test(
     let userId: string | undefined;
     let workshopId: string | undefined;
     let workOrderId: string | undefined;
-    const taskIds: string[] = [];
 
     try {
       await prisma.$connect();
@@ -51,7 +50,6 @@ test(
         workshop.id,
         workOrder.id,
       );
-      taskIds.push(completedTask.id);
 
       await updateWorkOrderTaskStatus(
         workshop.id,
@@ -80,9 +78,7 @@ test(
         workshop.id,
         workOrder.id,
       );
-      taskIds.push(openTask.id);
       await deleteWorkOrderTask(workshop.id, workOrder.id, openTask.id);
-      taskIds.pop();
 
       await prisma.workOrder.update({
         where: { id: workOrder.id },
