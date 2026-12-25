@@ -1,11 +1,20 @@
 # WorkshopOS — Project State
 
-**Last Updated:** November 19, 2026
+**Last Updated:** December 25, 2026
 **Project Version:** 1.8.0
 **Project Status:** Active Development
-**Current Focus:** Dashboard and Reporting (Milestone 10)
+**Current Focus:** Customer portal release, mobile-first UX audit, and operational hardening
 
 ---
+
+## Current Release Status — December 25, 2026
+
+- Landing-site and application-navigation changes are merged to `main` (PR #15, squash commit `454c149`). The public landing site is static and does not require PostgreSQL.
+- Customer portal, email workflows, shared rate limiting, operational safeguards, security headers, and browser E2E coverage are merged to `main` (PR #17, squash commit `e35670f`).
+- The merged release passed GitHub Actions build, lint, backend tests, Prisma migration validation, Playwright browser workflows, and the OWASP ZAP baseline on its PR preview.
+- WorkshopOS continues to use its existing PostgreSQL database. No database is required for the landing site, and no additional database was created.
+- Resend delivery is not yet live-verified. Configure `RESEND_API_KEY`, verified `EMAIL_FROM`, and a dedicated `EMAIL_OTP_SECRET` directly in the Render API environment before enabling customer email flows.
+- Mobile breakpoints exist across the landing site and application. A full device-width usability audit remains part of the next UX milestone; do not describe the application as fully mobile-optimized until that audit is complete.
 
 ## 1. Project Overview
 
