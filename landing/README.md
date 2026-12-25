@@ -24,13 +24,17 @@ In the GitHub repository, open **Settings → Secrets and variables → Actions*
 - `CLOUDFLARE_API_TOKEN`: an API token with permission to deploy Cloudflare Pages projects for the relevant account.
 - `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
 
+Also add this repository Actions variable:
+
+- `CLOUDFLARE_PAGES_DEPLOY_ENABLED`: set to `true` to enable the deployment job. Until this variable is enabled, the workflow skips deployment.
+
 ### Deploy
 
 The repository includes `.github/workflows/deploy-landing.yml`.
 
-1. Open GitHub **Actions → Deploy WorkshopOS landing site**.
-2. Select **Run workflow**.
-3. Select `feature/separate-landing-website` to publish a branch preview, or `main` to publish the production site after the PR has been merged.
+- Pushes to `feature/separate-landing-website` publish a preview deployment.
+- Pushes to `main` publish the production deployment.
+- You can also run **Actions → Deploy WorkshopOS landing site → Run workflow** and select the branch to deploy.
 
 The workflow uploads only the contents of `landing/` to the `workshopos-landing` Pages project. It does not build or modify the main application.
 
