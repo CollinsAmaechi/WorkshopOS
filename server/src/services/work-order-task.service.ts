@@ -29,7 +29,8 @@ async function validateParentWorkOrder(
   workshopId: string,
   workOrderId: string,
   userId: string,
-  role: Role
+  role: Role,
+  requireActive = false
 ) {
   const workOrder = await prisma.workOrder.findFirst({
     where: {
@@ -39,11 +40,22 @@ async function validateParentWorkOrder(
     select: {
       id: true,
       assignedToId: true,
+      status: true,
     },
   });
 
   if (!workOrder) {
     throw new WorkOrderTaskServiceError("Work order not found", 404);
+  }
+
+  if (
+    requireActive &&
+    (workOrder.status === WorkOrderStatus.COMPLETED || workOrder.status === WorkOrderStatus.CANCELLED)
+  ) {
+    throw new WorkOrderTaskServiceError(
+      "Tasks cannot be changed after a work order is completed or cancelled",
+      409
+    );
   }
 
   // Technicians cannot access another technician's work order.
@@ -93,7 +105,8 @@ export async function createWorkOrderTask(
     workshopId,
     workOrderId,
     "",
-    "MANAGER"
+    "MANAGER",
+    true
   );
 
   await validateTaskAssignee(workshopId, input.assignedToId);
@@ -116,7 +129,7 @@ export async function getWorkOrderTasks(
   userId: string,
   role: Role
 ) {
-  await validateParentWorkOrder(workshopId, workOrderId, userId, role);
+  await validateParentWorkOrder(workshopId, workOrderId, userId, role, true);
 
   return prisma.workOrderTask.findMany({
     where: {
@@ -182,7 +195,8 @@ export async function updateWorkOrderTask(
     workshopId,
     workOrderId,
     "",
-    "MANAGER"
+    "MANAGER",
+    true
   );
 
   const existingTask = await prisma.workOrderTask.findFirst({
@@ -195,11 +209,15 @@ export async function updateWorkOrderTask(
     },
     select: {
       id: true,
+      status: true,
     },
   });
 
   if (!existingTask) {
     throw new WorkOrderTaskServiceError("Task not found", 404);
+  }
+  if (existingTask.status === WorkOrderStatus.COMPLETED || existingTask.status === WorkOrderStatus.CANCELLED) {
+    throw new WorkOrderTaskServiceError("Completed or cancelled tasks cannot be edited", 409);
   }
 
   await validateTaskAssignee(workshopId, input.assignedToId);
@@ -307,7 +325,8 @@ export async function deleteWorkOrderTask(
     workshopId,
     workOrderId,
     "",
-    "MANAGER"
+    "MANAGER",
+    true
   );
 
   const task = await prisma.workOrderTask.findFirst({
@@ -320,11 +339,15 @@ export async function deleteWorkOrderTask(
     },
     select: {
       id: true,
+      status: true,
     },
   });
 
   if (!task) {
     throw new WorkOrderTaskServiceError("Task not found", 404);
+  }
+  if (task.status !== WorkOrderStatus.OPEN) {
+    throw new WorkOrderTaskServiceError("Only open tasks can be deleted", 409);
   }
 
   return prisma.workOrderTask.delete({
