@@ -10,13 +10,13 @@ const JWT_ALGORITHM = "HS256" as const;
 const STAFF_AUDIENCE = "workshopos-staff";
 const CUSTOMER_AUDIENCE = "workshopos-customer";
 
-function signContextToken(userId: string, audience: string): string {
+function signContextToken(userId: string, audience: string, sessionVersion?: number): string {
   const options: SignOptions = {
     algorithm: JWT_ALGORITHM,
     audience,
     expiresIn: "7d",
   };
-  return jwt.sign({ sub: userId }, JWT_SECRET, options);
+  return jwt.sign({ sub: userId, ...(sessionVersion !== undefined ? { sv: sessionVersion } : {}) }, JWT_SECRET, options);
 }
 
 function verifyContextToken(token: string, audience: string): jwt.JwtPayload {
@@ -34,8 +34,8 @@ export function generateToken(userId: string): string {
   return signContextToken(userId, STAFF_AUDIENCE);
 }
 
-export function generateCustomerToken(userId: string): string {
-  return signContextToken(userId, CUSTOMER_AUDIENCE);
+export function generateCustomerToken(userId: string, sessionVersion = 0): string {
+  return signContextToken(userId, CUSTOMER_AUDIENCE, sessionVersion);
 }
 
 export function verifyToken(token: string): jwt.JwtPayload {
