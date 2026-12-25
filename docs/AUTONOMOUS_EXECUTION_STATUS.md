@@ -36,7 +36,9 @@ The project documentation is stale: `PROJECT_STATE.md` still describes frontend 
 - [x] Added JWT-context tests and database-backed customer workflow tests.
 - [x] Added customer portal API/deployment documentation.
 - [ ] Verify CI on the latest PR head and resolve all failures.
-- [ ] Add email verification and customer/technician notification delivery before public production launch.
+- [x] Add customer email verification, resend throttling, password recovery, and session invalidation on password reset.
+- [ ] Configure a verified Resend sender and secrets in the deployment environment.
+- [ ] Add customer/technician workflow notifications.
 - [ ] Complete browser E2E and non-production security scan.
 
 ## Workstreams still in progress
