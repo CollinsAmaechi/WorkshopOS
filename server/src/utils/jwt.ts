@@ -7,28 +7,52 @@ if (typeof JWT_SECRET !== "string" || JWT_SECRET.length < 32) {
 }
 
 const JWT_ALGORITHM = "HS256" as const;
+const STAFF_AUDIENCE = "workshopos-staff";
+const CUSTOMER_AUDIENCE = "workshopos-customer";
 
-export function generateToken(userId: string): string {
+function signContextToken(userId: string, audience: string): string {
   const options: SignOptions = {
     algorithm: JWT_ALGORITHM,
+    audience,
     expiresIn: "7d",
   };
-
   return jwt.sign({ sub: userId }, JWT_SECRET, options);
 }
 
-export function verifyToken(token: string): jwt.JwtPayload {
+function verifyContextToken(token: string, audience: string): jwt.JwtPayload {
   const decoded = jwt.verify(token, JWT_SECRET, {
     algorithms: [JWT_ALGORITHM],
+    audience,
   });
+  if (typeof decoded === "string" || typeof decoded.sub !== "string" || !decoded.sub) {
+    throw new Error("Invalid authentication token");
+  }
+  return decoded;
+}
 
+export function generateToken(userId: string): string {
+  return signContextToken(userId, STAFF_AUDIENCE);
+}
+
+export function generateCustomerToken(userId: string): string {
+  return signContextToken(userId, CUSTOMER_AUDIENCE);
+}
+
+export function verifyToken(token: string): jwt.JwtPayload {
+  // Keep existing staff sessions valid, but never accept a customer-audience token.
+  const decoded = jwt.verify(token, JWT_SECRET, { algorithms: [JWT_ALGORITHM] });
   if (
     typeof decoded === "string" ||
     typeof decoded.sub !== "string" ||
-    decoded.sub.length === 0
+    !decoded.sub ||
+    (decoded.aud !== undefined &&
+      decoded.aud !== STAFF_AUDIENCE)
   ) {
-    throw new Error("Invalid authentication token");
+    throw new Error("Invalid staff authentication token");
   }
-
   return decoded;
+}
+
+export function verifyCustomerToken(token: string): jwt.JwtPayload {
+  return verifyContextToken(token, CUSTOMER_AUDIENCE);
 }
