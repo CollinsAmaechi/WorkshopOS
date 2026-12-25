@@ -11,8 +11,8 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: "pnpm --filter client run dev -- --host 127.0.0.1 --port 5173 --strictPort",
-    cwd: "..",
+    command: "pnpm --filter client exec vite --host 127.0.0.1 --port 5173 --strictPort",
+    cwd: process.cwd(),
     url: "http://127.0.0.1:5173/customer",
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
