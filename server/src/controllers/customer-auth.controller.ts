@@ -22,8 +22,8 @@ const COOKIE_OPTIONS = {
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
-function setCustomerSession(res: Response, userId: string) {
-  res.cookie(COOKIE_NAME, generateCustomerToken(userId), COOKIE_OPTIONS);
+function setCustomerSession(res: Response, userId: string, sessionVersion = 0) {
+  res.cookie(COOKIE_NAME, generateCustomerToken(userId, sessionVersion), COOKIE_OPTIONS);
 }
 
 export async function registerCustomer(req: Request, res: Response) {
@@ -73,12 +73,12 @@ export async function verifyCustomerEmail(req: Request, res: Response) {
     const email = parsed.data.email.toLowerCase();
     const user = await prisma.user.findFirst({
       where: { email, accountType: AccountType.CUSTOMER },
-      select: { id: true, name: true, email: true },
+      select: { id: true, name: true, email: true, sessionVersion: true },
     });
     if (!user) return res.status(400).json({ success: false, message: "The verification code is invalid or expired." });
 
     await verifyEmailAddress(email, parsed.data.code);
-    setCustomerSession(res, user.id);
+    setCustomerSession(res, user.id, user.sessionVersion);
     return res.status(200).json({ success: true, message: "Email verified. You are signed in.", data: user });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
@@ -127,7 +127,7 @@ export async function loginCustomer(req: Request, res: Response) {
   try {
     const user = await prisma.user.findUnique({
       where: { email: parsed.data.email.toLowerCase() },
-      select: { id: true, name: true, email: true, passwordHash: true, accountType: true, emailVerifiedAt: true },
+      select: { id: true, name: true, email: true, passwordHash: true, accountType: true, emailVerifiedAt: true, sessionVersion: true },
     });
     if (!user || user.accountType !== AccountType.CUSTOMER ||
         !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
@@ -137,7 +137,7 @@ export async function loginCustomer(req: Request, res: Response) {
       return res.status(403).json({ success: false, message: "Verify your email address before signing in." });
     }
 
-    setCustomerSession(res, user.id);
+    setCustomerSession(res, user.id, user.sessionVersion);
     return res.status(200).json({
       success: true,
       message: "Signed in successfully.",
