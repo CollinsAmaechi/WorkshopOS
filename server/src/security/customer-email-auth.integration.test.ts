@@ -25,7 +25,7 @@ test(
 
     globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
       const payload = JSON.parse(String(init?.body ?? "{}")) as { text?: string };
-      const match = payload.text?.match(/(?:code|code:)\s*(\d{6})/i);
+      const match = payload.text?.match(/code:\s*(\d{6})/i);
       if (match) sentCodes.push(match[1]);
       return new Response(JSON.stringify({ id: "test-email-id" }), {
         status: 200,
