@@ -31,6 +31,9 @@ export async function registerCustomer(req: Request, res: Response) {
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: "Enter a valid name, email and password." });
   }
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    return res.status(503).json({ success: false, message: "Customer registration is unavailable until email delivery is configured." });
+  }
 
   try {
     const input = parsed.data;
@@ -104,6 +107,9 @@ export async function resendCustomerVerification(req: Request, res: Response) {
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: "Enter a valid email address." });
   }
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    return res.status(503).json({ success: false, message: "Email delivery is not configured." });
+  }
 
   const user = await prisma.user.findFirst({
     where: { email: parsed.data.email.toLowerCase(), accountType: AccountType.CUSTOMER, emailVerifiedAt: null },
@@ -175,6 +181,9 @@ export async function requestCustomerPasswordReset(req: Request, res: Response) 
   const parsed = requestCustomerPasswordResetSchema.safeParse(req.body);
   if (!parsed.success) {
     return res.status(400).json({ success: false, message: "Enter a valid email address." });
+  }
+  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+    return res.status(503).json({ success: false, message: "Password recovery is unavailable until email delivery is configured." });
   }
 
   try {
