@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import express, { Router } from "express";
 import jwt from "jsonwebtoken";
@@ -71,8 +72,11 @@ test("UUID route parameters reject malformed identifiers", async () => {
   );
 });
 
-test("rate limiter blocks requests above the configured limit", async () => {
-  const limiter = createRateLimiter({ windowMs: 60_000, max: 2 });
+test(
+  "shared rate limiter blocks requests above the configured limit",
+  { skip: process.env.RUN_DB_INTEGRATION !== "1" },
+  async () => {
+  const limiter = createRateLimiter({ id: `hardening-${randomUUID()}`, windowMs: 60_000, max: 2 });
   await withServer(
     (app) => app.post("/api/login", limiter, (_req, res) => res.json({ success: true })),
     async (base) => {
@@ -86,7 +90,8 @@ test("rate limiter blocks requests above the configured limit", async () => {
       assert.ok(Number(last?.headers.get("retry-after")) >= 1);
     }
   );
-});
+  },
+);
 
 test("global error boundary returns safe JSON errors", async () => {
   await withServer(
