@@ -83,6 +83,7 @@ model User {
   emailVerificationCodeExpiresAt DateTime?
   emailVerificationCodeSentAt DateTime?
   emailVerificationAttempts Int @default(0)
+  sessionVersion Int @default(0)
 
   memberships                WorkshopMembership[]
   ownedWorkshops             Workshop[]                   @relation("WorkshopOwner")
