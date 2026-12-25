@@ -1,4 +1,5 @@
 import bcrypt from "bcryptjs";
+import { AccountType } from "@prisma/client";
 import { prisma } from "../config/database";
 import { LoginInput, RegisterInput } from "../validations/auth.validation";
 
@@ -6,7 +7,7 @@ export async function registerUser(input: RegisterInput) {
   const email = input.email.toLowerCase();
 
   const existingUser = await prisma.user.findUnique({
-    where: { email },
+    where: { email, accountType: AccountType.STAFF },
   });
 
   if (existingUser) {
@@ -60,7 +61,7 @@ export async function loginUser(input: LoginInput) {
 
 export async function getCurrentUser(userId: string) {
   return prisma.user.findUnique({
-    where: { id: userId },
+    where: { id: userId, accountType: AccountType.STAFF },
     select: {
       id: true,
       name: true,
