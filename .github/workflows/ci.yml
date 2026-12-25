@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -109,6 +110,24 @@ jobs:
           if (productionHosts.has(target.hostname)) throw new Error("Production Pages hosts are blocked.");
           console.log(`Approved non-production scan target: ${target.origin}`);
           NODE
+
+      - name: Wait for Cloudflare to publish this PR commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: |
+          short_sha="${TARGET_COMMIT:0:7}"
+          for attempt in $(seq 1 24); do
+            app_comment="$(gh api "repos/${GITHUB_REPOSITORY}/issues/17/comments" --jq '.[] | select(.body | contains("Deploying workshopos with")) | .body' || true)"
+            if printf '%s' "$app_comment" | grep -Fq "$short_sha"; then
+              echo "Cloudflare Pages preview is deployed for $short_sha"
+              exit 0
+            fi
+            echo "Waiting for Cloudflare Pages preview commit $short_sha (attempt $attempt/24)"
+            sleep 10
+          done
+          echo "Cloudflare Pages did not publish the current PR commit." >&2
+          exit 1
 
       - name: Wait for the PR preview to become available
         env:
