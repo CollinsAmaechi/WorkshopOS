@@ -1,7 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const customer = { id: "customer-e2e-1", name: "Test Customer", email: "customer@example.test" };
 const workshops = [{ id: "workshop-e2e-1", name: "Demo Workshop", slug: "demo-workshop" }];
+
+async function expectNoHorizontalOverflow(page: Page) {
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.content).toBeLessThanOrEqual(dimensions.viewport + 1);
+}
 
 test("customer can register, verify email, and submit a service request", async ({ page }) => {
   await page.route("**/api/customer/auth/me", route =>
@@ -32,6 +40,7 @@ test("customer can register, verify email, and submit a service request", async 
   );
 
   await page.goto("/customer");
+  await expectNoHorizontalOverflow(page);
   await page.getByRole("button", { name: "New to WorkshopOS? Create an account" }).click();
   await page.getByLabel("Full name").fill(customer.name);
   await page.getByLabel("Email address").fill(customer.email);
@@ -43,6 +52,7 @@ test("customer can register, verify email, and submit a service request", async 
   await page.getByRole("button", { name: "Verify email" }).click();
 
   await expect(page.getByRole("heading", { name: "Welcome, Test." })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await page.getByRole("button", { name: /Request a service/ }).click();
   await page.getByLabel("Workshop").selectOption("workshop-e2e-1");
   await page.getByLabel("Request title").fill("Brake inspection");
@@ -63,6 +73,7 @@ test("customer sign-in displays API authentication errors accessibly", async ({ 
   );
 
   await page.goto("/customer");
+  await expectNoHorizontalOverflow(page);
   await page.getByLabel("Email address").fill("customer@example.test");
   await page.getByLabel("Password").fill("wrong-password");
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -114,9 +125,11 @@ test("workshop owner can accept a customer request and create a work order", asy
 
   await page.goto("/app/service-requests");
   await expect(page.getByRole("heading", { name: "Service requests" })).toBeVisible();
+  await expectNoHorizontalOverflow(page);
   await expect(page.getByText("Brake inspection")).toBeVisible();
   await page.getByRole("button", { name: "Accept & create work order" }).click();
 
   await expect(page.getByRole("status")).toContainText("Request accepted and a work order was created.");
   await expect(page.getByText("Work order: OPEN")).toBeVisible();
+  await expectNoHorizontalOverflow(page);
 });
