@@ -31,7 +31,7 @@ The customer-facing interface is available at `/customer` in the customer-portal
 
 Customer accounts use a separate JWT audience and HTTP-only cookie from staff accounts. See [Customer Portal documentation](docs/CUSTOMER_PORTAL.md) for endpoints and security boundaries.
 
-**Release gate:** customer email verification, password recovery and notification delivery are not yet implemented. Do not enable public customer registration in production until these controls are completed and configured.
+**Release gate:** email verification and password recovery are implemented, but public registration must remain disabled until a verified Resend sender and secrets are configured. Customer workflow notifications and browser E2E checks remain outstanding.
 
 ## Getting started
 
