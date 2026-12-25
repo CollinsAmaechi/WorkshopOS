@@ -18,7 +18,7 @@ function hashResetCode(userId: string, code: string) {
 
 export async function requestPasswordReset(email: string, accountType: AccountType) {
   const user = await prisma.user.findFirst({
-    where: { email: email.trim().toLowerCase(), accountType },
+    where: { email: email.trim().toLowerCase(), accountType, emailVerifiedAt: { not: null } },
     select: { id: true, name: true, email: true, passwordReset: true },
   });
 
@@ -74,7 +74,7 @@ export async function completePasswordReset(
   accountType: AccountType,
 ) {
   const user = await prisma.user.findFirst({
-    where: { email: email.trim().toLowerCase(), accountType },
+    where: { email: email.trim().toLowerCase(), accountType, emailVerifiedAt: { not: null } },
     select: {
       id: true,
       passwordReset: {
@@ -102,7 +102,7 @@ export async function completePasswordReset(
 
   const passwordHash = await bcrypt.hash(newPassword, 12);
   await prisma.$transaction([
-    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash, sessionVersion: { increment: 1 } } }),
     prisma.passwordReset.delete({ where: { userId: user.id } }),
   ]);
 }
