@@ -75,6 +75,7 @@ for (const router of [
 
 for (const route of ["register", "login"]) {
   app.post(`/api/auth/${route}`, authRateLimiter);
+  app.post(`/api/customer/auth/${route}`, authRateLimiter);
 }
 
 app.get("/", (_req, res) => {
