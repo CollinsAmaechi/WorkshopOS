@@ -10,7 +10,7 @@ export class CustomerPortalError extends Error {
 }
 
 export async function discoverWorkshops(search?: string) {
-  const term = search?.trim();
+  const term = search?.trim().slice(0, 100);
   return prisma.workshop.findMany({
     where: term ? { name: { contains: term, mode: "insensitive" } } : undefined,
     select: { id: true, name: true, slug: true },
@@ -99,6 +99,7 @@ export async function getCustomerServiceRequests(userId: string) {
       workOrder: { select: { id: true, status: true, priority: true, updatedAt: true } },
     },
     orderBy: { createdAt: "desc" },
+    take: 100,
   });
 }
 
@@ -137,6 +138,7 @@ export async function getWorkshopServiceRequests(workshopId: string) {
       workOrder: { select: { id: true, status: true, assignedToId: true } },
     },
     orderBy: { createdAt: "desc" },
+    take: 100,
   });
 }
 
