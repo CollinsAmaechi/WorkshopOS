@@ -24,7 +24,7 @@ export default function ServiceRequests({ workshopId, onDataChange }: { workshop
     setLoading(true)
     setError('')
     try {
-      setRequests(await apiRequest<ServiceRequest[]>(\`/api/workshops/\${workshopId}/service-requests\`))
+      setRequests(await apiRequest<ServiceRequest[]>(`/api/workshops/${workshopId}/service-requests`))
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load customer requests.')
     } finally {
@@ -39,7 +39,7 @@ export default function ServiceRequests({ workshopId, onDataChange }: { workshop
     setError('')
     setNotice('')
     try {
-      await apiRequest(\`/api/workshops/\${workshopId}/service-requests/\${request.id}/review\`, {
+      await apiRequest(`/api/workshops/${workshopId}/service-requests/${request.id}/review`, {
         method: 'PATCH',
         body: JSON.stringify({ decision }),
       })
@@ -69,7 +69,7 @@ export default function ServiceRequests({ workshopId, onDataChange }: { workshop
       <div className="service-requests-list">
         {loading ? <div className="service-requests-empty">Loading service requests…</div> : requests.length === 0 ? <div className="service-requests-empty"><strong>No customer requests yet</strong><span>Requests submitted through the customer portal will appear here.</span></div> : requests.map(request => (
           <article className="service-request-card" key={request.id}>
-            <div className="service-request-top"><div><span className="service-request-customer">{request.customer.name}</span><h2>{request.title}</h2></div><span className={\`service-request-status status-\${request.status.toLowerCase()}\`}>{request.status.replaceAll('_', ' ')}</span></div>
+            <div className="service-request-top"><div><span className="service-request-customer">{request.customer.name}</span><h2>{request.title}</h2></div><span className={`service-request-status status-${request.status.toLowerCase()}`}>{request.status.replaceAll('_', ' ')}</span></div>
             {request.description && <p className="service-request-description">{request.description}</p>}
             <div className="service-request-meta"><span>{request.customer.email || 'No email'}</span><span>{request.customer.phone || 'No phone'}</span><span>Submitted {new Date(request.createdAt).toLocaleDateString()}</span>{request.preferredTechnician && <span>Preferred: {request.preferredTechnician.name}</span>}{request.workOrder && <span>Work order: {request.workOrder.status.replaceAll('_', ' ')}</span>}</div>
             {request.status === 'PENDING' && <div className="service-request-actions"><button className="service-request-reject" disabled={savingId === request.id} onClick={() => void review(request, 'REJECTED')}>{savingId === request.id ? 'Saving…' : 'Reject'}</button><button className="service-request-accept" disabled={savingId === request.id} onClick={() => void review(request, 'ACCEPTED')}>{savingId === request.id ? 'Saving…' : 'Accept & create work order'}</button></div>}
