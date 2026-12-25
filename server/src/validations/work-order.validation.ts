@@ -14,6 +14,7 @@ export const updateWorkOrderSchema = z.object({
   title: z.string().trim().min(3).max(150).optional(),
   description: z.string().trim().max(2000).nullable().optional(),
   customerId: z.string().uuid().nullable().optional(),
+  assignedToId: z.string().uuid().nullable().optional(),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
   dueDate: z.coerce.date().nullable().optional(),
 });
