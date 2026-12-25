@@ -166,41 +166,44 @@ export async function updateWorkOrder(
   workOrderId: string,
   input: UpdateWorkOrderInput
 ) {
-  const existing = await prisma.workOrder.findFirst({
-    where: {
-      id: workOrderId,
-      workshopId,
-    },
-    select: { id: true, status: true },
-  });
+  return prisma.$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<
+      Array<{ id: string; status: WorkOrderStatus }>
+    >`
+      SELECT "id", "status"
+      FROM "WorkOrder"
+      WHERE "id" = ${workOrderId}::uuid
+        AND "workshopId" = ${workshopId}::uuid
+      FOR UPDATE
+    `;
 
-  if (!existing) {
-    throw new WorkOrderServiceError(
-      "Work order not found",
-      404
-    );
-  }
+    const existing = rows[0];
+    if (!existing) {
+      throw new WorkOrderServiceError("Work order not found", 404);
+    }
 
-  if (existing.status === WorkOrderStatus.COMPLETED || existing.status === WorkOrderStatus.CANCELLED) {
-    throw new WorkOrderServiceError(
-      "Completed or cancelled work orders cannot be edited.",
-      409
-    );
-  }
+    if (
+      existing.status === WorkOrderStatus.COMPLETED ||
+      existing.status === WorkOrderStatus.CANCELLED
+    ) {
+      throw new WorkOrderServiceError(
+        "Completed or cancelled work orders cannot be edited.",
+        409
+      );
+    }
 
-  if (input.customerId !== undefined) {
-    await validateCustomer(workshopId, input.customerId);
-  }
-  if (input.assignedToId !== undefined) {
-    await validateAssignee(workshopId, input.assignedToId);
-  }
+    if (input.customerId !== undefined) {
+      await validateCustomer(workshopId, input.customerId);
+    }
+    if (input.assignedToId !== undefined) {
+      await validateAssignee(workshopId, input.assignedToId);
+    }
 
-  return prisma.workOrder.update({
-    where: {
-      id: workOrderId,
-    },
-    data: input,
-    include: workOrderInclude,
+    return tx.workOrder.update({
+      where: { id: workOrderId },
+      data: input,
+      include: workOrderInclude,
+    });
   });
 }
 
@@ -322,17 +325,16 @@ export async function deleteWorkOrder(
   workOrderId: string
 ) {
   return prisma.$transaction(async (tx) => {
-    const existing = await tx.workOrder.findFirst({
-      where: {
-        id: workOrderId,
-        workshopId,
-      },
-      select: {
-        id: true,
-        serviceRequestId: true,
-        status: true,
-      },
-    });
+    const lockedRows = await tx.$queryRaw<
+      Array<{ id: string; serviceRequestId: string | null; status: WorkOrderStatus }>
+    >`
+      SELECT "id", "serviceRequestId", "status"
+      FROM "WorkOrder"
+      WHERE "id" = ${workOrderId}::uuid
+        AND "workshopId" = ${workshopId}::uuid
+      FOR UPDATE
+    `;
+    const existing = lockedRows[0];
 
     if (!existing) {
       throw new WorkOrderServiceError(
