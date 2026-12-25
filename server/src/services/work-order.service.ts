@@ -224,6 +224,23 @@ export async function updateWorkOrderStatus(
       );
   }
 
+  if (status === WorkOrderStatus.COMPLETED) {
+    const incompleteTaskCount = await prisma.workOrderTask.count({
+      where: {
+        workOrderId,
+        status: {
+          notIn: [WorkOrderStatus.COMPLETED, WorkOrderStatus.CANCELLED],
+        },
+      },
+    });
+    if (incompleteTaskCount > 0) {
+      throw new WorkOrderServiceError(
+        "Complete or cancel all work-order tasks before completing the work order.",
+        409
+      );
+    }
+  }
+
   const result = await prisma.workOrder.updateMany({
     where: {
       id: workOrderId,
