@@ -25,6 +25,14 @@ A user can belong to several workshops with a different role in each.
 | TECHNICIAN | See work orders, update the status of orders assigned to them, work on tasks |
 | STOREKEEPER | Manage inventory and stock movements |
 
+## Customer portal
+
+The customer-facing interface is available at `/customer` in the customer-portal implementation branch. Customers can create an account, discover workshops, submit service requests, track request status and cancel pending requests. Workshop owners and managers review incoming requests in the staff application; accepting a request creates a linked work order.
+
+Customer accounts use a separate JWT audience and HTTP-only cookie from staff accounts. See [Customer Portal documentation](docs/CUSTOMER_PORTAL.md) for endpoints and security boundaries.
+
+**Release gate:** customer email verification, password recovery and notification delivery are not yet implemented. Do not enable public customer registration in production until these controls are completed and configured.
+
 ## Getting started
 
 Requirements: Node 22.12+, pnpm 10, and a PostgreSQL database.
