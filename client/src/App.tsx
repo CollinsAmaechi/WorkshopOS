@@ -197,7 +197,10 @@ function getPriorityStyle(priority: string): CSSProperties {
 }
 
 function App() {
-  const [activePage, setActivePage] = useState('overview')
+  const [activePage, setActivePage] = useState(() => {
+    const match = window.location.pathname.match(/^\/app\/([a-z-]+)$/)
+    return match?.[1] ?? 'overview'
+  })
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [user, setUser] = useState<User | null>(null)
@@ -214,7 +217,9 @@ function App() {
   const [dashboardLoading, setDashboardLoading] = useState(false)
   const [formLoading, setFormLoading] = useState(false)
 
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [authMode, setAuthMode] = useState<'login' | 'register'>(() =>
+    window.location.pathname === '/register' ? 'register' : 'login',
+  )
   const [showPassword, setShowPassword] = useState(false)
 
   const [name, setName] = useState('')
@@ -222,6 +227,58 @@ function App() {
   const [password, setPassword] = useState('')
   const [workshopName, setWorkshopName] = useState('')
   const [error, setError] = useState('')
+
+  function navigateAuth(mode: 'login' | 'register') {
+    window.history.pushState({}, '', mode === 'register' ? '/register' : '/login')
+    setAuthMode(mode)
+    setError('')
+  }
+
+  function navigatePage(page: string) {
+    window.history.pushState({}, '', `/app/${page}`)
+    setActivePage(page)
+    setSidebarOpen(false)
+  }
+
+  useEffect(() => {
+    if (authLoading) return
+
+    function syncLocation() {
+      const path = window.location.pathname
+
+      if (!user) {
+        if (path !== '/register' && path !== '/login') {
+          window.history.replaceState({}, '', '/login')
+        }
+        setAuthMode(path === '/register' ? 'register' : 'login')
+        return
+      }
+
+      const page = path.match(/^\/app\/([a-z-]+)$/)?.[1]
+      if (page && titles[page] && workshops.length > 0) {
+        setActivePage(page)
+        return
+      }
+
+      if (path === '/setup' && workshops.length === 0) return
+
+      const destination = workshops.length > 0 ? '/app/overview' : '/setup'
+      if (path !== destination) {
+        window.history.replaceState({}, '', destination)
+      }
+      if (workshops.length > 0) setActivePage('overview')
+    }
+
+    function handlePopState() {
+      syncLocation()
+      setError('')
+      setSidebarOpen(false)
+    }
+
+    syncLocation()
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [authLoading, user, workshops.length])
 
   async function loadWorkshops() {
     const data = await apiRequest<Workshop[]>('/api/workshops')
@@ -366,6 +423,7 @@ function App() {
       })
 
       await loadSession()
+      window.history.replaceState({}, '', '/app/overview')
       setPassword('')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.')
@@ -391,6 +449,7 @@ function App() {
       })
 
       await loadSession()
+      window.history.replaceState({}, '', '/app/overview')
 
       setName('')
       setPassword('')
@@ -412,6 +471,7 @@ function App() {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' })
 
+      window.history.replaceState({}, '', '/login')
       setUser(null)
       setWorkshops([])
       setSelectedWorkshop(null)
@@ -469,11 +529,16 @@ function App() {
         >
           <div className="auth-form-panel auth-signup">
             <form onSubmit={handleRegister} className="auth-panel-content">
+              <div className="auth-form-brand">
+                <div className="brand-mark">W</div>
+                <strong>WorkshopOS</strong>
+              </div>
+
               <div className="auth-heading">
                 <span className="auth-eyebrow">GET STARTED</span>
                 <h1>Create Account</h1>
                 <p className="auth-description">
-                  Join the WorkshopOS platform and streamline your workshop operations. Set up your account in minutes and gain complete control over your automotive business management.
+                  Create your account to set up and manage your workshop workspace.
                 </p>
               </div>
 
@@ -539,7 +604,7 @@ function App() {
                 type="button"
                 className="auth-mobile-switch"
                 onClick={() => {
-                  setAuthMode('login')
+                  navigateAuth('login')
                   setError('')
                 }}
               >
@@ -550,11 +615,16 @@ function App() {
 
           <div className="auth-form-panel auth-signin">
             <form onSubmit={handleLogin} className="auth-panel-content">
+              <div className="auth-form-brand">
+                <div className="brand-mark">W</div>
+                <strong>WorkshopOS</strong>
+              </div>
+
               <div className="auth-heading">
                 <span className="auth-eyebrow">WELCOME BACK</span>
                 <h1>Sign In</h1>
                 <p className="auth-description">
-                  Access your WorkshopOS dashboard and manage workshop operations. Sign in to continue where you left off.
+                  Sign in to continue to your workshop workspace.
                 </p>
               </div>
 
@@ -604,7 +674,7 @@ function App() {
                 type="button"
                 className="auth-mobile-switch"
                 onClick={() => {
-                  setAuthMode('register')
+                  navigateAuth('register')
                   setError('')
                 }}
               >
@@ -613,59 +683,7 @@ function App() {
             </form>
           </div>
 
-          <div className="auth-overlay-container">
-            <div className="auth-overlay">
-              <div className="auth-overlay-panel auth-overlay-left">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
 
-                <p className="eyebrow">WELCOME BACK</p>
-                <h2>Already part of the team?</h2>
-                <p>
-                  Sign in and get back to managing your workshop with clarity
-                  and control.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('login')
-                    setError('')
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-
-              <div className="auth-overlay-panel auth-overlay-right">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WORK SMARTER</p>
-                <h2>Build a better-run workshop.</h2>
-                <p>
-                  Bring your work orders, inventory, team and daily operations
-                  together in one place.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    setAuthMode('register')
-                    setError('')
-                  }}
-                >
-                  Create Account
-                </button>
-              </div>
-            </div>
-          </div>
         </section>
       </main>
     )
@@ -962,7 +980,7 @@ function App() {
                     activePage === item.id ? 'active' : ''
                   }`}
                   onClick={() => {
-                    setActivePage(item.id)
+                    navigatePage(item.id)
                     setSidebarOpen(false)
                   }}
                 >
@@ -1067,7 +1085,7 @@ function App() {
                 {role !== 'TECHNICIAN' && role !== 'STOREKEEPER' && (
                   <button
                     className="primary-button"
-                    onClick={() => setActivePage('work-orders')}
+                    onClick={() => navigatePage('work-orders')}
                   >
                     <span>＋</span> New work order
                   </button>
@@ -1101,7 +1119,7 @@ function App() {
 
                     <button
                       className="text-button"
-                      onClick={() => setActivePage('work-orders')}
+                      onClick={() => navigatePage('work-orders')}
                     >
                       View all <span>→</span>
                     </button>
@@ -1153,7 +1171,7 @@ function App() {
                                 {role !== 'TECHNICIAN' &&
                                   role !== 'STOREKEEPER' && (
                                     <button
-                                      onClick={() => setActivePage('work-orders')}
+                                      onClick={() => navigatePage('work-orders')}
                                     >
                                       Go to work orders →
                                     </button>
@@ -1278,7 +1296,7 @@ function App() {
                     <button
                       className="quick-card"
                       key={item.id}
-                      onClick={() => setActivePage(item.id)}
+                      onClick={() => navigatePage(item.id)}
                     >
                       <div className="quick-icon">{item.icon}</div>
                       <div>
@@ -1349,7 +1367,7 @@ function App() {
               </p>
               <button
                 className="secondary-button"
-                onClick={() => setActivePage('overview')}
+                onClick={() => navigatePage('overview')}
               >
                 ← Back to overview
               </button>
