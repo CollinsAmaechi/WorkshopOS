@@ -10,6 +10,7 @@ import Maintenance from './Maintenance'
 import Team from './Team'
 import Assignments from './Assignments'
 import Reports from './Reports'
+import ServiceRequests from './ServiceRequests'
 import './App.css'
 
 type User = {
@@ -86,6 +87,7 @@ const navigation = [
     items: [
       { id: 'overview', icon: '◫', name: 'Overview' },
       { id: 'work-orders', icon: '▤', name: 'Work Orders' },
+      { id: 'service-requests', icon: '✉', name: 'Service Requests' },
       { id: 'team', icon: '♙', name: 'Team & Members' },
       { id: 'assignments', icon: '⇄', name: 'Assignments' },
       { id: 'reports', icon: '▥', name: 'Reports & Analytics' },
@@ -106,6 +108,7 @@ const navigation = [
 const titles: Record<string, string> = {
   overview: 'Overview',
   'work-orders': 'Work Orders',
+  'service-requests': 'Service Requests',
   tasks: 'Tasks',
   calendar: 'Schedule',
   inventory: 'Inventory',
@@ -955,7 +958,7 @@ function App() {
             <div className="nav-group" key={group.label}>
               <p className="nav-label">{group.label}</p>
 
-              {group.items.map((item) => (
+              {group.items.filter((item) => item.id !== 'service-requests' || role === 'OWNER' || role === 'MANAGER').map((item) => (
                 <button
                   key={item.id}
                   className={`nav-item ${
@@ -1298,6 +1301,8 @@ function App() {
               role={role}
               onDataChange={() => setDataVersion((version) => version + 1)}
             />
+          ) : activePage === 'service-requests' && selectedWorkshop && (role === 'OWNER' || role === 'MANAGER') ? (
+            <ServiceRequests key={selectedWorkshop.id} workshopId={selectedWorkshop.id} onDataChange={() => setDataVersion((version) => version + 1)} />
           ) : activePage === 'inventory' && selectedWorkshop ? (
             <Inventory
               key={selectedWorkshop.id}
