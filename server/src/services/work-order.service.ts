@@ -171,7 +171,7 @@ export async function updateWorkOrder(
       id: workOrderId,
       workshopId,
     },
-    select: { id: true },
+    select: { id: true, status: true },
   });
 
   if (!existing) {
@@ -181,8 +181,18 @@ export async function updateWorkOrder(
     );
   }
 
+  if (existing.status === WorkOrderStatus.COMPLETED || existing.status === WorkOrderStatus.CANCELLED) {
+    throw new WorkOrderServiceError(
+      "Completed or cancelled work orders cannot be edited.",
+      409
+    );
+  }
+
   if (input.customerId !== undefined) {
     await validateCustomer(workshopId, input.customerId);
+  }
+  if (input.assignedToId !== undefined) {
+    await validateAssignee(workshopId, input.assignedToId);
   }
 
   return prisma.workOrder.update({
