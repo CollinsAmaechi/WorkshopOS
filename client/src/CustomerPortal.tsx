@@ -135,11 +135,11 @@ export default function CustomerPortal() {
     setError('')
     setNotice('')
     try {
-      const result = await apiRequest('/api/customer/auth/resend-verification', {
+      await apiRequest('/api/customer/auth/resend-verification', {
         method: 'POST',
         body: JSON.stringify({ email }),
       })
-      setNotice(result ? 'If your account is still unverified, a new code has been sent.' : 'If your account is still unverified, a new code has been sent.')
+      setNotice('If your account is still unverified, a new code has been sent.')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to resend the verification code.')
     } finally {
