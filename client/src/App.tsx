@@ -241,41 +241,43 @@ function App() {
   }
 
   useEffect(() => {
-    function handlePopState() {
+    if (authLoading) return
+
+    function syncLocation() {
       const path = window.location.pathname
-      if (path === '/register') {
-        setAuthMode('register')
-      } else if (path === '/login' || path === '/') {
-        setAuthMode('login')
-      } else {
-        const page = path.match(/^\/app\/([a-z-]+)$/)?.[1]
-        if (page && titles[page]) setActivePage(page)
+
+      if (!user) {
+        if (path !== '/register' && path !== '/login') {
+          window.history.replaceState({}, '', '/login')
+        }
+        setAuthMode(path === '/register' ? 'register' : 'login')
+        return
       }
+
+      const page = path.match(/^\/app\/([a-z-]+)$/)?.[1]
+      if (page && titles[page] && workshops.length > 0) {
+        setActivePage(page)
+        return
+      }
+
+      if (path === '/setup' && workshops.length === 0) return
+
+      const destination = workshops.length > 0 ? '/app/overview' : '/setup'
+      if (path !== destination) {
+        window.history.replaceState({}, '', destination)
+      }
+      if (workshops.length > 0) setActivePage('overview')
+    }
+
+    function handlePopState() {
+      syncLocation()
       setError('')
       setSidebarOpen(false)
     }
 
+    syncLocation()
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
-  }, [])
-
-  useEffect(() => {
-    if (authLoading) return
-
-    const path = window.location.pathname
-    if (!user && (path.startsWith('/app/') || path === '/')) {
-      window.history.replaceState({}, '', '/login')
-      setAuthMode('login')
-    } else if (user && (path === '/' || path === '/login' || path === '/register')) {
-      const destination = workshops.length > 0 ? '/app/overview' : '/setup'
-      window.history.replaceState({}, '', destination)
-    } else if (user && path.startsWith('/app/') && workshops.length === 0) {
-      window.history.replaceState({}, '', '/setup')
-    } else if (user && path === '/setup' && workshops.length > 0) {
-      window.history.replaceState({}, '', '/app/overview')
-    } else if (!user && path === '/setup') {
-      window.history.replaceState({}, '', '/login')
-    }
   }, [authLoading, user, workshops.length])
 
   async function loadWorkshops() {
