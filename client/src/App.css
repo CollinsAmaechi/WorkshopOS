@@ -1599,3 +1599,42 @@ td {
   }
 }
 
+
+/* CSP-safe dashboard labels */
+.recent-work-order-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.recent-work-order-meta {
+  color: #89939a;
+  font-size: 11px;
+}
+
+.work-order-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.work-order-status--open { background: #eef2ff; color: #4659a8; }
+.work-order-status--in_progress { background: #fff4df; color: #a66a13; }
+.work-order-status--completed { background: #e6f4ed; color: #26734d; }
+.work-order-status--cancelled { background: #fcebea; color: #b33b35; }
+
+.work-order-priority {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.work-order-priority--low,
+.work-order-priority--medium,
+.work-order-priority--normal { color: #64748b; }
+
+.work-order-priority--high { color: #b7791f; }
+.work-order-priority--urgent { color: #c0392b; }
