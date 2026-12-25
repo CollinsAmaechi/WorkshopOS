@@ -1,56 +1,64 @@
-# WorkshopOS autonomous execution status
+# WorkshopOS release and execution status
 
-**Working branch:** `feature/production-readiness-customer-portal-stacked`  
-**Draft pull request:** [#17](https://github.com/CollinsAmaechi/WorkshopOS/pull/17)  
-**Current base:** `engineering/workshopos-portal-base` (temporary branch mirroring PR #15)  
-**Landing-site PR:** [#15](https://github.com/CollinsAmaechi/WorkshopOS/pull/15), untouched  
-**Production branch:** `main`, untouched  
-**Status:** Implementation in progress; external configuration, scan execution, final audit, and owner approval remain release gates.
+**Updated:** December 25, 2026  
+**Production branch:** `main`  
+**Landing-site PR:** [#15 — merged](https://github.com/CollinsAmaechi/WorkshopOS/pull/15)  
+**Customer portal PR:** [#17 — merged](https://github.com/CollinsAmaechi/WorkshopOS/pull/17)
 
-## Protected boundaries
+## Merged release
 
-- No changes to production `main`.
-- No merge or retarget decision for PR #15 or PR #17.
-- No production deployment, production database mutation, DNS change, or secret change.
-- Security scanning is restricted to a non-production Cloudflare Pages preview host.
+| Area | Status |
+| --- | --- |
+| Static marketing site and app navigation | Merged; no database required for the landing site |
+| Customer/staff authentication separation | Merged |
+| Customer registration, email verification and password recovery | Merged; provider configuration still required |
+| Customer workshop discovery and service requests | Merged |
+| Owner/manager request review and work-order creation | Merged |
+| Customer workflow email notifications | Implemented; live Resend delivery not yet verified |
+| Shared PostgreSQL rate limiting | Merged with forward-only Prisma migration |
+| Work-order/task concurrency and history safeguards | Merged |
+| Cloudflare Pages security headers | Merged |
+| Playwright customer-portal workflows | Passed in CI |
+| OWASP ZAP baseline on PR preview | Passed in CI |
+| Main-branch CI after merge | Passed |
 
-## Release requirement status
+## Deployment architecture
 
-| Requirement | Implementation status | Remaining release action |
-| --- | --- | --- |
-| Resend configuration | Email service already supports Resend; customer decision and work-order status notifications have now been added. | Owner must configure `RESEND_API_KEY`, verified `EMAIL_FROM`, and preferably `EMAIL_OTP_SECRET` in the non-production environment first, then verify delivery. |
-| Customer workflow notifications | Implemented for service-request acceptance/rejection and work-order status transitions. Email failures are logged and do not roll back operational writes. | Validate actual Resend delivery and content with a verified test recipient. |
-| Browser end-to-end tests | Added Playwright coverage for customer registration, email verification UI, service-request submission, and login error handling. CI now installs Chromium and runs the suite. | Await CI execution and fix any failures. Backend database integration tests remain complementary evidence. |
-| Non-production security scan | Added an OWASP ZAP baseline workflow that runs automatically for PR #17 against its branch-specific Pages preview; manual dispatch is also supported. It requires HTTPS and a `.pages.dev` host and blocks the known production Pages hosts. | Run it against the branch-specific PR preview URL and review the report. |
-| Shared rate limiting | Replaced the process-local Map with an atomic PostgreSQL-backed fixed-window limiter. Added `RateLimitBucket` migration and unique namespaces for auth, code, and service-request limits. It fails closed if shared storage is unavailable. | Validate migration and behavior in CI; apply migration only through an approved release deployment. |
-| Remaining module audit | Fixed work-order assignee validation and closed-record edit protection; supplier deletion now refuses to detach supplier history from linked inventory. | Continue module-by-module review of authorization, workshop scoping, destructive history, state transitions, transaction boundaries, validation, and UI actions. |
+- The marketing landing site is static HTML, CSS, and JavaScript. Deploy it through Cloudflare Pages from GitHub; it does not need PostgreSQL.
+- The React application uses the existing Render API and the existing PostgreSQL database.
+- Do not create a second database for the landing site or for a duplicate frontend.
+- Do not point a staging API at the production database for experimental migrations or test data.
+- The current Render API environment has not been changed by this release work.
 
-## Recent code changes
+## Required Render configuration
 
-- Customer service-request acceptance and rejection now trigger customer email notifications after the state change commits.
-- Work-order status transitions now notify the linked customer after the database update.
-- Email delivery is best-effort: provider failures do not reverse accepted requests or work-order status changes.
-- Rate limits are shared across API replicas through PostgreSQL rather than process memory.
-- Added Playwright browser tests and wired them into CI.
-- Added a guarded manual OWASP ZAP baseline workflow for non-production Pages previews.
-- Supplier records with linked inventory can no longer be deleted until those inventory items are reassigned.
-- Inventory items referenced by supply-request history are protected from deletion.
-- Completed/cancelled work orders cannot be edited, and updated assignees must be eligible members of the same workshop.
+Enter values directly in the Render dashboard; never send secrets in chat or commit them:
 
-## Verification still required
+- `RESEND_API_KEY`: Resend API key.
+- `EMAIL_FROM`: sender address on a verified Resend domain.
+- `EMAIL_OTP_SECRET`: dedicated random secret of at least 32 characters.
 
-- Green CI on the latest PR #17 head, including Prisma migration deploy, backend build/tests, frontend lint/build, and Playwright browser E2E.
-- Review the OWASP ZAP report from a non-production preview.
-- Confirm the rate-limit migration deploys cleanly on a clean PostgreSQL database.
-- Continue the remaining application-module audit and add regression coverage for confirmed defects.
-- Verify Resend delivery using non-production secrets and a verified sender.
+Customer registration and password recovery return HTTP 503 until the provider key and verified sender are configured. After configuration, verify actual delivery to a controlled test inbox.
 
-## Release sequence and owner boundary
+Before the API deploy applies the new Prisma migration to the existing database:
+1. Confirm a current PostgreSQL backup or point-in-time recovery is available.
+2. Confirm Render has the required production environment variables.
+3. Deploy the merged API version.
+4. Verify `/api/health/live` and `/api/health/ready`.
+5. Smoke-test staff login, customer registration/verification, service requests, owner review, work-order status changes, and email delivery.
 
-1. Keep PR #17 as a draft while implementation and verification continue.
-2. PR #15 remains separate and untouched. After the owner merges PR #15, retarget PR #17 to `main` and rerun CI.
-3. Configure provider secrets only in the appropriate deployment environment; never commit them.
-4. Apply migrations and deploy only after explicit owner approval.
-5. Complete production smoke checks and record the release SHA after approval.
+## Next milestone: mobile-first UX and remaining module audit
 
-No merge, production deployment, production database mutation, DNS change, or secret configuration has been performed by this work.
+1. Review the landing site and every application workflow at narrow phone widths (320–390px), common Android widths, and tablet widths.
+2. Fix horizontal overflow, clipped dialogs, cramped forms/tables, touch targets, sidebar navigation, and mobile keyboard/viewport behavior.
+3. Add mobile Playwright coverage for sign-in, registration, customer portal, request submission, and staff request review.
+4. Complete the remaining authorization, workshop isolation, validation, transaction, state-transition, and destructive-history audit.
+5. Re-audit the older PR #1/#2 branches before porting any unique features. Do not merge their old branches blindly; they contain legacy implementation and local test-cookie dump files.
+
+## Guardrails
+
+- No additional database is planned.
+- Do not use the production database for staging experiments.
+- Keep secrets in Render environment settings.
+- Keep the landing site independent from API/database availability.
+- Preserve the current working app and prefer incremental, test-backed changes.
