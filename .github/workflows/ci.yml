@@ -95,6 +95,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Checkout PR source for deployment comparison
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
       - name: Validate non-production preview target
         env:
           TARGET_URL: https://feature-production-readiness-5puo.workshopos-3tv.pages.dev
@@ -111,22 +117,25 @@ jobs:
           console.log(`Approved non-production scan target: ${target.origin}`);
           NODE
 
-      - name: Wait for Cloudflare to publish this PR commit
+      - name: Wait for Cloudflare preview to include the latest app changes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET_COMMIT: ${{ github.event.pull_request.head.sha }}
         run: |
-          short_sha="${TARGET_COMMIT:0:7}"
+          client_commit="$(git log -1 --format=%H -- client)"
           for attempt in $(seq 1 24); do
             app_comment="$(gh api "repos/${GITHUB_REPOSITORY}/issues/17/comments" --jq '.[] | select(.body | contains("Deploying workshopos with")) | .body' || true)"
-            if printf '%s' "$app_comment" | grep -Fq "$short_sha"; then
-              echo "Cloudflare Pages preview is deployed for $short_sha"
-              exit 0
+            deployed_short="$(printf '%s' "$app_comment" | sed -nE 's/.*<code>([0-9a-f]{7,40})<\\/code>.*/\\1/p' | head -n1)"
+            if [ -n "$deployed_short" ] && git cat-file -e "$deployed_short^{commit}" 2>/dev/null; then
+              deployed_commit="$(git rev-parse "$deployed_short^{commit}")"
+              if git merge-base --is-ancestor "$client_commit" "$deployed_commit"; then
+                echo "Cloudflare preview includes app commit $client_commit (deployment $deployed_short)"
+                exit 0
+              fi
             fi
-            echo "Waiting for Cloudflare Pages preview commit $short_sha (attempt $attempt/24)"
+            echo "Waiting for Cloudflare preview to include app commit $client_commit (attempt $attempt/24)"
             sleep 10
           done
-          echo "Cloudflare Pages did not publish the current PR commit." >&2
+          echo "Cloudflare Pages preview does not include the latest app changes." >&2
           exit 1
 
       - name: Wait for the PR preview to become available
