@@ -15,6 +15,8 @@ import supplierRoutes from "./routes/supplier.routes";
 import assetRoutes from "./routes/asset.routes";
 import maintenanceRoutes from "./routes/maintenance.routes";
 import dashboardRoutes from "./routes/dashboard.routes";
+import customerAuthRoutes from "./routes/customer-auth.routes";
+import { customerPortalRoutes, publicPortalRoutes, staffServiceRequestRoutes } from "./routes/customer-portal.routes";
 
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
 import { authRateLimiter } from "./middleware/rate-limit.middleware";
@@ -64,6 +66,9 @@ for (const router of [
   assetRoutes,
   maintenanceRoutes,
   dashboardRoutes,
+  customerPortalRoutes,
+  publicPortalRoutes,
+  staffServiceRequestRoutes,
 ]) {
   uuidParams(router, ID_PARAMS);
 }
@@ -81,6 +86,9 @@ app.get("/", (_req, res) => {
 
 app.use("/api/health", healthRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/customer/auth", customerAuthRoutes);
+app.use("/api/public", publicPortalRoutes);
+app.use("/api/customer", customerPortalRoutes);
 app.use("/api", workshopRoutes);
 app.use("/api", workOrderRoutes);
 app.use("/api", inventoryRoutes);
@@ -91,6 +99,7 @@ app.use("/api", supplierRoutes);
 app.use("/api", assetRoutes);
 app.use("/api", maintenanceRoutes);
 app.use("/api", dashboardRoutes);
+app.use("/api", staffServiceRequestRoutes);
 
 app.use("/api", notFoundHandler);
 app.use(errorHandler);
