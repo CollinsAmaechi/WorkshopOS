@@ -19,7 +19,7 @@ import customerAuthRoutes from "./routes/customer-auth.routes";
 import { customerPortalRoutes, publicPortalRoutes, staffServiceRequestRoutes } from "./routes/customer-portal.routes";
 
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
-import { authRateLimiter } from "./middleware/rate-limit.middleware";
+import { authRateLimiter, createRateLimiter } from "./middleware/rate-limit.middleware";
 import { uuidParams } from "./middleware/validate-params.middleware";
 
 const app = express();
@@ -72,6 +72,14 @@ for (const router of [
 ]) {
   uuidParams(router, ID_PARAMS);
 }
+
+const customerServiceRequestRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: "Too many service requests. Please try again later.",
+});
+
+app.post("/api/customer/workshops/:workshopId/service-requests", customerServiceRequestRateLimiter);
 
 for (const route of ["register", "login"]) {
   app.post(`/api/auth/${route}`, authRateLimiter);
