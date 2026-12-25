@@ -1,6 +1,7 @@
 import { AccountType, Role, ServiceRequestStatus } from "@prisma/client";
 import { prisma } from "../config/database";
 import type { CreateServiceRequestInput, ReviewServiceRequestInput } from "../validations/customer-auth.validation";
+import { sendWorkflowEmail } from "./email.service";
 
 export class CustomerPortalError extends Error {
   constructor(message: string, public statusCode: number) {
@@ -152,6 +153,8 @@ export async function reviewWorkshopServiceRequest(
     select: {
       id: true, customerId: true, title: true, description: true,
       status: true, preferredTechnicianId: true,
+      requestedBy: { select: { name: true, email: true } },
+      workshop: { select: { name: true } },
     },
   });
   if (!request) throw new CustomerPortalError("Service request not found.", 404);
@@ -165,6 +168,21 @@ export async function reviewWorkshopServiceRequest(
       data: { status: ServiceRequestStatus.REJECTED },
     });
     if (rejected.count !== 1) throw new CustomerPortalError("This service request has already been reviewed.", 409);
+    try {
+      await sendWorkflowEmail({
+        to: request.requestedBy.email,
+        subject: `Service request update: ${request.title}`,
+        heading: "Your service request was not accepted",
+        message: `Hello ${request.requestedBy.name}, ${request.workshop.name} has reviewed your service request and cannot proceed with it at this time. You can submit a new request or contact the workshop directly.`,
+        details: [
+          { label: "Request", value: request.title },
+          { label: "Status", value: "Rejected" },
+          { label: "Workshop", value: request.workshop.name },
+        ],
+      });
+    } catch (error) {
+      console.error("Customer rejection notification failed:", error);
+    }
     return { serviceRequestId: requestId, status: ServiceRequestStatus.REJECTED, workOrder: null };
   }
 
@@ -180,7 +198,7 @@ export async function reviewWorkshopServiceRequest(
     if (!membership) throw new CustomerPortalError("Assigned user is not a technician in this workshop.", 400);
   }
 
-  return prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx) => {
     const accepted = await tx.serviceRequest.updateMany({
       where: { id: requestId, workshopId, status: ServiceRequestStatus.PENDING },
       data: { status: ServiceRequestStatus.ACCEPTED },
@@ -200,4 +218,23 @@ export async function reviewWorkshopServiceRequest(
     });
     return { serviceRequestId: requestId, status: ServiceRequestStatus.ACCEPTED, workOrder };
   });
+
+  try {
+    await sendWorkflowEmail({
+      to: request.requestedBy.email,
+      subject: `Service request accepted: ${request.title}`,
+      heading: "Your service request was accepted",
+      message: `Hello ${request.requestedBy.name}, ${request.workshop.name} has accepted your service request. A work order has been created and the workshop will update you as work progresses.`,
+      details: [
+        { label: "Request", value: request.title },
+        { label: "Work order", value: result.workOrder.id },
+        { label: "Status", value: "Accepted" },
+        { label: "Workshop", value: request.workshop.name },
+      ],
+    });
+  } catch (error) {
+    console.error("Customer acceptance notification failed:", error);
+  }
+
+  return result;
 }
