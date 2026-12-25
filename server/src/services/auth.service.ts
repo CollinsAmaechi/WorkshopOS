@@ -7,7 +7,7 @@ export async function registerUser(input: RegisterInput) {
   const email = input.email.toLowerCase();
 
   const existingUser = await prisma.user.findUnique({
-    where: { email, accountType: AccountType.STAFF },
+    where: { email },
   });
 
   if (existingUser) {
@@ -35,7 +35,7 @@ export async function loginUser(input: LoginInput) {
   const email = input.email.toLowerCase();
 
   const user = await prisma.user.findUnique({
-    where: { email },
+    where: { email, accountType: AccountType.STAFF },
   });
 
   if (!user) {
