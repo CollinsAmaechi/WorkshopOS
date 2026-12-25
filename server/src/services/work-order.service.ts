@@ -4,6 +4,7 @@ import type {
   UpdateWorkOrderInput,
 } from "../validations/work-order.validation";
 import { prisma } from "../config/database";
+import { sendWorkflowEmail } from "./email.service";
 
 export class WorkOrderServiceError extends Error {
   constructor(
@@ -276,7 +277,24 @@ export async function updateWorkOrderStatus(
     );
   }
 
-  return getWorkOrderById(workshopId, workOrderId);
+  const updated = await getWorkOrderById(workshopId, workOrderId);
+  if (updated?.customer?.email) {
+    try {
+      await sendWorkflowEmail({
+        to: updated.customer.email,
+        subject: `Work order update: ${updated.title}`,
+        heading: "Your work order status changed",
+        message: `Hello ${updated.customer.name}, the workshop has updated the status of your work order.`,
+        details: [
+          { label: "Work order", value: updated.title },
+          { label: "Status", value: updated.status.replaceAll("_", " ").toLowerCase() },
+        ],
+      });
+    } catch (error) {
+      console.error("Customer work-order notification failed:", error);
+    }
+  }
+  return updated;
 }
 
 
