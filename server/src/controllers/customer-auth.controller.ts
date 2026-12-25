@@ -119,7 +119,6 @@ export async function resendCustomerVerification(req: Request, res: Response) {
     try {
       await sendEmailVerificationCode(user.id);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "";
       console.error("Customer verification resend failed:", error);
     }
   }
