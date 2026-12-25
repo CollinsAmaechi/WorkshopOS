@@ -90,7 +90,7 @@ test(
         (error: unknown) => typeof error === "object" && error !== null && "statusCode" in error && error.statusCode === 409,
       );
     } finally {
-      await prisma.workOrder.deleteMany({ where: { id: { in: created.workOrderIds } } });
+      await prisma.workOrder.deleteMany({ where: { serviceRequestId: { in: created.serviceRequestIds } } });
       await prisma.serviceRequest.deleteMany({ where: { id: { in: created.serviceRequestIds } } });
       await prisma.customer.deleteMany({ where: { userId: { in: created.userIds } } });
       await prisma.workshopMembership.deleteMany({ where: { workshopId: { in: created.workshopIds } } });
