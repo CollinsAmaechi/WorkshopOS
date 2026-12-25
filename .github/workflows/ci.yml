@@ -78,3 +78,12 @@ jobs:
 
       - name: Build frontend
         run: pnpm --filter client run build
+
+      - name: Install Playwright test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.57.0
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run customer portal browser E2E
+        run: npx playwright test --config=e2e/playwright.config.ts
