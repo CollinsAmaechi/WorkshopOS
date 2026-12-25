@@ -56,8 +56,8 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 
 ## 4. Release sequence
 
-1. Review the complete draft PR stack and confirm intended base/head branches.
-2. Require green CI: PostgreSQL-backed backend tests, backend TypeScript build, frontend lint, and frontend production build.
+1. Confirm the release commit on `main` and require green CI on that exact SHA.
+2. Require PostgreSQL-backed backend tests, migration validation, backend TypeScript build, frontend lint/build, Playwright browser E2E, and the guarded OWASP ZAP preview scan.
 3. Take a PostgreSQL backup or confirm the provider's latest automated backup and point-in-time recovery window.
 4. Review the Prisma migration diff. Confirm migrations are additive/backwards-compatible where possible and do not drop data unexpectedly.
 5. Deploy the API. The start command applies committed migrations before listening.
@@ -104,4 +104,4 @@ Use /api/health/ready for Render's deployment health check. Use /api/health/live
 
 ## 8. Release approval boundary
 
-The implementation PR is a consolidated change set. Keep it in draft until the final CI run against `main` is green and the owner has reviewed the complete diff. Merging code does not configure Render or Cloudflare automatically; complete the provider environment configuration and live smoke tests separately before announcing production readiness.
+The customer-portal and production-hardening change set is merged. Merging code does not configure Render or Cloudflare automatically; complete the provider environment configuration, backup confirmation, migration deployment, and live smoke tests separately before announcing production readiness.
