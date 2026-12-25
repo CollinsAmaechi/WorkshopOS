@@ -41,6 +41,11 @@ jobs:
           console.log(`Approved non-production scan target: ${target.origin}`);
           NODE
 
+      - name: Wait for the Pages preview to become available
+        env:
+          TARGET_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target_url || 'https://feature-production-readiness-5puo.workshopos-3tv.pages.dev' }}
+        run: curl --retry 18 --retry-delay 10 --retry-all-errors --fail --silent --show-error "$TARGET_URL" --output /dev/null
+
       - name: Run OWASP ZAP baseline scan
         uses: zaproxy/action-baseline@v0.14.0
         with:
