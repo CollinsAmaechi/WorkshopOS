@@ -150,15 +150,18 @@ export async function deleteCustomer(
       );
     }
 
-    await tx.workOrder.updateMany({
+    const workOrderCount = await tx.workOrder.count({
       where: {
         customerId: existing.id,
         workshopId,
       },
-      data: {
-        customerId: null,
-      },
     });
+    if (workOrderCount > 0) {
+      throw new CustomerServiceError(
+        "This customer has work order history and cannot be deleted. Keep the customer record for audit history.",
+        409
+      );
+    }
 
     return tx.customer.delete({
       where: { id: existing.id },
