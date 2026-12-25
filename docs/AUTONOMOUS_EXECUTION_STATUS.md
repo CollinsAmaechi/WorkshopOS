@@ -1,71 +1,55 @@
 # WorkshopOS autonomous execution status
 
-**Working branch:** `feature/production-readiness-customer-portal`  
-**Draft pull request:** [#17](https://github.com/CollinsAmaechi/WorkshopOS/pull/16)  
-**Base branch:** `main`  
-**Production branch:** `main` (not modified)  
-**Status:** In progress; owner review and production release are still pending.
+**Working branch:** `feature/production-readiness-customer-portal-stacked`  
+**Draft pull request:** [#17](https://github.com/CollinsAmaechi/WorkshopOS/pull/17)  
+**Current base:** `engineering/workshopos-portal-base` (temporary branch mirroring PR #15)  
+**Landing-site PR:** [#15](https://github.com/CollinsAmaechi/WorkshopOS/pull/15), untouched  
+**Production branch:** `main`, untouched  
+**Status:** Implementation in progress; external configuration, scan execution, final audit, and owner approval remain release gates.
 
-## Operating boundaries
+## Protected boundaries
 
-- Implement changes on the working branch only.
-- Do not merge pull requests, alter production configuration, or trigger production deployment without owner approval.
-- Do not reuse a divergent feature branch wholesale.
-- Treat CI and focused automated tests as required evidence; do not mark work complete from code inspection alone.
-- Do not claim live readiness until provider configuration and post-deployment smoke checks have been completed.
+- No changes to production `main`.
+- No merge or retarget decision for PR #15 or PR #17.
+- No production deployment, production database mutation, DNS change, or secret change.
+- Security scanning is restricted to a non-production Cloudflare Pages preview host.
 
-## Verified baseline
+## Release requirement status
 
-The current mainline release contains the staff-facing React modules for work orders, inventory, customers, suppliers, assets, maintenance, team, assignments, and reports. The backend includes PostgreSQL/Prisma, workshop-scoped resources, staff authentication, health endpoints, and security/integration test coverage.
+| Requirement | Implementation status | Remaining release action |
+| --- | --- | --- |
+| Resend configuration | Email service already supports Resend; customer decision and work-order status notifications have now been added. | Owner must configure `RESEND_API_KEY`, verified `EMAIL_FROM`, and preferably `EMAIL_OTP_SECRET` in the non-production environment first, then verify delivery. |
+| Customer workflow notifications | Implemented for service-request acceptance/rejection and work-order status transitions. Email failures are logged and do not roll back operational writes. | Validate actual Resend delivery and content with a verified test recipient. |
+| Browser end-to-end tests | Added Playwright coverage for customer registration, email verification UI, service-request submission, and login error handling. CI now installs Chromium and runs the suite. | Await CI execution and fix any failures. Backend database integration tests remain complementary evidence. |
+| Non-production security scan | Added a manual OWASP ZAP baseline workflow. It requires HTTPS and a `.pages.dev` host and blocks the known production Pages hosts. | Run it against the branch-specific PR preview URL and review the report. |
+| Shared rate limiting | Replaced the process-local Map with an atomic PostgreSQL-backed fixed-window limiter. Added `RateLimitBucket` migration and unique namespaces for auth, code, and service-request limits. It fails closed if shared storage is unavailable. | Validate migration and behavior in CI; apply migration only through an approved release deployment. |
+| Remaining module audit | Fixed work-order assignee validation and closed-record edit protection; supplier deletion now refuses to detach supplier history from linked inventory. | Continue module-by-module review of authorization, workshop scoping, destructive history, state transitions, transaction boundaries, validation, and UI actions. |
 
-The CI workflow runs PostgreSQL-backed backend tests, backend TypeScript build, frontend lint, and frontend production build. A successful CI run was observed for the mainline release commit inspected during this audit.
+## Recent code changes
 
-The project documentation is stale: `PROJECT_STATE.md` still describes frontend integration and automated tests as pending, although the current mainline contains the staff modules and CI workflow. Documentation must be reconciled against the actual code and test evidence.
+- Customer service-request acceptance and rejection now trigger customer email notifications after the state change commits.
+- Work-order status transitions now notify the linked customer after the database update.
+- Email delivery is best-effort: provider failures do not reverse accepted requests or work-order status changes.
+- Rate limits are shared across API replicas through PostgreSQL rather than process memory.
+- Added Playwright browser tests and wired them into CI.
+- Added a guarded manual OWASP ZAP baseline workflow for non-production Pages previews.
+- Supplier records with linked inventory can no longer be deleted until those inventory items are reassigned.
+- Completed/cancelled work orders cannot be edited, and updated assignees must be eligible members of the same workshop.
 
-## Work completed in this branch
+## Verification still required
 
-- [x] Created an isolated working branch from `main`.
-- [x] Added a CUSTOMER/STAFF account discriminator and a forward-only Prisma migration.
-- [x] Added separate staff/customer JWT audiences and customer session cookie; staff verifier rejects customer tokens.
-- [x] Preserved legacy staff JWT compatibility during the audience transition.
-- [x] Restricted staff login/current-user lookup to STAFF accounts and explicitly create STAFF accounts.
-- [x] Added customer registration, login, session retrieval, logout, public workshop discovery, customer-owned service request listing/submission/cancellation.
-- [x] Added OWNER/MANAGER-only service request review; accepted requests create a work order transactionally.
-- [x] Added a separate responsive customer interface at `/customer`.
-- [x] Added staff Service Requests navigation and review interface.
-- [x] Added JWT-context tests and database-backed customer workflow tests.
-- [x] Added customer portal API/deployment documentation.
-- [ ] Verify CI on the latest PR head and resolve all failures.
-- [x] Add customer email verification, resend throttling, password recovery, and session invalidation on password reset.
-- [ ] Configure a verified Resend sender and secrets in the deployment environment.
-- [ ] Add customer/technician workflow notifications.
-- [ ] Complete browser E2E and non-production security scan.
+- Green CI on the latest PR #17 head, including Prisma migration deploy, backend build/tests, frontend lint/build, and Playwright browser E2E.
+- Review the OWASP ZAP report from a non-production preview.
+- Confirm the rate-limit migration deploys cleanly on a clean PostgreSQL database.
+- Continue the remaining application-module audit and add regression coverage for confirmed defects.
+- Verify Resend delivery using non-production secrets and a verified sender.
 
-## Workstreams still in progress
+## Release sequence and owner boundary
 
-### Backend security and data integrity
-- [ ] Audit all route authentication boundaries and service-level authorization.
-- [ ] Verify workshop ownership of every related record before writes.
-- [x] Review work-order/task status transitions and protect completed operational history from destructive deletion.
-- [ ] Continue auditing remaining module deletion and transactional rules.
-- [ ] Review validation, rate limiting, cookie attributes, CORS, proxy trust, and error responses.
-- [ ] Add regression tests for every confirmed defect.
+1. Keep PR #17 as a draft while implementation and verification continue.
+2. PR #15 remains separate and untouched. After the owner merges PR #15, retarget PR #17 to `main` and rerun CI.
+3. Configure provider secrets only in the appropriate deployment environment; never commit them.
+4. Apply migrations and deploy only after explicit owner approval.
+5. Complete production smoke checks and record the release SHA after approval.
 
-### Frontend quality
-- [ ] Verify every navigation item maps to a real module.
-- [ ] Review loading, empty, error, success, and destructive-action states.
-- [ ] Review mobile/tablet layouts and keyboard accessibility.
-- [ ] Remove inert controls and misleading placeholder actions.
-- [ ] Keep the existing WorkshopOS visual system and avoid unrelated redesign.
-
-### Reliability and release readiness
-- [ ] Review database migration safety and rollback implications.
-- [ ] Review API liveness/readiness behavior and Pages proxy behavior.
-- [ ] Review logs, rate-limit storage, monitoring, backup/restore, and operational runbook.
-- [ ] Run CI on the exact working-branch head after each meaningful implementation batch.
-- [ ] Run an authorized non-production security scan; document findings and remediation.
-- [ ] Prepare a final PR with a clear change summary, verification evidence, and owner-review checklist.
-
-## Explicitly not done
-
-No production deployment, production database mutation, secret rotation, DNS change, PR merge, or live customer-data operation has been performed as part of this work.
+No merge, production deployment, production database mutation, DNS change, or secret configuration has been performed by this work.
