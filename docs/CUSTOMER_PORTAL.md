@@ -26,7 +26,7 @@ Staff account registration and login are restricted to `STAFF` accounts. Custome
 | GET | `/api/customer/service-requests` | List requests belonging to signed-in customer |
 | POST | `/api/customer/service-requests/:requestId/cancel` | Cancel a pending request |
 
-Customer request listing is scoped by the authenticated customer user ID. Cancellation is an atomic update restricted to PENDING requests.
+Customer request listing is scoped by the authenticated customer user ID. Cancellation is an atomic update restricted to PENDING requests. Submission is limited to 10 requests per source IP in a 15-minute window. The current limiter is process-local; use a shared store before horizontally scaling the API.
 
 ## Staff review endpoints
 
