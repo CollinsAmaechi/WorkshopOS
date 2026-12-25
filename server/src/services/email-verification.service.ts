@@ -83,7 +83,7 @@ export async function verifyEmailAddress(email: string, code: string) {
   });
 
   if (!user) throw new Error("INVALID_VERIFICATION_CODE");
-  if (user.emailVerifiedAt) return;
+  if (user.emailVerifiedAt) throw new Error("EMAIL_ALREADY_VERIFIED");
   if (
     !user.emailVerificationCodeHash ||
     !user.emailVerificationCodeExpiresAt ||
