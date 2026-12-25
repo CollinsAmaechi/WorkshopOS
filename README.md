@@ -31,7 +31,7 @@ The customer-facing interface is available at `/customer` in the customer-portal
 
 Customer accounts use a separate JWT audience and HTTP-only cookie from staff accounts. See [Customer Portal documentation](docs/CUSTOMER_PORTAL.md) for endpoints and security boundaries.
 
-**Release gate:** email verification and password recovery are implemented, but public registration must remain disabled until a verified Resend sender and secrets are configured. Customer workflow notifications and browser E2E checks remain outstanding.
+**Release status:** customer registration, email verification, password recovery, and customer workflow notifications are implemented. Playwright browser workflows and the OWASP ZAP baseline passed in the merged release PR. Public registration and password recovery will continue returning HTTP 503 until the Render API has a verified Resend sender and the required secrets. Actual email delivery still needs a live provider check.
 
 ## Getting started
 
