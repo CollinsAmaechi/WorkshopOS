@@ -1,33 +1,47 @@
 # WorkshopOS marketing website
 
-This directory is a standalone, static marketing website. It is intentionally separate from the authenticated WorkshopOS application in `client/`.
+This directory is a standalone static marketing website. It is intentionally separate from the authenticated WorkshopOS application in `client/`.
 
 ## Local preview
 
 Open `index.html` in a browser, or serve this directory with any static HTTP server.
 
-## Cloudflare Pages deployment
+## Separate Cloudflare Pages deployment
 
-Create a **new** Cloudflare Pages project connected to this repository.
+A dedicated Cloudflare Pages project is used for this site. The existing WorkshopOS application Pages project must remain unchanged.
 
-- Production branch: `main`.
-- Enable branch deployments so the feature branch can be previewed without becoming the production deployment.
-- Root directory: `landing`
-- Framework preset: `None`
-- Build command: leave empty
-- Build output directory: `.`
+### One-time Cloudflare setup
 
-The project is static HTML, CSS and JavaScript; no build step or environment variables are required.
+1. Open **Cloudflare Dashboard → Workers & Pages → Create → Pages → Direct Upload**.
+2. Create a project named `workshopos-landing`.
+3. In the new project's settings, set its production branch to `main` if prompted or available.
+4. Do not change the existing `workshopos` application Pages project.
 
-Keep the existing WorkshopOS application Pages project pointed at its current client build. Do not change its root directory or deployment settings as part of this landing-site deployment.
+### GitHub Actions secrets
+
+In the GitHub repository, open **Settings → Secrets and variables → Actions** and add:
+
+- `CLOUDFLARE_API_TOKEN`: an API token with permission to deploy Cloudflare Pages projects for the relevant account.
+- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID.
+
+### Deploy
+
+The repository includes `.github/workflows/deploy-landing.yml`.
+
+1. Open GitHub **Actions → Deploy WorkshopOS landing site**.
+2. Select **Run workflow**.
+3. Select `feature/separate-landing-website` to publish a branch preview, or `main` to publish the production site after the PR has been merged.
+
+The workflow uploads only the contents of `landing/` to the `workshopos-landing` Pages project. It does not build or modify the main application.
 
 ## Application links
 
-The marketing site's sign-in and get-started links currently point to the existing application URL:
+The marketing site's sign-in links point to `/login` and get-started links point to `/register` on the existing application:
 
-`https://workshopos-3tv.pages.dev/`
+- Sign in: `https://workshopos-3tv.pages.dev/login`
+- Create account: `https://workshopos-3tv.pages.dev/register`
 
-When a dedicated application domain is configured, replace that URL in `index.html` with the app domain. Authentication and registration remain inside the application; this site does not collect credentials.
+When a dedicated application domain is configured, update these links across the landing HTML pages. Authentication and registration are handled inside the app.
 
 ## Separation
 
@@ -35,4 +49,4 @@ When a dedicated application domain is configured, replace that URL in `index.ht
 - `client/`: sign-in, registration, workshop setup and authenticated product.
 - `server/`: API and persistence.
 
-Do not delete authentication screens from `client/`; they are the entry point to the application.
+The application authentication screen contains only the sign-in and registration forms. The public marketing presentation lives here, not in the authenticated application.
