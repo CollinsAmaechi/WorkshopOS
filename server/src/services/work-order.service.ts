@@ -216,18 +216,15 @@ export async function updateWorkOrderStatus(
     case WorkOrderStatus.IN_PROGRESS:
       allowedCurrentStatuses = [WorkOrderStatus.OPEN];
       break;
-
     case WorkOrderStatus.COMPLETED:
       allowedCurrentStatuses = [WorkOrderStatus.IN_PROGRESS];
       break;
-
     case WorkOrderStatus.CANCELLED:
       allowedCurrentStatuses = [
         WorkOrderStatus.OPEN,
         WorkOrderStatus.IN_PROGRESS,
       ];
       break;
-
     case WorkOrderStatus.OPEN:
       throw new WorkOrderServiceError(
         "A work order cannot be reopened through this operation",
@@ -235,57 +232,65 @@ export async function updateWorkOrderStatus(
       );
   }
 
-  if (status === WorkOrderStatus.COMPLETED) {
-    const incompleteTaskCount = await prisma.workOrderTask.count({
-      where: {
-        workOrderId,
-        status: {
-          notIn: [WorkOrderStatus.COMPLETED, WorkOrderStatus.CANCELLED],
-        },
-      },
-    });
-    if (incompleteTaskCount > 0) {
+  await prisma.$transaction(async (tx) => {
+    // Lock the parent row before checking tasks. Task mutations acquire the
+    // same lock, preventing a new or changed task from racing completion.
+    const rows = await tx.$queryRaw<
+      Array<{ id: string; status: WorkOrderStatus }>
+    >`
+      SELECT "id", "status"
+      FROM "WorkOrder"
+      WHERE "id" = ${workOrderId}::uuid
+        AND "workshopId" = ${workshopId}::uuid
+      FOR UPDATE
+    `;
+
+    const workOrder = rows[0];
+    if (!workOrder) {
+      throw new WorkOrderServiceError("Work order not found", 404);
+    }
+
+    if (!allowedCurrentStatuses.includes(workOrder.status)) {
       throw new WorkOrderServiceError(
-        "Complete or cancel all work-order tasks before completing the work order.",
+        "This status transition is not allowed",
         409
       );
     }
-  }
 
-  const result = await prisma.workOrder.updateMany({
-    where: {
-      id: workOrderId,
-      workshopId,
-      status: {
-        in: allowedCurrentStatuses,
-      },
-    },
-    data: { status },
-  });
+    if (status === WorkOrderStatus.COMPLETED) {
+      const incompleteTaskCount = await tx.workOrderTask.count({
+        where: {
+          workOrderId,
+          status: {
+            notIn: [WorkOrderStatus.COMPLETED, WorkOrderStatus.CANCELLED],
+          },
+        },
+      });
 
-  if (result.count === 0) {
-    const existing = await prisma.workOrder.findFirst({
+      if (incompleteTaskCount > 0) {
+        throw new WorkOrderServiceError(
+          "Complete or cancel all work-order tasks before completing the work order.",
+          409
+        );
+      }
+    }
+
+    const result = await tx.workOrder.updateMany({
       where: {
         id: workOrderId,
         workshopId,
+        status: { in: allowedCurrentStatuses },
       },
-      select: {
-        id: true,
-      },
+      data: { status },
     });
 
-    if (!existing) {
+    if (result.count !== 1) {
       throw new WorkOrderServiceError(
-        "Work order not found",
-        404
+        "This status transition is not allowed",
+        409
       );
     }
-
-    throw new WorkOrderServiceError(
-      "This status transition is not allowed",
-      409
-    );
-  }
+  });
 
   const updated = await getWorkOrderById(workshopId, workOrderId);
   if (updated?.customer?.email) {
@@ -297,7 +302,10 @@ export async function updateWorkOrderStatus(
         message: `Hello ${updated.customer.name}, the workshop has updated the status of your work order.`,
         details: [
           { label: "Work order", value: updated.title },
-          { label: "Status", value: updated.status.replaceAll("_", " ").toLowerCase() },
+          {
+            label: "Status",
+            value: updated.status.replaceAll("_", " ").toLowerCase(),
+          },
         ],
       });
     } catch (error) {
