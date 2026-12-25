@@ -737,24 +737,25 @@ The existing engineering checklist contains 110 engineering concepts covering:
 
 ## 9. Current Project Status Summary
 
-| Component | Status |
-|---|---|
-| Project foundation | COMPLETED |
-| Authentication | COMPLETED |
-| Workshop management | COMPLETED |
-| Work-order management | COMPLETED |
-| Task management | COMPLETED |
-| Inventory management | COMPLETED |
-| Customer management | COMPLETED |
-| Supplier management | COMPLETED |
-| Asset management | COMPLETED |
-| Maintenance management | COMPLETED |
-| Dashboard and reporting | COMPLETED |
-| Frontend integration | PENDING |
-| Automated testing | PENDING |
-| Production deployment | PENDING |
+This section supersedes the older milestone status recorded above. It reflects the repository state reviewed on December 25, 2026.
 
-**Current backend progress:** Milestones 1–9 are implemented and manually verified to the extent described in this document. Milestone 10 — Dashboard and Reporting is completed.
+| Component | Current status |
+|---|---|
+| Project foundation and API | Implemented |
+| Staff authentication and workshop RBAC | Implemented |
+| Staff work-order, task, inventory, customer, supplier, asset, maintenance, team, assignment and reporting modules | Implemented |
+| Staff frontend integration | Implemented in current mainline |
+| CI: backend build, database tests, frontend lint and build | Implemented |
+| Customer account context and service-request workflow | Implemented on draft PR #17; not merged |
+| Customer email verification and password recovery | Not implemented |
+| Customer notifications | Not implemented |
+| Browser end-to-end coverage | Pending |
+| Non-production security scan | Pending |
+| Production release readiness | Pending owner review and remaining controls |
+
+**Verification evidence:** GitHub Actions run 51800289866 passed backend build, PostgreSQL-backed tests, frontend lint and frontend build on the stacked customer-portal branch. A further CI run is required for the latest query-bound changes. Cloudflare Pages reported successful previews for both the app and landing projects on the stacked branch.
+
+The live production branch has not been changed by this customer-portal work. The customer portal is not approved for public production registration until email verification and recovery flows are implemented and configured.
 
 ---
 
