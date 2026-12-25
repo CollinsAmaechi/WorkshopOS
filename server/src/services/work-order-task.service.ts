@@ -129,7 +129,7 @@ export async function getWorkOrderTasks(
   userId: string,
   role: Role
 ) {
-  await validateParentWorkOrder(workshopId, workOrderId, userId, role, true);
+  await validateParentWorkOrder(workshopId, workOrderId, userId, role);
 
   return prisma.workOrderTask.findMany({
     where: {
@@ -246,7 +246,7 @@ export async function updateWorkOrderTaskStatus(
   role: Role,
   status: WorkOrderStatus
 ) {
-  await validateParentWorkOrder(workshopId, workOrderId, userId, role);
+  await validateParentWorkOrder(workshopId, workOrderId, userId, role, true);
 
   const task = await prisma.workOrderTask.findFirst({
     where: {
