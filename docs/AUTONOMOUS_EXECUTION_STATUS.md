@@ -21,7 +21,7 @@
 | Resend configuration | Email service already supports Resend; customer decision and work-order status notifications have now been added. | Owner must configure `RESEND_API_KEY`, verified `EMAIL_FROM`, and preferably `EMAIL_OTP_SECRET` in the non-production environment first, then verify delivery. |
 | Customer workflow notifications | Implemented for service-request acceptance/rejection and work-order status transitions. Email failures are logged and do not roll back operational writes. | Validate actual Resend delivery and content with a verified test recipient. |
 | Browser end-to-end tests | Added Playwright coverage for customer registration, email verification UI, service-request submission, and login error handling. CI now installs Chromium and runs the suite. | Await CI execution and fix any failures. Backend database integration tests remain complementary evidence. |
-| Non-production security scan | Added a manual OWASP ZAP baseline workflow. It requires HTTPS and a `.pages.dev` host and blocks the known production Pages hosts. | Run it against the branch-specific PR preview URL and review the report. |
+| Non-production security scan | Added an OWASP ZAP baseline workflow that runs automatically for PR #17 against its branch-specific Pages preview; manual dispatch is also supported. It requires HTTPS and a `.pages.dev` host and blocks the known production Pages hosts. | Run it against the branch-specific PR preview URL and review the report. |
 | Shared rate limiting | Replaced the process-local Map with an atomic PostgreSQL-backed fixed-window limiter. Added `RateLimitBucket` migration and unique namespaces for auth, code, and service-request limits. It fails closed if shared storage is unavailable. | Validate migration and behavior in CI; apply migration only through an approved release deployment. |
 | Remaining module audit | Fixed work-order assignee validation and closed-record edit protection; supplier deletion now refuses to detach supplier history from linked inventory. | Continue module-by-module review of authorization, workshop scoping, destructive history, state transitions, transaction boundaries, validation, and UI actions. |
 
@@ -34,6 +34,7 @@
 - Added Playwright browser tests and wired them into CI.
 - Added a guarded manual OWASP ZAP baseline workflow for non-production Pages previews.
 - Supplier records with linked inventory can no longer be deleted until those inventory items are reassigned.
+- Inventory items referenced by supply-request history are protected from deletion.
 - Completed/cancelled work orders cannot be edited, and updated assignees must be eligible members of the same workshop.
 
 ## Verification still required
