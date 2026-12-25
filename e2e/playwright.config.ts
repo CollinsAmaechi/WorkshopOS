@@ -16,7 +16,7 @@ export default defineConfig({
     },
     {
       name: "mobile-chromium",
-      use: { ...devices["Pixel 7"] },
+      use: { ...devices["Pixel 7"], viewport: { width: 360, height: 800 } },
     },
   ],
   webServer: {
