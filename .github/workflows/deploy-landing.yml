@@ -1,6 +1,10 @@
 name: Deploy WorkshopOS landing site
 
 on:
+  push:
+    branches:
+      - main
+      - feature/separate-landing-website
   workflow_dispatch:
 
 permissions:
@@ -8,6 +12,7 @@ permissions:
 
 jobs:
   deploy:
+    if: ${{ vars.CLOUDFLARE_PAGES_DEPLOY_ENABLED == 'true' }}
     name: Deploy landing site to Cloudflare Pages
     runs-on: ubuntu-latest
     steps:
