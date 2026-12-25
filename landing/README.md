@@ -10,7 +10,8 @@ Open `index.html` in a browser, or serve this directory with any static HTTP ser
 
 Create a **new** Cloudflare Pages project connected to this repository.
 
-- Production branch: `feature/separate-landing-website` while reviewing this work; change to `main` only after the pull request is merged.
+- Production branch: `main`.
+- Enable branch deployments so the feature branch can be previewed without becoming the production deployment.
 - Root directory: `landing`
 - Framework preset: `None`
 - Build command: leave empty
