@@ -21,6 +21,7 @@ export async function registerUser(input: RegisterInput) {
       name: input.name,
       email,
       passwordHash,
+      accountType: AccountType.STAFF,
     },
     select: {
       id: true,
