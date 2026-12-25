@@ -19,7 +19,7 @@ import customerAuthRoutes from "./routes/customer-auth.routes";
 import { customerPortalRoutes, publicPortalRoutes, staffServiceRequestRoutes } from "./routes/customer-portal.routes";
 
 import { errorHandler, notFoundHandler } from "./middleware/error.middleware";
-import { authRateLimiter, createRateLimiter } from "./middleware/rate-limit.middleware";
+import { authRateLimiter, codeRateLimiter, createRateLimiter } from "./middleware/rate-limit.middleware";
 import { uuidParams } from "./middleware/validate-params.middleware";
 
 const app = express();
@@ -84,6 +84,10 @@ app.post("/api/customer/workshops/:workshopId/service-requests", customerService
 for (const route of ["register", "login"]) {
   app.post(`/api/auth/${route}`, authRateLimiter);
   app.post(`/api/customer/auth/${route}`, authRateLimiter);
+}
+
+for (const route of ["verify-email", "resend-verification", "request-password-reset", "reset-password"]) {
+  app.post(`/api/customer/auth/${route}`, codeRateLimiter);
 }
 
 app.get("/", (_req, res) => {
