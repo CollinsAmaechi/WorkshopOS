@@ -124,7 +124,7 @@ jobs:
           client_commit="$(git log -1 --format=%H -- client)"
           for attempt in $(seq 1 24); do
             app_comment="$(gh api "repos/${GITHUB_REPOSITORY}/issues/17/comments" --jq '.[] | select(.body | contains("Deploying workshopos with")) | .body' || true)"
-            deployed_short="$(printf '%s' "$app_comment" | sed -nE 's/.*<code>([0-9a-f]{7,40})<\\/code>.*/\\1/p' | head -n1)"
+            deployed_short="$(printf '%s' "$app_comment" | sed -nE 's|.*<code>([0-9a-f]{7,40})</code>.*|\1|p' | head -n1)"
             if [ -n "$deployed_short" ] && git cat-file -e "$deployed_short^{commit}" 2>/dev/null; then
               deployed_commit="$(git rev-parse "$deployed_short^{commit}")"
               if git merge-base --is-ancestor "$client_commit" "$deployed_commit"; then
