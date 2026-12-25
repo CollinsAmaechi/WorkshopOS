@@ -529,11 +529,16 @@ function App() {
         >
           <div className="auth-form-panel auth-signup">
             <form onSubmit={handleRegister} className="auth-panel-content">
+              <div className="auth-form-brand">
+                <div className="brand-mark">W</div>
+                <strong>WorkshopOS</strong>
+              </div>
+
               <div className="auth-heading">
                 <span className="auth-eyebrow">GET STARTED</span>
                 <h1>Create Account</h1>
                 <p className="auth-description">
-                  Join the WorkshopOS platform and streamline your workshop operations. Set up your account in minutes and gain complete control over your automotive business management.
+                  Create your account to set up and manage your workshop workspace.
                 </p>
               </div>
 
@@ -610,11 +615,16 @@ function App() {
 
           <div className="auth-form-panel auth-signin">
             <form onSubmit={handleLogin} className="auth-panel-content">
+              <div className="auth-form-brand">
+                <div className="brand-mark">W</div>
+                <strong>WorkshopOS</strong>
+              </div>
+
               <div className="auth-heading">
                 <span className="auth-eyebrow">WELCOME BACK</span>
                 <h1>Sign In</h1>
                 <p className="auth-description">
-                  Access your WorkshopOS dashboard and manage workshop operations. Sign in to continue where you left off.
+                  Sign in to continue to your workshop workspace.
                 </p>
               </div>
 
@@ -673,59 +683,7 @@ function App() {
             </form>
           </div>
 
-          <div className="auth-overlay-container">
-            <div className="auth-overlay">
-              <div className="auth-overlay-panel auth-overlay-left">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
 
-                <p className="eyebrow">WELCOME BACK</p>
-                <h2>Already part of the team?</h2>
-                <p>
-                  Sign in and get back to managing your workshop with clarity
-                  and control.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    navigateAuth('login')
-                    setError('')
-                  }}
-                >
-                  Sign In
-                </button>
-              </div>
-
-              <div className="auth-overlay-panel auth-overlay-right">
-                <div className="auth-overlay-brand">
-                  <div className="brand-mark">W</div>
-                  <strong>WorkshopOS</strong>
-                </div>
-
-                <p className="eyebrow">WORK SMARTER</p>
-                <h2>Build a better-run workshop.</h2>
-                <p>
-                  Bring your work orders, inventory, team and daily operations
-                  together in one place.
-                </p>
-
-                <button
-                  type="button"
-                  className="auth-outline-button"
-                  onClick={() => {
-                    navigateAuth('register')
-                    setError('')
-                  }}
-                >
-                  Create Account
-                </button>
-              </div>
-            </div>
-          </div>
         </section>
       </main>
     )
