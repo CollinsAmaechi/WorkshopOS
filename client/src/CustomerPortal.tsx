@@ -21,7 +21,10 @@ export default function CustomerPortal() {
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [workshops, setWorkshops] = useState<Workshop[]>([])
   const [requests, setRequests] = useState<ServiceRequest[]>([])
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [authMode, setAuthMode] = useState<'login' | 'register' | 'verify' | 'forgot' | 'reset'>('login')
+  const [verificationCode, setVerificationCode] = useState('')
+  const [resetCode, setResetCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -74,15 +77,112 @@ export default function CustomerPortal() {
     event.preventDefault()
     setSaving(true)
     setError('')
+    setNotice('')
     try {
-      const endpoint = authMode === 'register' ? '/api/customer/auth/register' : '/api/customer/auth/login'
-      const payload = authMode === 'register' ? { name, email, password } : { email, password }
-      const user = await apiRequest<Customer>(endpoint, { method: 'POST', body: JSON.stringify(payload) })
+      if (authMode === 'register') {
+        const result = await apiRequest<{ email: string; verificationEmailSent: boolean }>('/api/customer/auth/register', {
+          method: 'POST',
+          body: JSON.stringify({ name, email, password }),
+        })
+        setEmail(result.email)
+        setPassword('')
+        setName('')
+        setAuthMode('verify')
+        setNotice(result.verificationEmailSent
+          ? 'A 6-digit verification code has been sent to your email.'
+          : 'Your account was created, but email delivery is not configured yet. Configure email delivery, then resend your code.')
+        return
+      }
+
+      const user = await apiRequest<Customer>('/api/customer/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      })
       setCustomer(user)
       setPassword('')
-      setName('')
     } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setAuthMode('verify')
+        setNotice('Verify your email address before signing in. Enter the code sent to your inbox.')
+      }
       setError(err instanceof Error ? err.message : 'Unable to authenticate.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function verifyEmail(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const user = await apiRequest<Customer>('/api/customer/auth/verify-email', {
+        method: 'POST',
+        body: JSON.stringify({ email, code: verificationCode }),
+      })
+      setCustomer(user)
+      setVerificationCode('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to verify your email.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function resendVerification() {
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      const result = await apiRequest('/api/customer/auth/resend-verification', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+      setNotice(result ? 'If your account is still unverified, a new code has been sent.' : 'If your account is still unverified, a new code has been sent.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to resend the verification code.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function requestPasswordReset(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      await apiRequest('/api/customer/auth/request-password-reset', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      })
+      setAuthMode('reset')
+      setNotice('If a verified account exists for that email, a reset code has been sent.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to request a reset code.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function resetPassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setSaving(true)
+    setError('')
+    setNotice('')
+    try {
+      await apiRequest('/api/customer/auth/reset-password', {
+        method: 'POST',
+        body: JSON.stringify({ email, code: resetCode, newPassword }),
+      })
+      setAuthMode('login')
+      setPassword('')
+      setResetCode('')
+      setNewPassword('')
+      setNotice('Password reset successfully. Sign in with your new password.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to reset your password.')
     } finally {
       setSaving(false)
     }
@@ -149,23 +249,61 @@ export default function CustomerPortal() {
   }
 
   if (!customer) {
+    const headings = {
+      login: 'Welcome back.',
+      register: 'Create your account.',
+      verify: 'Verify your email.',
+      forgot: 'Reset your password.',
+      reset: 'Choose a new password.',
+    }
     return (
       <main className="customer-screen">
         <section className="customer-auth-card">
           <a className="customer-brand" href="/" aria-label="WorkshopOS home"><span>W</span><strong>WorkshopOS</strong></a>
           <p className="customer-eyebrow">CUSTOMER PORTAL</p>
-          <h1>{authMode === 'login' ? 'Welcome back.' : 'Create your account.'}</h1>
+          <h1>{headings[authMode]}</h1>
           <p className="customer-muted">Request workshop services and follow progress from one place.</p>
           {error && <div className="customer-alert" role="alert">{error}</div>}
-          <form className="customer-form" onSubmit={submitAuth}>
-            {authMode === 'register' && <label>Full name<input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={80} autoComplete="name" required /></label>}
-            <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
-            <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={authMode === 'register' ? 8 : undefined} maxLength={72} autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} required /></label>
-            <button className="customer-primary" disabled={saving}>{saving ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
-          </form>
-          <button className="customer-switch" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setError('') }}>
-            {authMode === 'login' ? 'New to WorkshopOS? Create an account' : 'Already registered? Sign in'}
-          </button>
+          {notice && <div className="customer-notice" role="status">{notice}</div>}
+
+          {authMode === 'verify' ? (
+            <>
+              <form className="customer-form" onSubmit={verifyEmail}>
+                <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
+                <label>6-digit verification code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={verificationCode} onChange={e => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required /></label>
+                <button className="customer-primary" disabled={saving || verificationCode.length !== 6}>{saving ? 'Verifying…' : 'Verify email'}</button>
+              </form>
+              <button className="customer-switch" onClick={() => void resendVerification()} disabled={saving}>Resend verification code</button>
+              <button className="customer-switch" onClick={() => { setAuthMode('login'); setError(''); setNotice('') }}>Back to sign in</button>
+            </>
+          ) : authMode === 'forgot' ? (
+            <form className="customer-form" onSubmit={requestPasswordReset}>
+              <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
+              <button className="customer-primary" disabled={saving}>{saving ? 'Requesting…' : 'Send reset code'}</button>
+              <button type="button" className="customer-switch" onClick={() => { setAuthMode('login'); setError(''); setNotice('') }}>Back to sign in</button>
+            </form>
+          ) : authMode === 'reset' ? (
+            <form className="customer-form" onSubmit={resetPassword}>
+              <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
+              <label>6-digit reset code<input inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={resetCode} onChange={e => setResetCode(e.target.value.replace(/\D/g, '').slice(0, 6))} required /></label>
+              <label>New password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength={8} maxLength={72} autoComplete="new-password" required /></label>
+              <button className="customer-primary" disabled={saving || resetCode.length !== 6}>{saving ? 'Resetting…' : 'Reset password'}</button>
+              <button type="button" className="customer-switch" onClick={() => { setAuthMode('login'); setError(''); setNotice('') }}>Back to sign in</button>
+            </form>
+          ) : (
+            <>
+              <form className="customer-form" onSubmit={submitAuth}>
+                {authMode === 'register' && <label>Full name<input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={80} autoComplete="name" required /></label>}
+                <label>Email address<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required /></label>
+                <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={authMode === 'register' ? 8 : undefined} maxLength={72} autoComplete={authMode === 'register' ? 'new-password' : 'current-password'} required /></label>
+                <button className="customer-primary" disabled={saving}>{saving ? 'Please wait…' : authMode === 'login' ? 'Sign in' : 'Create account'}</button>
+              </form>
+              {authMode === 'login' && <button className="customer-switch" onClick={() => { setAuthMode('forgot'); setError(''); setNotice('') }}>Forgot password?</button>}
+              <button className="customer-switch" onClick={() => { setAuthMode(authMode === 'login' ? 'register' : 'login'); setError(''); setNotice('') }}>
+                {authMode === 'login' ? 'New to WorkshopOS? Create an account' : 'Already registered? Sign in'}
+              </button>
+            </>
+          )}
           <a className="customer-back" href="/">Back to WorkshopOS</a>
         </section>
       </main>
