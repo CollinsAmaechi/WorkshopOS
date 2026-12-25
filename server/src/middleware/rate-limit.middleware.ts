@@ -1,14 +1,11 @@
 import type { NextFunction, Request, RequestHandler, Response } from "express";
+import { prisma } from "../config/database";
 
 interface RateLimitOptions {
+  id: string;
   windowMs: number;
   max: number;
   message?: string;
-}
-
-interface Bucket {
-  count: number;
-  resetAt: number;
 }
 
 function readPositiveInt(value: string | undefined, fallback: number) {
@@ -17,47 +14,67 @@ function readPositiveInt(value: string | undefined, fallback: number) {
 }
 
 /**
- * Process-local limiter for a single API instance.
- * Multi-instance deployments must replace the backing Map with a shared store.
+ * Shared PostgreSQL-backed fixed-window limiter.
+ * All API replicas use the same atomic upsert, so limits do not reset per process.
+ * The migration creating RateLimitBucket must be deployed before this version is released.
  */
 export function createRateLimiter(options: RateLimitOptions): RequestHandler {
-  const buckets = new Map<string, Bucket>();
-  const sweep = setInterval(() => {
-    const now = Date.now();
-    for (const [key, bucket] of buckets) {
-      if (bucket.resetAt <= now) buckets.delete(key);
-    }
-  }, Math.max(options.windowMs, 60_000));
-  sweep.unref();
+  let requestsSinceCleanup = 0;
 
-  return (req: Request, res: Response, next: NextFunction) => {
-    const now = Date.now();
-    const key = req.ip ?? req.socket.remoteAddress ?? "unknown";
-    let bucket = buckets.get(key);
+  return async (req: Request, res: Response, next: NextFunction) => {
+    const ip = req.ip ?? req.socket.remoteAddress ?? "unknown";
+    const key = `${options.id}:${ip}`;
 
-    if (!bucket || bucket.resetAt <= now) {
-      bucket = { count: 0, resetAt: now + options.windowMs };
-      buckets.set(key, bucket);
-    }
+    try {
+      const rows = await prisma.$queryRaw<Array<{ count: number; resetInSeconds: number }>>`
+        INSERT INTO "RateLimitBucket" ("key", "count", "resetAt")
+        VALUES (${key}, 1, NOW() + (${options.windowMs} * INTERVAL '1 millisecond'))
+        ON CONFLICT ("key") DO UPDATE
+        SET
+          "count" = CASE
+            WHEN "RateLimitBucket"."resetAt" <= NOW() THEN 1
+            ELSE "RateLimitBucket"."count" + 1
+          END,
+          "resetAt" = CASE
+            WHEN "RateLimitBucket"."resetAt" <= NOW() THEN EXCLUDED."resetAt"
+            ELSE "RateLimitBucket"."resetAt"
+          END
+        RETURNING
+          "count",
+          GREATEST(1, CEIL(EXTRACT(EPOCH FROM ("resetAt" - NOW()))))::int AS "resetInSeconds"
+      `;
 
-    bucket.count += 1;
-    const remaining = Math.max(options.max - bucket.count, 0);
-    res.setHeader("RateLimit-Limit", String(options.max));
-    res.setHeader("RateLimit-Remaining", String(remaining));
-    res.setHeader("RateLimit-Reset", String(Math.ceil((bucket.resetAt - now) / 1000)));
+      const bucket = rows[0];
+      if (!bucket) throw new Error("Rate limiter returned no bucket.");
 
-    if (bucket.count > options.max) {
-      res.setHeader(
-        "Retry-After",
-        String(Math.max(Math.ceil((bucket.resetAt - now) / 1000), 1))
-      );
-      return res.status(429).json({
+      res.setHeader("RateLimit-Limit", String(options.max));
+      res.setHeader("RateLimit-Remaining", String(Math.max(options.max - bucket.count, 0)));
+      res.setHeader("RateLimit-Reset", String(bucket.resetInSeconds));
+
+      requestsSinceCleanup += 1;
+      if (requestsSinceCleanup >= 250) {
+        requestsSinceCleanup = 0;
+        void prisma.$executeRaw`DELETE FROM "RateLimitBucket" WHERE "resetAt" <= NOW()`
+          .catch((error: unknown) => console.warn("Rate-limit cleanup failed:", error));
+      }
+
+      if (bucket.count > options.max) {
+        res.setHeader("Retry-After", String(bucket.resetInSeconds));
+        return res.status(429).json({
+          success: false,
+          message: options.message ?? "Too many requests. Please try again later.",
+        });
+      }
+
+      return next();
+    } catch (error) {
+      // Fail closed: an unavailable shared limiter must not silently disable abuse controls.
+      console.error("Shared rate limiter unavailable:", error);
+      return res.status(503).json({
         success: false,
-        message: options.message ?? "Too many requests. Please try again later.",
+        message: "Request protection is temporarily unavailable. Please try again shortly.",
       });
     }
-
-    return next();
   };
 }
 
@@ -67,12 +84,14 @@ const windowMs = readPositiveInt(
 );
 
 export const authRateLimiter = createRateLimiter({
+  id: "auth",
   windowMs,
   max: readPositiveInt(process.env.AUTH_RATE_LIMIT_MAX, 20),
   message: "Too many authentication attempts. Please wait and try again.",
 });
 
 export const codeRateLimiter = createRateLimiter({
+  id: "customer-auth-code",
   windowMs,
   max: readPositiveInt(process.env.CODE_RATE_LIMIT_MAX, 10),
   message: "Too many verification attempts. Please wait and try again.",
