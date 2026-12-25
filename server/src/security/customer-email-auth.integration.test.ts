@@ -55,7 +55,7 @@ test(
       );
 
       await assert.rejects(
-        () => verifyEmailAddress(email, "000000"),
+        () => verifyEmailAddress(email, sentCodes[0] === "000000" ? "000001" : "000000"),
         (error: unknown) => error instanceof Error && error.message === "INVALID_VERIFICATION_CODE",
       );
       await verifyEmailAddress(email, sentCodes[0]);
@@ -70,7 +70,7 @@ test(
       await requestPasswordReset(email, AccountType.CUSTOMER);
       assert.equal(sentCodes.length, 2);
       await assert.rejects(
-        () => completePasswordReset(email, "000000", "NewPassword456", AccountType.CUSTOMER),
+        () => completePasswordReset(email, sentCodes[1] === "000000" ? "000001" : "000000", "NewPassword456", AccountType.CUSTOMER),
         (error: unknown) => error instanceof Error && error.message === "PASSWORD_RESET_CODE_INVALID",
       );
       await completePasswordReset(email, sentCodes[1], "NewPassword456", AccountType.CUSTOMER);
