@@ -46,7 +46,8 @@ The project documentation is stale: `PROJECT_STATE.md` still describes frontend 
 ### Backend security and data integrity
 - [ ] Audit all route authentication boundaries and service-level authorization.
 - [ ] Verify workshop ownership of every related record before writes.
-- [ ] Review status transitions, deletion rules, audit history, and transactional operations.
+- [x] Review work-order/task status transitions and protect completed operational history from destructive deletion.
+- [ ] Continue auditing remaining module deletion and transactional rules.
 - [ ] Review validation, rate limiting, cookie attributes, CORS, proxy trust, and error responses.
 - [ ] Add regression tests for every confirmed defect.
 
