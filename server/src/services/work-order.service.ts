@@ -303,7 +303,7 @@ export async function deleteWorkOrder(
     }
 
     const [taskCount, assignmentRequestCount] = await Promise.all([
-      tx.workOrderTask.count({ where: { workOrderId, workOrder: { workshopId } } }),
+      tx.workOrderTask.count({ where: { workOrderId } }),
       tx.workOrderAssignmentRequest.count({ where: { workOrderId, workOrder: { workshopId } } }),
     ]);
     if (taskCount > 0 || assignmentRequestCount > 0) {
