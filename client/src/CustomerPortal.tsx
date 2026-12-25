@@ -109,7 +109,7 @@ export default function CustomerPortal() {
     setError('')
     setNotice('')
     try {
-      await apiRequest(\`/api/customer/workshops/\${requestForm.workshopId}/service-requests\`, {
+      await apiRequest(`/api/customer/workshops/${requestForm.workshopId}/service-requests`, {
         method: 'POST',
         body: JSON.stringify({
           title: requestForm.title,
@@ -134,7 +134,7 @@ export default function CustomerPortal() {
     setSaving(true)
     setError('')
     try {
-      await apiRequest(\`/api/customer/service-requests/\${requestId}/cancel\`, { method: 'POST' })
+      await apiRequest(`/api/customer/service-requests/${requestId}/cancel`, { method: 'POST' })
       setNotice('Service request cancelled.')
       await loadPortal()
     } catch (err) {
@@ -199,7 +199,7 @@ export default function CustomerPortal() {
             <div className="customer-request-list">
               {requests.map(request => (
                 <article className="customer-request" key={request.id}>
-                  <div className="customer-request-heading"><div><span>{request.workshop.name}</span><h3>{request.title}</h3></div><span className={\`customer-status status-\${request.status.toLowerCase()}\`}>{request.status.replaceAll('_', ' ')}</span></div>
+                  <div className="customer-request-heading"><div><span>{request.workshop.name}</span><h3>{request.title}</h3></div><span className={`customer-status status-${request.status.toLowerCase()}`}>{request.status.replaceAll('_', ' ')}</span></div>
                   {request.description && <p className="customer-description">{request.description}</p>}
                   <div className="customer-request-footer"><small>Submitted {new Date(request.createdAt).toLocaleDateString()}</small>{request.preferredTechnician && <small>Preferred technician: {request.preferredTechnician.name}</small>}{request.workOrder && <small>Work order: {request.workOrder.status.replaceAll('_', ' ')}</small>}{request.status === 'PENDING' && <button className="customer-cancel" disabled={saving} onClick={() => void cancelRequest(request.id)}>Cancel request</button>}</div>
                 </article>
