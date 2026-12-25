@@ -44,16 +44,20 @@ export async function registerCustomer(req: Request, res: Response) {
       select: { id: true, email: true },
     });
 
+    let verificationEmailSent = false;
     try {
       await sendEmailVerificationCode(user.id);
+      verificationEmailSent = true;
     } catch (error) {
       console.error("Customer verification email could not be sent:", error);
     }
 
     return res.status(201).json({
       success: true,
-      message: "Account created. Enter the verification code sent to your email. If it does not arrive, request a new code.",
-      data: { email: user.email },
+      message: verificationEmailSent
+        ? "Account created. Enter the verification code sent to your email."
+        : "Account created, but email delivery is unavailable. Configure the email provider, then request a new code.",
+      data: { email: user.email, verificationEmailSent },
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
@@ -101,14 +105,20 @@ export async function resendCustomerVerification(req: Request, res: Response) {
     return res.status(400).json({ success: false, message: "Enter a valid email address." });
   }
 
-  try {
-    const user = await prisma.user.findFirst({
-      where: { email: parsed.data.email.toLowerCase(), accountType: AccountType.CUSTOMER, emailVerifiedAt: null },
-      select: { id: true },
-    });
-    if (user) await sendEmailVerificationCode(user.id);
-  } catch (error) {
-    console.error("Customer verification resend failed:", error);
+  const user = await prisma.user.findFirst({
+    where: { email: parsed.data.email.toLowerCase(), accountType: AccountType.CUSTOMER, emailVerifiedAt: null },
+    select: { id: true },
+  });
+  if (user) {
+    try {
+      await sendEmailVerificationCode(user.id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "";
+      if (message === "VERIFICATION_RESEND_COOLDOWN") {
+        return res.status(429).json({ success: false, message: "Please wait before requesting another code." });
+      }
+      return res.status(503).json({ success: false, message: "Verification email delivery is temporarily unavailable." });
+    }
   }
 
   return res.status(200).json({
