@@ -59,6 +59,10 @@ test(
         (error: unknown) => error instanceof Error && error.message === "INVALID_VERIFICATION_CODE",
       );
       await verifyEmailAddress(email, sentCodes[0]);
+      await assert.rejects(
+        () => verifyEmailAddress(email, sentCodes[0]),
+        (error: unknown) => error instanceof Error && error.message === "EMAIL_ALREADY_VERIFIED",
+      );
 
       const verified = await prisma.user.findUniqueOrThrow({
         where: { id: user.id },
