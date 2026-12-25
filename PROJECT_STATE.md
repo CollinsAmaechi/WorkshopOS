@@ -747,15 +747,15 @@ This section supersedes the older milestone status recorded above. It reflects t
 | Staff frontend integration | Implemented in current mainline |
 | CI: backend build, database tests, frontend lint and build | Implemented |
 | Customer account context and service-request workflow | Implemented on draft PR #17; not merged |
-| Customer email verification and password recovery | Not implemented |
-| Customer notifications | Not implemented |
+| Customer email verification and password recovery | Implemented on draft PR #17; provider configuration pending |
+| Customer workflow notifications | Pending |
 | Browser end-to-end coverage | Pending |
 | Non-production security scan | Pending |
 | Production release readiness | Pending owner review and remaining controls |
 
 **Verification evidence:** GitHub Actions run 51800289866 passed backend build, PostgreSQL-backed tests, frontend lint and frontend build on the stacked customer-portal branch. A further CI run is required for the latest query-bound changes. Cloudflare Pages reported successful previews for both the app and landing projects on the stacked branch.
 
-The live production branch has not been changed by this customer-portal work. The customer portal is not approved for public production registration until email verification and recovery flows are implemented and configured.
+The live production branch has not been changed by this customer-portal work. The customer portal is not approved for public production registration until a verified Resend sender and secrets are configured, workflow notifications are completed, and owner review is complete.
 
 ---
 
