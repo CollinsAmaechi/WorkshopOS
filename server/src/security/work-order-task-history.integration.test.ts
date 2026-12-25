@@ -10,6 +10,7 @@ import {
   updateWorkOrderTaskStatus,
   WorkOrderTaskServiceError,
 } from "../services/work-order-task.service";
+import { updateWorkOrderStatus, WorkOrderServiceError } from "../services/work-order.service";
 
 test(
   "task history is retained and task mutations stop when the parent work order closes",
@@ -51,6 +52,12 @@ test(
         workOrder.id,
       );
 
+      await updateWorkOrderStatus(workshop.id, workOrder.id, WorkOrderStatus.IN_PROGRESS);
+      await assert.rejects(
+        () => updateWorkOrderStatus(workshop.id, workOrder.id, WorkOrderStatus.COMPLETED),
+        (error: unknown) => error instanceof WorkOrderServiceError && error.statusCode === 409,
+      );
+
       await updateWorkOrderTaskStatus(
         workshop.id,
         workOrder.id,
@@ -80,10 +87,7 @@ test(
       );
       await deleteWorkOrderTask(workshop.id, workOrder.id, openTask.id);
 
-      await prisma.workOrder.update({
-        where: { id: workOrder.id },
-        data: { status: WorkOrderStatus.COMPLETED },
-      });
+      await updateWorkOrderStatus(workshop.id, workOrder.id, WorkOrderStatus.COMPLETED);
 
       await assert.rejects(
         () => createWorkOrderTask(
